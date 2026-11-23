@@ -3,8 +3,11 @@
 import { placePageGridRows, reorderPageGridDrop } from '@/lib/page-grid-rows';
 import { safeHref, safeEmbedUrl } from '@/lib/safe-url';
 import { resolveTheme } from '@/lib/dark-theme';
+import { animate } from 'motion';
 import { useGalleryOrder } from './useGalleryOrder';
 import { GalleryLightbox } from './GalleryLightbox';
+import { GalleryParticleIntro } from './GalleryParticleIntro';
+import { attachGalleryTileHover } from './gallery-tile-hover';
 import { orderMobileTiles } from '@/lib/mobile-page-layout';
 
 import React from 'react';
@@ -37,6 +40,8 @@ import { ProjectLightbox } from './ProjectLightbox';
 import { iconMaskStyle } from './IconPicker';
 import { Navbar } from './Navbar';
 import { AnimatedSection, AnimatedStagger, AnimatedItem, AnimatedCounter } from './AnimatedSection';
+import { SectionMotion } from './SectionMotion';
+import { buttonPressEnabled, buttonPressCSS } from '@/lib/motion';
 import { OptimizedImage } from './OptimizedImage';
 import { getSocialIcon, getSectionBackgroundStyle, getOverlayStyle } from '@/lib/section-helpers';
 import { TypingAnimation } from './TypingAnimation';
@@ -254,9 +259,10 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
       return (
         <div
           ref={containerRef}
-          className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
+          className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode], buttonPressEnabled(portfolio.motion) && 'pb-press')}
           style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', ...deviceZoom }}
         >
+          {buttonPressEnabled(portfolio.motion) && <style dangerouslySetInnerHTML={{ __html: buttonPressCSS() }} />}
           <div style={{ minHeight: '100vh' }}>
             <ProjectsPreview
               section={projectsSection}
@@ -284,9 +290,10 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   return (
     <div
       ref={containerRef}
-      className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
+      className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode], buttonPressEnabled(portfolio.motion) && 'pb-press')}
       style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', position: 'relative', ...deviceZoom }}
     >
+      {buttonPressEnabled(portfolio.motion) && <style dangerouslySetInnerHTML={{ __html: buttonPressCSS() }} />}
       {/* Document-level rulers and guides */}
       <RulersAndGuides containerRef={containerRef} />
       {/* Site navbar — rendered only when the site has a navbar variant set */}
@@ -824,7 +831,9 @@ export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, 
             defaultPosition,
             content: (
               <div style={{ width: '100%' }}>
-                {renderSection(solo)}
+                <SectionMotion animation={(slot.section as any).animation}>
+                  {renderSection(solo)}
+                </SectionMotion>
               </div>
             ),
           };
@@ -838,7 +847,9 @@ export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, 
       defaultPosition,
       content: (
         <div style={{ width: '100%' }}>
-          {renderSection({ ...slot.section, freeFormEnabled: false, sectionBackground: undefined } as PortfolioSection)}
+          <SectionMotion animation={(slot.section as any).animation}>
+            {renderSection({ ...slot.section, freeFormEnabled: false, sectionBackground: undefined } as PortfolioSection)}
+          </SectionMotion>
         </div>
       ),
     };
@@ -2182,6 +2193,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           <HeroPdfReader section={section} titleColor={theme.colors.text} onMove={previewMode ? undefined : offset => updateSection(section.id, { pdf: { ...section.pdf!, offset } })} />
           {section.galleryImages && section.galleryImages.length > 0 && (
             <div className="w-full mt-4 flex justify-center">
+              <GalleryParticleIntro images={orderedGalleryImages} enabled={!!section.galleryParticleIntro} columns={section.galleryGridCols || 2}>
               <div
                 className="gallery-image-grid grid gap-6"
                 data-single-column={(section.galleryGridCols || 2) === 1}
@@ -2197,6 +2209,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
                     <div
                       key={img.id}
                       className="relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg"
+                      ref={section.galleryTileHover ? attachGalleryTileHover : undefined}
                       onClick={() => setFullscreenImage({ url: img.url, caption: img.caption })}
                     >
                       <OptimizedImage
@@ -2213,6 +2226,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
                   );
                 })}
               </div>
+              </GalleryParticleIntro>
             </div>
           )}
           {section.galleryVideos && section.galleryVideos.length > 0 && (
@@ -2564,6 +2578,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           onClick={!previewMode ? (e) => { e.stopPropagation(); if (e.ctrlKey || e.metaKey) { selectElement(section.id, 'galleryImages'); } } : undefined}
         >
+          <GalleryParticleIntro images={orderedGalleryImages} enabled={!!section.galleryParticleIntro} columns={section.galleryGridCols || 2}>
           <div
             className="gallery-image-grid grid gap-6"
             data-single-column={(section.galleryGridCols || 2) === 1}
@@ -2578,6 +2593,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
                 <div
                   key={img.id}
                   className="relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg"
+                  ref={section.galleryTileHover ? attachGalleryTileHover : undefined}
                   onClick={(e) => { e.stopPropagation(); setFullscreenImage({ url: img.url, caption: img.caption }); }}
                 >
                   <OptimizedImage
@@ -2594,6 +2610,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
               );
             })}
           </div>
+          </GalleryParticleIntro>
         </div>
       );
       })()}
@@ -4962,15 +4979,12 @@ function QuickFactCard({ fact, theme }: { fact: { id: string; label: string; val
     if (!inView || !parts) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { setShown(target); return; }
-    const start = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / 1200);
-      setShown(target * (1 - Math.pow(1 - progress, 3)));
-      if (progress < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    const controls = animate(0, target, {
+      duration: 1.2,
+      ease: 'circOut',
+      onUpdate: (latest) => setShown(latest),
+    });
+    return () => controls.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView, fact.value]);
 

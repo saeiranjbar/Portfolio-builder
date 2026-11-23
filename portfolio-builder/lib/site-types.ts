@@ -56,6 +56,10 @@ const baseSectionFields = {
   snapEnabled: z.boolean().optional(),
   elementPositions: z.record(ElementPositionSchema).optional(),
   flowOrder: z.record(z.number().finite().nonnegative()).optional(),
+  animation: z.object({
+    type: z.enum(['fade', 'fade-up', 'scale', 'slide-left', 'slide-right', 'blur-in', 'none']).optional(),
+    speed: z.enum(['slow', 'normal', 'fast']).optional(),
+  }).optional(),
 };
 
 const centered = { x: 50, y: 50 };
@@ -385,6 +389,8 @@ export const HeroSectionSchema = z.object({
   typingWords: z.array(z.string()).optional(),
   subtitleTypingWords: z.array(z.string()).optional(),
   galleryGridCols: z.number().int().min(1).max(4).optional(),
+  galleryParticleIntro: z.boolean().optional(),
+  galleryTileHover: z.boolean().optional(),
   galleryVideoGridCols: z.number().int().min(1).max(3).optional(),
   galleryVideos: z.array(z.object({ id: z.string(), url: z.string(), type: z.enum(['youtube', 'vimeo', 'uploaded']), caption: z.string().optional(), size: z.enum(['small', 'medium', 'large']).optional() })).optional(),
   avatarWidth: z.number().positive().optional(),
@@ -422,6 +428,8 @@ export const AboutSectionSchema = z.object({
   languages: z.array(AboutLanguageSchema).optional(),
   showSocialLinks: z.boolean().optional(),
   galleryImages: z.array(GalleryImageSchema).optional(),
+  galleryParticleIntro: z.boolean().optional(),
+  galleryTileHover: z.boolean().optional(),
   showTitle: z.boolean().optional(),
   showTagline: z.boolean().optional(),
   showBio: z.boolean().optional(),
@@ -736,6 +744,12 @@ export const SiteSettingsSchema = z.object({
   customCSS: z.string().optional(),
   layoutMode: z.enum(['flexible', 'simple']).optional(),
   simpleLayout: SimpleLayoutConfigSchema.optional(),
+  motion: z.object({
+    enabled: z.boolean().optional(),
+    defaultAnimation: z.enum(['fade', 'fade-up', 'scale', 'slide-left', 'slide-right', 'blur-in', 'none']).optional(),
+    speed: z.enum(['slow', 'normal', 'fast']).optional(),
+    buttonPress: z.boolean().optional(),
+  }).optional(),
 });
 
 export const SiteSeoSchema = z.object({

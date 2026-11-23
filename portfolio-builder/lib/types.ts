@@ -420,6 +420,10 @@ export interface HeroSection {
   // Gallery grid layout
   galleryGridCols?: number; // 1-4 columns (rows auto-calculate)
   galleryVideoGridCols?: number; // 1-3 columns for video grid
+  // Opt-in particle intro that plays each time the gallery scrolls into view
+  galleryParticleIntro?: boolean;
+  // Opt-in hover scale on gallery tiles
+  galleryTileHover?: boolean;
   // Typing/rotating text animation for title (e.g., ["Designer", "Developer", "Creator"])
   typingWords?: string[];
   subtitleTypingWords?: string[];
@@ -492,6 +496,10 @@ export interface AboutSection {
   sectionBackground?: SectionBackground;
   // Additional gallery images
   galleryImages?: GalleryImage[];
+  // Opt-in particle intro that plays each time the gallery scrolls into view
+  galleryParticleIntro?: boolean;
+  // Opt-in hover scale on gallery tiles
+  galleryTileHover?: boolean;
   // Element visibility toggles
   showTitle?: boolean;
   showTagline?: boolean;
@@ -1082,6 +1090,27 @@ export interface PortfolioEffects {
   colorRibbon: ColorRibbonEffect;
 }
 
+// --- Scroll-reveal motion (builder preview + exported sites) ---
+export type SectionAnimationType = 'fade' | 'fade-up' | 'scale' | 'slide-left' | 'slide-right' | 'blur-in' | 'none';
+export type MotionSpeed = 'slow' | 'normal' | 'fast';
+
+// Per-section override. 'none' opts this section out; unset inherits the
+// portfolio default (currently fade-up, applied globally).
+export interface SectionAnimationSettings {
+  type?: SectionAnimationType;
+  speed?: MotionSpeed;
+}
+
+// Portfolio-level motion settings. Unset fields keep the code defaults.
+export interface MotionSettings {
+  enabled?: boolean;
+  defaultAnimation?: SectionAnimationType;
+  speed?: MotionSpeed;
+  // Springy press-down on every site button/CTA (Phase 2). Default on;
+  // false disables. Respects the enabled kill switch and reduced motion.
+  buttonPress?: boolean;
+}
+
 // Portfolio Data
 export interface PortfolioData {
   id: string;
@@ -1104,6 +1133,8 @@ export interface PortfolioData {
   simpleLayout?: SimpleLayoutConfig;
   // Interactive effects
   effects?: PortfolioEffects;
+  // Scroll-reveal motion defaults for sections without their own setting.
+  motion?: MotionSettings;
 }
 
 // Template Types

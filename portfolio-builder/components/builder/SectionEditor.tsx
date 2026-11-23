@@ -144,6 +144,7 @@ export function SectionEditor() {
             {isExpanded && (
               <div className="px-4 pb-4">
                 {renderEditorForSection(section)}
+                <MotionControls section={section} onUpdate={(updates) => updateSection(section.id, updates)} />
               </div>
             )}
           </div>
@@ -158,6 +159,56 @@ export function SectionEditor() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Per-section scroll-reveal settings. "Default (fade up)" leaves the section
+// inheriting the portfolio-wide motion default; "No animation" opts it out.
+function MotionControls({ section, onUpdate }: { section: PortfolioSection; onUpdate: (updates: Partial<PortfolioSection>) => void }) {
+  const animation = ((section as any).animation ?? {}) as { type?: string; speed?: string };
+  const write = (next: { type?: string; speed?: string }) => {
+    const clean: Record<string, string> = {};
+    if (next.type) clean.type = next.type;
+    if (next.speed) clean.speed = next.speed;
+    onUpdate({ animation: Object.keys(clean).length ? clean : undefined } as any);
+  };
+  return (
+    <div className="mt-4 rounded-lg border border-gray-200 p-3">
+      <p className="text-sm font-medium text-gray-700">Scroll Animation</p>
+      <p className="text-xs text-gray-400 mb-2">How this section appears as it scrolls into view. Also applies to the published site.</p>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="flex flex-col gap-1 text-xs text-gray-500">
+          Animation
+          <select
+            value={animation.type ?? ''}
+            onChange={(e) => write({ ...animation, type: e.target.value || undefined })}
+            className="rounded border border-gray-300 px-2 py-1.5 text-sm text-gray-700"
+          >
+            <option value="">Default (fade up)</option>
+            <option value="fade-up">Fade up</option>
+            <option value="fade">Fade</option>
+            <option value="scale">Zoom in</option>
+            <option value="slide-left">Slide in from left</option>
+            <option value="slide-right">Slide in from right</option>
+            <option value="blur-in">Blur in</option>
+            <option value="none">No animation</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-gray-500">
+          Speed
+          <select
+            value={animation.speed ?? ''}
+            onChange={(e) => write({ ...animation, speed: e.target.value || undefined })}
+            className="rounded border border-gray-300 px-2 py-1.5 text-sm text-gray-700"
+          >
+            <option value="">Default</option>
+            <option value="slow">Slow</option>
+            <option value="normal">Normal</option>
+            <option value="fast">Fast</option>
+          </select>
+        </label>
+      </div>
     </div>
   );
 }

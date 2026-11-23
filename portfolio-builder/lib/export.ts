@@ -1,10 +1,12 @@
 import { PortfolioData, PortfolioSection, HeroSection, AboutSection } from './types';
+import type { SectionAnimationSettings } from './types';
 import { safeHref, safeEmbedUrl } from './safe-url';
 import { resolveTheme } from './dark-theme';
 import { getPageBackgroundScenes, getPageBackgroundMode, getPageBackgroundTransition, getPageBackgroundInterval, getSceneStartPcts } from './page-background';
 import { getFlowBlocks, sectionForFlowBlock, type FlowBlock } from './flow-layout';
 import { availableFonts } from './templates';
 import { pdfHeight, pdfSource, pdfWidth } from './hero-pdf';
+import { resolveSectionMotion, motionClass, motionCSS, motionScripts, buttonPressEnabled, buttonPressCSS } from './motion';
 
 // Build a Google Fonts URL that loads all available fonts
 function buildGoogleFontsUrl(): string {
@@ -151,7 +153,11 @@ export function generateHTML(portfolio: PortfolioData): string {
       : block.key === 'title' ? `<h2 style="text-align:center;">${escapeFlow('title' in block.section ? block.section.title : '')}</h2>`
       : block.section.type === 'about' ? generateFlowAbout(block)
       : renderSectionHTML({ ...sectionForFlowBlock(block), title: '' } as PortfolioSection).replace(/<h2[^>]*>\s*<\/h2>/g, '');
-    return `<div class="flow-component" data-flow-id="${escapeFlow(block.id)}" data-flow-key="${escapeFlow(block.key)}">${content}</div>`;
+    // Scroll reveal: the same default the preview uses (fade-up unless the
+    // section opts out); the CSS/script from lib/motion.ts animate it.
+    const revealed = resolveSectionMotion(portfolio.motion, (block.section as { animation?: SectionAnimationSettings }).animation);
+    const revealClass = revealed ? ' ' + motionClass(revealed) : '';
+    return `<div class="flow-component${revealClass}" data-flow-id="${escapeFlow(block.id)}" data-flow-key="${escapeFlow(block.key)}">${content}</div>`;
   }).join('\n');
 
 
@@ -254,11 +260,14 @@ export function generateHTML(portfolio: PortfolioData): string {
       opacity: 0.9;
       text-decoration: none;
     }
+    ${motionCSS()}
+    ${buttonPressEnabled(portfolio.motion) ? buttonPressCSS() : ''}
   </style>
+  ${motionScripts().head}
 </head>
-<body>
+<body${buttonPressEnabled(portfolio.motion) ? ' class="pb-press"' : ''}>
 ${landingVideoHTML}${pageBackgroundHTML}<main class="flow-layout" style="position:relative;z-index:1;">${sectionsHTML}</main>
-${effectsHTML}
+${effectsHTML}${motionScripts().foot}
 </body>
 </html>`;
 }

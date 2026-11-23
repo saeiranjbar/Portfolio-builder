@@ -57,7 +57,7 @@ import { WelcomeScreen } from '@/components/builder/WelcomeScreen';
 import { ManualDesignWizard } from '@/components/builder/ManualDesignWizard';
 import { TemplateGallery } from '@/components/builder/TemplateGallery';
 import { CursorGlow } from '@/components/builder/effects/CursorGlow';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 
 
 export default function BuilderPage() {
@@ -465,6 +465,7 @@ function AuthenticatedBuilder() {
       availability: src.availability ?? portfolio.availability,
       darkMode: src.darkMode ?? portfolio.darkMode,
       layoutMode: src.layoutMode ?? portfolio.layoutMode,
+      motion: src.motion && typeof src.motion === 'object' ? src.motion : portfolio.motion,
       sections,
       ...(pages !== undefined ? { pages } : {}),
     } as PortfolioData;
