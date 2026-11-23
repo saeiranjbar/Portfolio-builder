@@ -2,7 +2,7 @@ import { create, useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { PortfolioData, PortfolioSection, Theme, SectionType, NavbarConfig, AvailabilityConfig, DarkModeConfig, LayoutMode, SimpleLayoutConfig, PortfolioEffects } from './types';
+import { PortfolioData, PortfolioSection, Theme, SectionType, NavbarConfig, AvailabilityConfig, DarkModeConfig, LayoutMode, SimpleLayoutConfig, PortfolioEffects, MotionSettings } from './types';
 import { defaultTheme } from './templates';
 import { rankFlowBlocks } from './flow-layout';
 import type { CloudPortfolioReference, PortfolioSaveSnapshot } from './cloud-save';
@@ -183,6 +183,8 @@ interface PortfolioState {
   updateSimpleLayout: (updates: Partial<SimpleLayoutConfig>) => void;
   // Interactive effects
   updateEffects: (updates: Partial<PortfolioEffects>) => void;
+  // Motion (scroll reveal + button press)
+  updateMotion: (updates: Partial<MotionSettings>) => void;
   // Rulers & Guides
   toggleRulers: () => void;
   toggleGuides: () => void;
@@ -839,6 +841,21 @@ const editorPortfolioStore = create<PortfolioState>()(
             ...state.portfolio,
             updatedAt: new Date().toISOString(),
             navbar: { ...state.portfolio.navbar, ...updates },
+          };
+          return {
+            past: [...state.past, clonePortfolio(state.portfolio)].slice(-MAX_HISTORY),
+            portfolio: newPortfolio,
+            future: [],
+            isDirty: true,
+          };
+        }),
+
+      updateMotion: (updates) =>
+        set((state) => {
+          const newPortfolio: PortfolioData = {
+            ...state.portfolio,
+            updatedAt: new Date().toISOString(),
+            motion: { ...(state.portfolio.motion ?? {}), ...updates },
           };
           return {
             past: [...state.past, clonePortfolio(state.portfolio)].slice(-MAX_HISTORY),

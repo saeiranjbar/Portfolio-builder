@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
-import { MousePointerClick, Droplet, Palette } from 'lucide-react';
+import { MousePointerClick, Droplet, Palette, Hand } from 'lucide-react';
 import { usePortfolioStore } from '@/lib/store';
 import { CollapsibleSection } from './CollapsibleSection';
 import { AnchorLinkInput } from './AnchorLinkInput';
 
 export function EffectsPanel() {
-  const { portfolio, updateEffects } = usePortfolioStore();
+  const { portfolio, updateEffects, updateMotion } = usePortfolioStore();
+  const buttonPress = portfolio.motion?.buttonPress !== false;
   const effects = portfolio.effects || {
     mouseColorShift: { enabled: false, startColor: '#3b82f6', endColor: '#8b5cf6', intensity: 30 },
     splashButton: { enabled: false, text: 'Click Me!', link: '#contact', color: '#3b82f6', position: 'bottom-center' as const },
@@ -235,6 +236,28 @@ export function EffectsPanel() {
               </div>
             </>
           )}
+        </div>
+      </CollapsibleSection>
+
+      {/* Button Press Effect */}
+      <CollapsibleSection title="Button Press" icon={Hand} defaultOpen={false}>
+        <div className="space-y-3">
+          {/* Enable toggle */}
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-700">Enable Effect</span>
+            <button
+              onClick={() => updateMotion({ buttonPress: !buttonPress })}
+              className={`relative w-11 h-6 rounded-full transition-colors ${buttonPress ? 'bg-blue-500' : 'bg-gray-300'}`}
+            >
+              <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${buttonPress ? 'translate-x-5' : ''}`} />
+            </button>
+          </div>
+
+          <p className="text-xs text-gray-500">
+            Every button and CTA on the site springs down slightly while pressed, then
+            bounces back. Applies in the preview and on the published site, and is
+            skipped for visitors who prefer reduced motion.
+          </p>
         </div>
       </CollapsibleSection>
     </div>
