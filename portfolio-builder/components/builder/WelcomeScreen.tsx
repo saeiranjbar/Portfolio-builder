@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'motion/react';
 import { Wand2, LayoutGrid, Sparkles, LayoutTemplate } from 'lucide-react';
 import { MagneticButton } from './effects/MagneticButton';
 import { AtmosphereBackdrop } from './effects/AtmosphereBackdrop';

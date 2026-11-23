@@ -603,6 +603,38 @@ export function AboutEditor({ section, onUpdate }: AboutEditorProps) {
           onChange={(images) => onUpdate({ galleryImages: images })}
           maxImages={20}
         />
+
+        {(section.galleryImages && section.galleryImages.length > 0) && (
+          <div className="space-y-2 pt-3 mt-3 border-t border-gray-200">
+            <Label>Scroll animation</Label>
+            <Button
+              type="button"
+              variant={section.galleryParticleIntro ? 'default' : 'outline'}
+              size="sm"
+              className="w-full"
+              aria-pressed={!!section.galleryParticleIntro}
+              onClick={() => onUpdate({ galleryParticleIntro: !section.galleryParticleIntro })}
+            >
+              {section.galleryParticleIntro ? 'Particle intro: On' : 'Particle intro: Off'}
+            </Button>
+            <p className="text-xs text-gray-500">
+              Photos form from particles each time the gallery scrolls into view.
+            </p>
+            <Button
+              type="button"
+              variant={section.galleryTileHover ? 'default' : 'outline'}
+              size="sm"
+              className="w-full"
+              aria-pressed={!!section.galleryTileHover}
+              onClick={() => onUpdate({ galleryTileHover: !section.galleryTileHover })}
+            >
+              {section.galleryTileHover ? 'Tile hover zoom: On' : 'Tile hover zoom: Off'}
+            </Button>
+            <p className="text-xs text-gray-500">
+              Tiles grow on hover and rise above their neighbours.
+            </p>
+          </div>
+        )}
       </CollapsibleSection>
 
       {/* Social Links Toggle */}

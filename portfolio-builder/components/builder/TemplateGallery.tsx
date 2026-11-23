@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, Check, Sparkles } from 'lucide-react';
 import { templates } from '@/lib/templates';
 import { makeTemplatePortfolio } from '@/lib/template-portfolio';

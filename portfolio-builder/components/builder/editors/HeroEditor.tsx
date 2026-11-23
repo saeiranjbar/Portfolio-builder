@@ -416,6 +416,36 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
                   <span>4</span>
                 </div>
               </div>
+
+              <div>
+                <Label>Scroll animation</Label>
+                <Button
+                  type="button"
+                  variant={section.galleryParticleIntro ? 'default' : 'outline'}
+                  size="sm"
+                  className="w-full mt-2"
+                  aria-pressed={!!section.galleryParticleIntro}
+                  onClick={() => onUpdate({ galleryParticleIntro: !section.galleryParticleIntro })}
+                >
+                  {section.galleryParticleIntro ? 'Particle intro: On' : 'Particle intro: Off'}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Photos form from particles each time the gallery scrolls into view.
+                </p>
+                <Button
+                  type="button"
+                  variant={section.galleryTileHover ? 'default' : 'outline'}
+                  size="sm"
+                  className="w-full mt-2"
+                  aria-pressed={!!section.galleryTileHover}
+                  onClick={() => onUpdate({ galleryTileHover: !section.galleryTileHover })}
+                >
+                  {section.galleryTileHover ? 'Tile hover zoom: On' : 'Tile hover zoom: Off'}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Tiles grow on hover and rise above their neighbours.
+                </p>
+              </div>
             </div>
           )}
         </div>
