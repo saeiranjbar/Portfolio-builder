@@ -2,6 +2,13 @@
 
 import React from 'react';
 import { TextStyleSettings } from '@/lib/types';
+import { TextEffect } from '@/components/core/text-effect';
+import { TextRoll } from '@/components/core/text-roll';
+import { TextScramble } from '@/components/core/text-scramble';
+import { scrambleCharacterSets } from '@/components/core/text-scramble';
+import { TextShimmer } from '@/components/core/text-shimmer';
+import { TextShimmerWave } from '@/components/core/text-shimmer-wave';
+import type { TextEffectPer, TextEffectPreset } from '@/components/core/text-effect';
 
 interface AnimatedTextProps {
   text: string;
@@ -58,5 +65,200 @@ export function AnimatedText({ text, style, textStyles, className }: AnimatedTex
     );
   }
 
+  // Segment reveal effects rendered through the TextEffect component.
+  // animationStagger is the delay per segment (character or word) in seconds.
+  const revealConfigs = {
+    charFadeReveal: { per: 'char', preset: 'fade', stagger: 0.03, duration: 0.35, loop: false, speed: false, roll: false, scramble: false, shimmer: false, wave: false },
+    wordBlurReveal: { per: 'word', preset: 'blur', stagger: 0.1, duration: 0.6, loop: false, speed: false, roll: false, scramble: false, shimmer: false, wave: false },
+    wordSlideReveal: { per: 'word', preset: 'slide', stagger: 0.08, duration: 0.5, loop: false, speed: false, roll: false, scramble: false, shimmer: false, wave: false },
+    charFlipReveal: { per: 'char', preset: 'flip', stagger: 0.04, duration: 0.3, loop: false, speed: false, roll: false, scramble: false, shimmer: false, wave: false },
+    lineSlideReveal: { per: 'line', preset: 'slide', stagger: 0.2, duration: 0.4, loop: false, speed: false, roll: false, scramble: false, shimmer: false, wave: false },
+    charBlurPulse: { per: 'char', preset: 'glow', stagger: 0.02, duration: 0.4, loop: true, speed: false, roll: false, scramble: false, shimmer: false, wave: false },
+    wordSpeedBlurReveal: { per: 'word', preset: 'fade-in-blur', stagger: 1.2, duration: 0.3, loop: false, speed: true, roll: false, scramble: false, shimmer: false, wave: false },
+    charRollReveal: { per: 'char', preset: 'fade', stagger: 0.03, duration: 0.6, loop: false, speed: false, roll: true, scramble: false, shimmer: false, wave: false },
+    textScrambleReveal: { per: 'char', preset: 'fade', stagger: 0.012, duration: 0.7, loop: false, speed: false, roll: false, scramble: true, shimmer: false, wave: false },
+    textShimmer: { per: 'char', preset: 'fade', stagger: 0.4, duration: 1.2, loop: false, speed: false, roll: false, scramble: false, shimmer: true, wave: false },
+    textShimmerWave: { per: 'char', preset: 'fade', stagger: 0.6, duration: 1.2, loop: false, speed: false, roll: false, scramble: false, shimmer: false, wave: true },
+  } as const;
+  const reveal = revealConfigs[textStyles.animationType as keyof typeof revealConfigs];
+  if (reveal) {
+    const duration = typeof textStyles.animationDuration === 'string'
+      ? parseFloat(textStyles.animationDuration) || reveal.duration
+      : textStyles.animationDuration ?? reveal.duration;
+    const stagger = typeof textStyles.animationStagger === 'string'
+      ? parseFloat(textStyles.animationStagger) || reveal.stagger
+      : textStyles.animationStagger ?? reveal.stagger;
+    const startOffset = typeof textStyles.animationDelay === 'string'
+      ? parseFloat(textStyles.animationDelay) || 0
+      : textStyles.animationDelay ?? 0;
+
+    // Shimmer Wave mode pulses each character's color with a phase offset,
+    // sending a crest of color through the text forever (own primitive).
+    if (reveal.wave) {
+      return (
+        <span className={className} style={style}>
+          <TextShimmerWave
+            duration={duration}
+            spread={stagger}
+            delay={startOffset}
+            shimmerColor={textStyles.animationShimmerColor}
+          >
+            {text}
+          </TextShimmerWave>
+        </span>
+      );
+    }
+
+    // Shimmer mode loops a highlight across the text (own primitive, repeating
+    // forever once the text is in view).
+    if (reveal.shimmer) {
+      return (
+        <span className={className} style={style}>
+          <TextShimmer
+            duration={duration}
+            repeatPause={stagger}
+            startDelay={startOffset}
+            shimmerColor={textStyles.animationShimmerColor}
+          >
+            {text}
+          </TextShimmer>
+        </span>
+      );
+    }
+
+    // Scramble mode decodes the text out of random glyphs (own primitive,
+    // triggered on scroll-in by default).
+    if (reveal.scramble) {
+      return (
+        <span className={className} style={style}>
+          <TextScramble
+            speed={stagger}
+            minDuration={duration}
+            characterSet={scrambleCharacterSets[textStyles.animationCharacterSet ?? 'symbols']}
+          >
+            {text}
+          </TextScramble>
+        </span>
+      );
+    }
+
+    // Roll mode uses the separate TextRoll primitive (per-character 3D flip
+    // with two backface-hidden faces), which TextEffect cannot express.
+    if (reveal.roll) {
+      return (
+        <span className={className} style={style}>
+          <TextRoll
+            duration={duration * 1000}
+            delay={stagger * 1000}
+            startDelay={startOffset * 1000}
+            transition={
+              textStyles.animationEase === 'smooth'
+                ? { ease: 'easeOut' }
+                : textStyles.animationEase === 'snappy'
+                  ? { ease: [0.175, 0.885, 0.32, 1.1] }
+                  : undefined // bounce: TextRoll's springy spring default
+            }
+          >
+            {text}
+          </TextRoll>
+        </span>
+      );
+    }
+
+    // Speed mode: the user picks a total reveal duration (stored in
+    // animationStagger) and a per-word duration (animationDuration); the core
+    // derives the per-word stagger from the text length.
+    if (reveal.speed) {
+      return (
+        <span className={className} style={style}>
+          <TextEffect
+            as="span"
+            per={reveal.per}
+            preset={reveal.preset}
+            speedReveal={stagger}
+            speedSegment={duration}
+            startOffset={startOffset}
+          >
+            {text}
+          </TextEffect>
+        </span>
+      );
+    }
+
+    // Loop modes flip a trigger boolean so the text pulses in and back out,
+    // like the motion-primitives TextEffectWithExit demo.
+    if (reveal.loop) {
+      return (
+        <span className={className} style={style}>
+          <LoopingRevealText
+            text={text}
+            per={reveal.per}
+            preset={reveal.preset}
+            stagger={stagger}
+            duration={duration}
+            pauseMs={startOffset > 0 ? startOffset * 1000 : 1200}
+          />
+        </span>
+      );
+    }
+
+    return (
+      <span className={className} style={style}>
+        <TextEffect
+          as="span"
+          per={reveal.per}
+          preset={reveal.preset}
+          delay={stagger}
+          startOffset={startOffset}
+          transition={{ duration, ease: 'easeOut' }}
+        >
+          {text}
+        </TextEffect>
+      </span>
+    );
+  }
+
   return <span className={className} style={style}>{text}</span>;
+}
+
+/**
+ * Loops a TextEffect trigger boolean: the text reveals, holds, animates out
+ * (exit variant), holds, and repeats — the TextEffectWithExit pattern.
+ */
+function LoopingRevealText({
+  text,
+  per,
+  preset,
+  stagger,
+  duration,
+  pauseMs,
+}: {
+  text: string;
+  per: TextEffectPer;
+  preset: TextEffectPreset;
+  stagger: number;
+  duration: number;
+  pauseMs: number;
+}) {
+  const [visible, setVisible] = React.useState(true);
+
+  React.useEffect(() => {
+    // Long enough for the full staggered animation plus the configured pause.
+    const halfPeriod = Math.max(pauseMs + (duration + stagger * Math.max(text.length, 1)) * 1000, 1500);
+    const interval = setInterval(() => setVisible((previous) => !previous), halfPeriod);
+    return () => clearInterval(interval);
+  }, [text, stagger, duration, pauseMs]);
+
+  return (
+    <TextEffect
+      as="span"
+      per={per}
+      preset={preset}
+      delay={stagger}
+      transition={{ duration, ease: 'easeOut' }}
+      trigger={visible}
+    >
+      {text}
+    </TextEffect>
+  );
 }

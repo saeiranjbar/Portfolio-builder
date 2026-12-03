@@ -2,7 +2,7 @@ import { create, useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { PortfolioData, PortfolioSection, Theme, SectionType, NavbarConfig, AvailabilityConfig, DarkModeConfig, LayoutMode, SimpleLayoutConfig, PortfolioEffects, MotionSettings } from './types';
+import { PortfolioData, PortfolioSection, Theme, SectionType, NavbarConfig, AvailabilityConfig, DarkModeConfig, LayoutMode, SimpleLayoutConfig, PortfolioEffects, MotionSettings, DEFAULT_RIPPLE_DISTORTION, DEFAULT_SCROLL_EXPAND, DEFAULT_ELASTIC_MESH, DEFAULT_CIPHER_REVEAL, DEFAULT_GHOST_TYPE, DEFAULT_SWARM_CURSOR, DEFAULT_TARGET_CURSOR, DEFAULT_GHOST_CURSOR, DEFAULT_GRADUAL_BLUR, DEFAULT_CLICK_SPARK, DEFAULT_STRANDS, DEFAULT_SPLASH_CURSOR, DEFAULT_STICKER_PEEL, DEFAULT_CUBES, DEFAULT_METABALLS, DEFAULT_BLOB_CURSOR, DEFAULT_STAR_BORDER, DEFAULT_SPECULAR_BUTTON, DEFAULT_HOLO_CARD, DEFAULT_CIRCULAR_CAROUSEL, DEFAULT_FLEX_CAROUSEL, DEFAULT_INFINITE_SPIRAL, DEFAULT_DEPTH_CAROUSEL, DEFAULT_ACCORDION_GALLERY, DEFAULT_SCROLL_STACK, DEFAULT_HALFTONE_REVEAL, DEFAULT_PIXEL_SWAP, DEFAULT_CURSOR_GRID, DEFAULT_FADE_CONTENT, DEFAULT_ELECTRIC_BORDER, DEFAULT_ORBIT_IMAGES } from './types';
 import { defaultTheme } from './templates';
 import { rankFlowBlocks } from './flow-layout';
 import type { CloudPortfolioReference, PortfolioSaveSnapshot } from './cloud-save';
@@ -183,7 +183,7 @@ interface PortfolioState {
   updateSimpleLayout: (updates: Partial<SimpleLayoutConfig>) => void;
   // Interactive effects
   updateEffects: (updates: Partial<PortfolioEffects>) => void;
-  // Motion (scroll reveal + button press)
+  // Motion (button press, double-tap likes)
   updateMotion: (updates: Partial<MotionSettings>) => void;
   // Rulers & Guides
   toggleRulers: () => void;
@@ -439,6 +439,21 @@ export const createDefaultSection = (type: SectionType): PortfolioSection => {
         title: 'By The Numbers',
         stats: [],
       };
+    case 'navbar':
+      return {
+        id,
+        visible: true,
+        type: 'navbar',
+        logoText: 'Your Name',
+        links: [
+          { id: generateId(), label: 'About', href: '#about' },
+          { id: generateId(), label: 'Projects', href: '#projects' },
+          { id: generateId(), label: 'Contact', href: '#contact' },
+        ],
+        ctaLabel: 'Hire me',
+        ctaHref: '#contact',
+        sticky: true,
+      };
     case 'awards':
       return {
         id,
@@ -561,6 +576,37 @@ const defaultPortfolio: PortfolioData = {
       color: '#8b5cf6',
       intensity: 40,
     },
+    rippleDistortion: { ...DEFAULT_RIPPLE_DISTORTION },
+    scrollExpand: { ...DEFAULT_SCROLL_EXPAND },
+    elasticMesh: { ...DEFAULT_ELASTIC_MESH },
+    cipherReveal: { ...DEFAULT_CIPHER_REVEAL },
+    ghostType: { ...DEFAULT_GHOST_TYPE },
+    swarmCursor: { ...DEFAULT_SWARM_CURSOR },
+    targetCursor: { ...DEFAULT_TARGET_CURSOR },
+    ghostCursor: { ...DEFAULT_GHOST_CURSOR },
+    gradualBlur: { ...DEFAULT_GRADUAL_BLUR },
+    clickSpark: { ...DEFAULT_CLICK_SPARK },
+    strands: { ...DEFAULT_STRANDS },
+    splashCursor: { ...DEFAULT_SPLASH_CURSOR },
+    stickerPeel: { ...DEFAULT_STICKER_PEEL },
+    cubes: { ...DEFAULT_CUBES },
+    metaBalls: { ...DEFAULT_METABALLS },
+    blobCursor: { ...DEFAULT_BLOB_CURSOR },
+    starBorder: { ...DEFAULT_STAR_BORDER },
+    specularButton: { ...DEFAULT_SPECULAR_BUTTON },
+    holoCard: { ...DEFAULT_HOLO_CARD },
+    circularCarousel: { ...DEFAULT_CIRCULAR_CAROUSEL },
+    flexCarousel: { ...DEFAULT_FLEX_CAROUSEL },
+    infiniteSpiral: { ...DEFAULT_INFINITE_SPIRAL },
+    depthCarousel: { ...DEFAULT_DEPTH_CAROUSEL },
+    accordionGallery: { ...DEFAULT_ACCORDION_GALLERY },
+    scrollStack: { ...DEFAULT_SCROLL_STACK },
+    halftoneReveal: { ...DEFAULT_HALFTONE_REVEAL },
+    pixelSwap: { ...DEFAULT_PIXEL_SWAP },
+    cursorGrid: { ...DEFAULT_CURSOR_GRID },
+    fadeContent: { ...DEFAULT_FADE_CONTENT },
+    electricBorder: { ...DEFAULT_ELECTRIC_BORDER },
+    orbitImages: { ...DEFAULT_ORBIT_IMAGES },
   },
 };
 
@@ -1061,11 +1107,73 @@ const editorPortfolioStore = create<PortfolioState>()(
             mouseColorShift: { enabled: false, startColor: '#3b82f6', endColor: '#8b5cf6', intensity: 30 },
             splashButton: { enabled: false, text: 'Click Me!', link: '#contact', color: '#3b82f6', position: 'bottom-center' as const },
             colorRibbon: { enabled: false, color: '#8b5cf6', intensity: 40 },
+            rippleDistortion: { ...DEFAULT_RIPPLE_DISTORTION },
+            scrollExpand: { ...DEFAULT_SCROLL_EXPAND },
+            elasticMesh: { ...DEFAULT_ELASTIC_MESH },
+            cipherReveal: { ...DEFAULT_CIPHER_REVEAL },
+            ghostType: { ...DEFAULT_GHOST_TYPE },
+            swarmCursor: { ...DEFAULT_SWARM_CURSOR },
+            targetCursor: { ...DEFAULT_TARGET_CURSOR },
+            ghostCursor: { ...DEFAULT_GHOST_CURSOR },
+            gradualBlur: { ...DEFAULT_GRADUAL_BLUR },
+            clickSpark: { ...DEFAULT_CLICK_SPARK },
+            strands: { ...DEFAULT_STRANDS },
+            splashCursor: { ...DEFAULT_SPLASH_CURSOR },
+            stickerPeel: { ...DEFAULT_STICKER_PEEL },
+            cubes: { ...DEFAULT_CUBES },
+            metaBalls: { ...DEFAULT_METABALLS },
+            blobCursor: { ...DEFAULT_BLOB_CURSOR },
+            starBorder: { ...DEFAULT_STAR_BORDER },
+            specularButton: { ...DEFAULT_SPECULAR_BUTTON },
+            holoCard: { ...DEFAULT_HOLO_CARD },
+            circularCarousel: { ...DEFAULT_CIRCULAR_CAROUSEL },
+            flexCarousel: { ...DEFAULT_FLEX_CAROUSEL },
+            infiniteSpiral: { ...DEFAULT_INFINITE_SPIRAL },
+            depthCarousel: { ...DEFAULT_DEPTH_CAROUSEL },
+            accordionGallery: { ...DEFAULT_ACCORDION_GALLERY },
+            scrollStack: { ...DEFAULT_SCROLL_STACK },
+            halftoneReveal: { ...DEFAULT_HALFTONE_REVEAL },
+            pixelSwap: { ...DEFAULT_PIXEL_SWAP },
+            cursorGrid: { ...DEFAULT_CURSOR_GRID },
+            fadeContent: { ...DEFAULT_FADE_CONTENT },
+            electricBorder: { ...DEFAULT_ELECTRIC_BORDER },
+            orbitImages: { ...DEFAULT_ORBIT_IMAGES },
           };
           const newEffects: PortfolioEffects = {
             mouseColorShift: { ...currentEffects.mouseColorShift, ...(updates.mouseColorShift || {}) },
             splashButton: { ...currentEffects.splashButton, ...(updates.splashButton || {}) },
             colorRibbon: { ...currentEffects.colorRibbon, ...(updates.colorRibbon || {}) },
+            rippleDistortion: { ...DEFAULT_RIPPLE_DISTORTION, ...(currentEffects.rippleDistortion || {}), ...(updates.rippleDistortion || {}) },
+            scrollExpand: { ...DEFAULT_SCROLL_EXPAND, ...(currentEffects.scrollExpand || {}), ...(updates.scrollExpand || {}) },
+            elasticMesh: { ...DEFAULT_ELASTIC_MESH, ...(currentEffects.elasticMesh || {}), ...(updates.elasticMesh || {}) },
+            cipherReveal: { ...DEFAULT_CIPHER_REVEAL, ...(currentEffects.cipherReveal || {}), ...(updates.cipherReveal || {}) },
+            ghostType: { ...DEFAULT_GHOST_TYPE, ...(currentEffects.ghostType || {}), ...(updates.ghostType || {}) },
+            swarmCursor: { ...DEFAULT_SWARM_CURSOR, ...(currentEffects.swarmCursor || {}), ...(updates.swarmCursor || {}) },
+            targetCursor: { ...DEFAULT_TARGET_CURSOR, ...(currentEffects.targetCursor || {}), ...(updates.targetCursor || {}) },
+            ghostCursor: { ...DEFAULT_GHOST_CURSOR, ...(currentEffects.ghostCursor || {}), ...(updates.ghostCursor || {}) },
+            gradualBlur: { ...DEFAULT_GRADUAL_BLUR, ...(currentEffects.gradualBlur || {}), ...(updates.gradualBlur || {}) },
+            clickSpark: { ...DEFAULT_CLICK_SPARK, ...(currentEffects.clickSpark || {}), ...(updates.clickSpark || {}) },
+            strands: { ...DEFAULT_STRANDS, ...(currentEffects.strands || {}), ...(updates.strands || {}) },
+            splashCursor: { ...DEFAULT_SPLASH_CURSOR, ...(currentEffects.splashCursor || {}), ...(updates.splashCursor || {}) },
+            stickerPeel: { ...DEFAULT_STICKER_PEEL, ...(currentEffects.stickerPeel || {}), ...(updates.stickerPeel || {}) },
+            cubes: { ...DEFAULT_CUBES, ...(currentEffects.cubes || {}), ...(updates.cubes || {}) },
+            metaBalls: { ...DEFAULT_METABALLS, ...(currentEffects.metaBalls || {}), ...(updates.metaBalls || {}) },
+            blobCursor: { ...DEFAULT_BLOB_CURSOR, ...(currentEffects.blobCursor || {}), ...(updates.blobCursor || {}) },
+            starBorder: { ...DEFAULT_STAR_BORDER, ...(currentEffects.starBorder || {}), ...(updates.starBorder || {}) },
+            specularButton: { ...DEFAULT_SPECULAR_BUTTON, ...(currentEffects.specularButton || {}), ...(updates.specularButton || {}) },
+            holoCard: { ...DEFAULT_HOLO_CARD, ...(currentEffects.holoCard || {}), ...(updates.holoCard || {}) },
+            circularCarousel: { ...DEFAULT_CIRCULAR_CAROUSEL, ...(currentEffects.circularCarousel || {}), ...(updates.circularCarousel || {}) },
+            flexCarousel: { ...DEFAULT_FLEX_CAROUSEL, ...(currentEffects.flexCarousel || {}), ...(updates.flexCarousel || {}) },
+            infiniteSpiral: { ...DEFAULT_INFINITE_SPIRAL, ...(currentEffects.infiniteSpiral || {}), ...(updates.infiniteSpiral || {}) },
+            depthCarousel: { ...DEFAULT_DEPTH_CAROUSEL, ...(currentEffects.depthCarousel || {}), ...(updates.depthCarousel || {}) },
+            accordionGallery: { ...DEFAULT_ACCORDION_GALLERY, ...(currentEffects.accordionGallery || {}), ...(updates.accordionGallery || {}) },
+            scrollStack: { ...DEFAULT_SCROLL_STACK, ...(currentEffects.scrollStack || {}), ...(updates.scrollStack || {}) },
+            halftoneReveal: { ...DEFAULT_HALFTONE_REVEAL, ...(currentEffects.halftoneReveal || {}), ...(updates.halftoneReveal || {}), targets: { ...DEFAULT_HALFTONE_REVEAL.targets, ...(currentEffects.halftoneReveal?.targets || {}), ...(updates.halftoneReveal?.targets || {}) } },
+            pixelSwap: { ...DEFAULT_PIXEL_SWAP, ...(currentEffects.pixelSwap || {}), ...(updates.pixelSwap || {}), targets: { ...DEFAULT_PIXEL_SWAP.targets, ...(currentEffects.pixelSwap?.targets || {}), ...(updates.pixelSwap?.targets || {}) } },
+            cursorGrid: { ...DEFAULT_CURSOR_GRID, ...(currentEffects.cursorGrid || {}), ...(updates.cursorGrid || {}) },
+            fadeContent: { ...DEFAULT_FADE_CONTENT, ...(currentEffects.fadeContent || {}), ...(updates.fadeContent || {}) },
+            electricBorder: { ...DEFAULT_ELECTRIC_BORDER, ...(currentEffects.electricBorder || {}), ...(updates.electricBorder || {}), targets: { ...DEFAULT_ELECTRIC_BORDER.targets, ...(currentEffects.electricBorder?.targets || {}), ...(updates.electricBorder?.targets || {}) } },
+            orbitImages: { ...DEFAULT_ORBIT_IMAGES, ...(currentEffects.orbitImages || {}), ...(updates.orbitImages || {}), targets: { ...DEFAULT_ORBIT_IMAGES.targets, ...(currentEffects.orbitImages?.targets || {}), ...(updates.orbitImages?.targets || {}) } },
           };
           // Mouse Color Shift and Color Ribbon are mutually exclusive full-page
           // color effects: turning one on automatically turns the other off.
@@ -1074,6 +1182,46 @@ const editorPortfolioStore = create<PortfolioState>()(
           }
           if (updates.colorRibbon?.enabled === true) {
             newEffects.mouseColorShift = { ...newEffects.mouseColorShift, enabled: false };
+          }
+          // Ripple Distortion and Scroll Expand both replace the hero image
+          // background: turning one on automatically turns the other off.
+          if (updates.rippleDistortion?.enabled === true) {
+            newEffects.scrollExpand = { ...(newEffects.scrollExpand ?? DEFAULT_SCROLL_EXPAND), enabled: false };
+          }
+          if (updates.scrollExpand?.enabled === true) {
+            newEffects.rippleDistortion = { ...(newEffects.rippleDistortion ?? DEFAULT_RIPPLE_DISTORTION), enabled: false };
+          }
+          // Swarm, Target, Ghost, Splash and Blob Cursor are all full-page cursor
+          // layers: enabling one automatically turns the other four off.
+          if (updates.targetCursor?.enabled === true) {
+            newEffects.swarmCursor = { ...DEFAULT_SWARM_CURSOR, ...newEffects.swarmCursor, enabled: false };
+            newEffects.ghostCursor = { ...DEFAULT_GHOST_CURSOR, ...newEffects.ghostCursor, enabled: false };
+            newEffects.splashCursor = { ...DEFAULT_SPLASH_CURSOR, ...newEffects.splashCursor, enabled: false };
+            newEffects.blobCursor = { ...DEFAULT_BLOB_CURSOR, ...newEffects.blobCursor, enabled: false };
+          }
+          if (updates.swarmCursor?.enabled === true) {
+            newEffects.targetCursor = { ...(newEffects.targetCursor ?? DEFAULT_TARGET_CURSOR), enabled: false };
+            newEffects.ghostCursor = { ...DEFAULT_GHOST_CURSOR, ...newEffects.ghostCursor, enabled: false };
+            newEffects.splashCursor = { ...DEFAULT_SPLASH_CURSOR, ...newEffects.splashCursor, enabled: false };
+            newEffects.blobCursor = { ...DEFAULT_BLOB_CURSOR, ...newEffects.blobCursor, enabled: false };
+          }
+          if (updates.ghostCursor?.enabled === true) {
+            newEffects.swarmCursor = { ...DEFAULT_SWARM_CURSOR, ...newEffects.swarmCursor, enabled: false };
+            newEffects.targetCursor = { ...(newEffects.targetCursor ?? DEFAULT_TARGET_CURSOR), enabled: false };
+            newEffects.splashCursor = { ...DEFAULT_SPLASH_CURSOR, ...newEffects.splashCursor, enabled: false };
+            newEffects.blobCursor = { ...DEFAULT_BLOB_CURSOR, ...newEffects.blobCursor, enabled: false };
+          }
+          if (updates.splashCursor?.enabled === true) {
+            newEffects.swarmCursor = { ...DEFAULT_SWARM_CURSOR, ...newEffects.swarmCursor, enabled: false };
+            newEffects.targetCursor = { ...(newEffects.targetCursor ?? DEFAULT_TARGET_CURSOR), enabled: false };
+            newEffects.ghostCursor = { ...DEFAULT_GHOST_CURSOR, ...newEffects.ghostCursor, enabled: false };
+            newEffects.blobCursor = { ...DEFAULT_BLOB_CURSOR, ...newEffects.blobCursor, enabled: false };
+          }
+          if (updates.blobCursor?.enabled === true) {
+            newEffects.swarmCursor = { ...DEFAULT_SWARM_CURSOR, ...newEffects.swarmCursor, enabled: false };
+            newEffects.targetCursor = { ...(newEffects.targetCursor ?? DEFAULT_TARGET_CURSOR), enabled: false };
+            newEffects.ghostCursor = { ...DEFAULT_GHOST_CURSOR, ...newEffects.ghostCursor, enabled: false };
+            newEffects.splashCursor = { ...DEFAULT_SPLASH_CURSOR, ...newEffects.splashCursor, enabled: false };
           }
           const newPortfolio: PortfolioData = {
             ...state.portfolio,

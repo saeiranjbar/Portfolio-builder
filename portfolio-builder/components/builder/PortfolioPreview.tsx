@@ -3,11 +3,39 @@
 import { placePageGridRows, reorderPageGridDrop } from '@/lib/page-grid-rows';
 import { safeHref, safeEmbedUrl } from '@/lib/safe-url';
 import { resolveTheme } from '@/lib/dark-theme';
-import { animate } from 'motion';
+import { animate, stagger } from 'motion';
+import { scrambleText } from '@/lib/scramble-text';
 import { useGalleryOrder } from './useGalleryOrder';
 import { GalleryLightbox } from './GalleryLightbox';
+import { GalleryCoverflow } from './GalleryCoverflow';
+import { GallerySlideshow } from './GallerySlideshow';
+import { GalleryStaggerReveal } from './GalleryStaggerReveal';
+import { GalleryExpandCards } from './GalleryExpandCards';
+import { GalleryTiltedCards } from './GalleryTiltedCards';
+import { GalleryFlyingPosters } from './GalleryFlyingPosters';
+import { GalleryCardSwap } from './GalleryCardSwap';
+import { GalleryElasticScrubber } from './GalleryElasticScrubber';
+import { GalleryInfiniteMenu } from './GalleryInfiniteMenu';
+import { GalleryBounceCards } from './GalleryBounceCards';
+import { GalleryFlipCards } from './GalleryFlipCards';
+import { SocialGlassIcons } from './SocialGlassIcons';
+import { PortfolioLanyard } from './PortfolioLanyard';
+import { PortfolioProfileCard } from './PortfolioProfileCard';
+import { PortfolioPaperCrumple } from './PortfolioPaperCrumple';
+import { StatsSloshGauges } from './StatsSloshGauges';
+import { StatsCometDials } from './StatsCometDials';
+import { HeroLineSpiral } from './HeroLineSpiral';
+import { HeroNeonGlyphs } from './HeroNeonGlyphs';
+import { HeroHoloMosaic } from './HeroHoloMosaic';
+import { HeroGradientAscii } from './HeroGradientAscii';
+import { HeroFluxLines } from './HeroFluxLines';
+import { HeroAeroShards } from './HeroAeroShards';
+import Silk from '@/components/core/Silk';
 import { GalleryParticleIntro } from './GalleryParticleIntro';
-import { attachGalleryTileHover } from './gallery-tile-hover';
+import { galleryTileRef } from './gallery-tile-effects';
+import { GalleryTileCaption, GalleryTileCaptionHover } from './GalleryTileCaption';
+import { GalleryVerticalDeck } from './GalleryVerticalDeck';
+import { showImageDescription } from '@/lib/gallery-descriptions';
 import { orderMobileTiles } from '@/lib/mobile-page-layout';
 
 import React from 'react';
@@ -19,9 +47,9 @@ import {
   HeroSection, AboutSection, ProjectsSection, SkillsSection,
   ExperienceSection, EducationSection, TestimonialsSection,
   ContactSection, SocialSection, FooterSection, CTABannerSection,
-  ServicesSection, ProcessSection, StatsSection, AwardsSection,
+  ServicesSection, ProcessSection, StatsSection, NavBarSection, AwardsSection,
   PressSection, CertificationsSection, PortfolioSection,
-  TextStyleSettings, TextStyles, Project, GalleryVideo, BackgroundShape, PageBackgroundScene
+  TextStyleSettings, TextStyles, Project, GalleryVideo, BackgroundShape, PageBackgroundScene, PixelSwapEffect
 } from '@/lib/types';
 import { Mail, Phone, MapPin, ExternalLink, ChevronDown, ArrowRight,
   Star, ArrowUp, Download, Calendar, Trophy, Award as AwardIcon,
@@ -40,8 +68,11 @@ import { ProjectLightbox } from './ProjectLightbox';
 import { iconMaskStyle } from './IconPicker';
 import { Navbar } from './Navbar';
 import { AnimatedSection, AnimatedStagger, AnimatedItem, AnimatedCounter } from './AnimatedSection';
-import { SectionMotion } from './SectionMotion';
-import { buttonPressEnabled, buttonPressCSS } from '@/lib/motion';
+import { buttonPressEnabled } from '@/lib/motion';
+import { attachButtonPress } from './button-press';
+import { attachDoubleTapHeart } from './double-tap-heart';
+import { PhotoLikeBar } from './PhotoLikeBar';
+import { BlurInFact } from './BlurInFact';
 import { OptimizedImage } from './OptimizedImage';
 import { getSocialIcon, getSectionBackgroundStyle, getOverlayStyle } from '@/lib/section-helpers';
 import { TypingAnimation } from './TypingAnimation';
@@ -62,7 +93,87 @@ import { HeroPdfReader } from './HeroPdfReader';
 import { pdfSource, pdfHeight } from '@/lib/hero-pdf';
 // Page-level free-form canvas (PageFreeFormCanvas) is defined in this file below.
 import { ColorRibbon } from './effects/ColorRibbon';
+import RippleDistortion from './effects/RippleDistortion';
+import ScrollExpand from './effects/ScrollExpand';
+import ElasticMesh from './effects/ElasticMesh';
+import DecryptedText from './effects/DecryptedText';
+import TextType from './effects/TextType';
+import SwarmCursor from './effects/SwarmCursor';
+import CursorGrid from '@/components/core/CursorGrid';
+import FadeContent from '@/components/core/FadeContent';
+import HalftoneReveal, { halftoneSupported } from './effects/HalftoneReveal';
+import { HalftoneStage } from './effects/HalftoneStage';
+import { PixelSwapPhoto } from './effects/PixelSwapPhoto';
+import { ElectricFrame, electricBorderFor } from './effects/ElectricFrame';
+import { OrbitStage, orbitFor } from './effects/OrbitStage';
+import { CircularStage, carouselFor } from './effects/CircularStage';
+import { FlexStage, flexFor } from './effects/FlexStage';
+import { SpiralStage, spiralFor } from './effects/SpiralStage';
+import { DepthStage, depthFor } from './effects/DepthStage';
+import { AccordionStage, accordionFor } from './effects/AccordionStage';
+import { StackStage, scrollStackFor } from './effects/StackStage';
+import type { ElasticMeshEffect, CipherRevealEffect, GhostTypeEffect } from '@/lib/types';
+import { DEFAULT_TARGET_CURSOR, DEFAULT_GHOST_CURSOR, DEFAULT_GRADUAL_BLUR, DEFAULT_CLICK_SPARK, DEFAULT_STRANDS, DEFAULT_SPLASH_CURSOR, DEFAULT_STICKER_PEEL, DEFAULT_CUBES, DEFAULT_METABALLS, DEFAULT_BLOB_CURSOR, DEFAULT_STAR_BORDER, DEFAULT_SPECULAR_BUTTON, DEFAULT_HOLO_CARD } from '@/lib/types';
+import TargetCursor from '@/components/core/TargetCursor';
+import GhostCursor from '@/components/core/GhostCursor';
+import GradualBlur from '@/components/core/GradualBlur';
+import ClickSpark, { type ClickSparkHandle } from '@/components/core/ClickSpark';
+import Strands from '@/components/core/Strands';
+import SplashCursor from '@/components/core/SplashCursor';
+import StickerPeel from '@/components/core/StickerPeel';
+import Cubes from '@/components/core/Cubes';
+import MetaBalls from '@/components/core/MetaBalls';
+import BlobCursor from '@/components/core/BlobCursor';
+import StarBorder from '@/components/core/StarBorder';
+import SpecularButton from '@/components/core/SpecularButton';
+import HoloCard from '@/components/core/HoloCard';
 import { RulersAndGuides } from './RulersAndGuides';
+
+// Opt a photo into the shared halftone press stage (avatar / gallery tiles).
+// Reads the store directly so deep preview renderers don't need prop drilling;
+// portfolio updates re-render the preview anyway, and the stage only mounts in
+// the published preview where these attributes are actually consumed.
+export const halftonePhotoAttrs = (kind: 'avatar' | 'gallery', src?: string | null): Record<string, string> => {
+  if (!src) return {};
+  const press = usePortfolioStore.getState().portfolio.effects?.halftoneReveal;
+  if (!press?.enabled) return {};
+  if (kind === 'avatar' ? !press.targets.avatar : !press.targets.gallery) return {};
+  return { 'data-halftone-src': String(src), 'data-halftone-kind': kind };
+};
+
+// Pixel Swap settings for a photo slot, or null when off. Like
+// halftonePhotoAttrs this reads the store directly so the deep preview
+// renderers (HeroPreview / AboutPreview) don't need prop drilling.
+export const pixelSwapFor = (kind: 'avatar' | 'gallery'): PixelSwapEffect | null => {
+  const fx = usePortfolioStore.getState().portfolio.effects?.pixelSwap;
+  if (!fx?.enabled) return null;
+  return (kind === 'avatar' ? fx.targets.avatar : fx.targets.gallery) ? fx : null;
+};
+
+// Can a plain side-by-side gallery tile lock to the Target Cursor reticle?
+// Only when the effect is on and nothing else already owns the tile:
+// alternate layouts (coverflow / slideshow / deck / expand cards / stagger
+// reveal / particle intro) swap the grid out or wrap it, and pixel swap /
+// halftone / electric border / tile hover / blur-in each animate the same
+// tile. Reads the store directly like pixelSwapFor so every gallery variant
+// (hero / about / portfolio renderers) can call it without prop drilling;
+// the reticle layer itself only mounts in preview, so the class is inert
+// inside the editor.
+export const galleryTargetLockable = (sec: { galleryTileHover?: boolean; galleryBlurIn?: boolean; galleryParticleIntro?: boolean }): boolean => {
+  const fx = usePortfolioStore.getState().portfolio.effects;
+  if (!fx?.targetCursor?.enabled) return false;
+  if (sec.galleryTileHover || sec.galleryBlurIn || sec.galleryParticleIntro) return false;
+  if (pixelSwapFor('gallery') || electricBorderFor('gallery')) return false;
+  if (fx.halftoneReveal?.enabled && fx.halftoneReveal.targets.gallery) return false;
+  if (fx.orbitImages?.enabled && fx.orbitImages.targets.gallery) return false;
+  if (fx.circularCarousel?.enabled) return false;
+  if (fx.flexCarousel?.enabled) return false;
+  if (fx.infiniteSpiral?.enabled) return false;
+  if (fx.depthCarousel?.enabled) return false;
+  if (fx.accordionGallery?.enabled) return false;
+      if (fx.scrollStack?.enabled) return false;
+  return true;
+};
 
 
 
@@ -86,6 +197,97 @@ function getTextStyle(textStyles: TextStyles | undefined, fieldKey: string, fall
   if (s.letterSpacing) style.letterSpacing = s.letterSpacing;
   if (s.maxWidth) style.maxWidth = s.maxWidth;
   return style;
+}
+
+// Hero name rendered as an Elastic Mesh squishy object: the plain text stays
+// in the DOM (visibility-hidden) so the h1 keeps its exact layout box and the
+// WebGL canvas overlays it at the same position and size. Pointer events are
+// not propagated, so pokes never start a free-form slot drag.
+function SquishyName({ name, config, theme, className, style }: {
+  name: string;
+  config: ElasticMeshEffect;
+  theme: any;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const resolved = { fontFamily: theme?.typography?.headingFont, color: theme?.colors?.text, ...style };
+  return (
+    <h1 className={className} style={{ ...resolved, position: 'relative' }}>
+      <span aria-hidden="true" style={{ visibility: 'hidden' }}>{name}</span>
+      <span
+        style={{ position: 'absolute', inset: 0 }}
+        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <ElasticMesh
+          text={name}
+          fontFamily={typeof resolved.fontFamily === 'string' ? resolved.fontFamily : undefined}
+          fontWeight={Number(resolved.fontWeight) || 700}
+          color={config.color}
+          material={config.material}
+          inflate={config.inflate}
+          stiffness={config.stiffness}
+          wobble={config.wobble}
+          stretch={config.stretch}
+          press={config.press}
+          grabRadius={config.grabRadius}
+          shadow={config.shadow}
+          intro={config.intro}
+          theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+        />
+      </span>
+    </h1>
+  );
+}
+
+// Hero name rendered as a Cipher Reveal headline: the real text mounts
+// first (so it stays readable without JS and keeps the h1 box), then the
+// component scrambles it through tinted glyphs and decodes it when the
+// hero scrolls into view. Elastic Mesh wins if both effects are enabled —
+// the caller passes only one of the two configs.
+function ScrambleName({ name, config, className, style }: {
+  name: string;
+  config: CipherRevealEffect;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <h1 className={className} style={style}>
+      <DecryptedText
+        text={name}
+        animateOn="view"
+        effect="scramble"
+        sequential={config.sequential}
+        revealDirection={config.revealDirection}
+        speed={config.speed}
+        scrambleColor={config.scrambleColor}
+      />
+    </h1>
+  );
+}
+
+// Hero name that writes itself out (Ghost Type). TextType renders the h1
+// itself via `as`, keeps the full name in an aria-visible span for screen
+// readers, and starts typing when the hero scrolls into view.
+function GhostName({ name, config, className, style }: {
+  name: string;
+  config: GhostTypeEffect;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <TextType
+      as="h1"
+      text={name}
+      className={className}
+      style={style}
+      typingSpeed={config.typingSpeed}
+      initialDelay={250}
+      cursorStyle={config.cursorStyle}
+      loop={false}
+      startOnVisible
+    />
+  );
 }
 
 // Icon resolver for services
@@ -134,6 +336,20 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   // Scroll to active section when it changes
   // Moved before early return to satisfy React hooks rules
   const containerRef = React.useRef<HTMLDivElement>(null);
+  // motion press() on every button in the preview. The helper watches the container
+  // for buttons that render later; re-run when the toggle or the category view changes,
+  // since that swaps the root branch.
+  const buttonPressOn = buttonPressEnabled(portfolio.motion);
+  React.useEffect(
+    () => attachButtonPress(containerRef.current, buttonPressOn),
+    [buttonPressOn, activeCategory]
+  );
+  // Double-tap heart on gallery tiles and project photos (marked data-double-tap)
+  const doubleTapOn = portfolio.motion?.enabled !== false && portfolio.motion?.doubleTapHeart === true;
+  React.useEffect(
+    () => attachDoubleTapHeart(containerRef.current, doubleTapOn),
+    [doubleTapOn, activeCategory]
+  );
   React.useEffect(() => {
     if (activeSection && containerRef.current) {
       const el = document.getElementById(`section-${activeSection}`);
@@ -251,6 +467,27 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   // Painting it on the scroll container too would stack a second, viewport-
   // sized copy behind it — the mismatch read as a repeated/torn background.
   const sectionsToShow = portfolio.sections.filter(s => s.visible !== false);
+  // A sticky Nav Bar is pinned to the top of the scroll area instead of living in the page grid,
+  // so it stays visible while scrolling (only the "Hide top bar on scroll" effect can hide it).
+  const stickyNavBar = sectionsToShow.find((s): s is NavBarSection => s.type === 'navbar' && (s as NavBarSection).sticky !== false && hasVisitorContent(s)) ;
+  const pageSections = stickyNavBar ? sectionsToShow.filter(s => s !== stickyNavBar) : sectionsToShow;
+  // "Hide top bar on scroll" also hides the pinned Nav Bar: it slides up while the page scrolls down
+  // and returns as soon as it scrolls up (same rule as the builder's top bar).
+  const navHideOnScroll = portfolio.motion?.enabled !== false && portfolio.motion?.builderBarHideOnScroll === true;
+  const [navHidden, setNavHidden] = React.useState(false);
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!navHideOnScroll || !el) { setNavHidden(false); return; }
+    let lastTop = el.scrollTop;
+    const onScroll = () => {
+      const top = el.scrollTop;
+      const previous = lastTop;
+      lastTop = top;
+      setNavHidden(top > previous && top > 150);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [navHideOnScroll]);
 
   // When a category is selected, render ONLY the projects section with the category detail view
   if (activeCategory) {
@@ -259,10 +496,10 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
       return (
         <div
           ref={containerRef}
-          className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode], buttonPressEnabled(portfolio.motion) && 'pb-press')}
+          data-preview-scroll=""
+          className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
           style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', ...deviceZoom }}
         >
-          {buttonPressEnabled(portfolio.motion) && <style dangerouslySetInnerHTML={{ __html: buttonPressCSS() }} />}
           <div style={{ minHeight: '100vh' }}>
             <ProjectsPreview
               section={projectsSection}
@@ -283,21 +520,169 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
     }
   }
 
-  const renderPageSection = (section: PortfolioSection) => <SectionRenderer section={section} theme={theme} onEditProject={onEditProject} onSelectCategory={(sectionId: string, categoryName: string) => setActiveCategory({ sectionId, categoryName })} />;
+  const renderPageSection = (section: PortfolioSection) => <SectionRenderer section={section} theme={theme} onEditProject={onEditProject} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} onSelectCategory={(sectionId: string, categoryName: string) => setActiveCategory({ sectionId, categoryName })} />;
   const effects = portfolio.effects;
   const isPreview = !onEditProject; // Preview mode when no edit callback
+  // Ripple Distortion and Scroll Expand both take over the hero image
+  // background (WebGL ripple canvas / scroll-driven frame expansion). They only
+  // apply to a plain (non-parallax) single hero image painted across the page;
+  // color/gradient/video/sequence backgrounds skip them. Ripple wins if both
+  // are somehow enabled — the store keeps the two toggles mutually exclusive.
+  const heroImageForStage =
+    !isSequenceBackground &&
+    heroBgOnPage &&
+    heroSection?.backgroundType === 'image' &&
+    !!heroSection?.backgroundValue &&
+    !heroSection?.parallaxEnabled;
+  const rippleActive = isPreview && !!effects?.rippleDistortion?.enabled && heroImageForStage;
+  const scrollExpandActive = isPreview && !!effects?.scrollExpand?.enabled && heroImageForStage && !rippleActive;
+  // Elastic Mesh swaps the hero NAME text for a squishy WebGL rendering that
+  // presses, stretches and wobbles under the cursor. Unlike the two effects
+  // above it replaces the name text, not the background, so no gating on the
+  // hero image or mutual exclusion is needed. Like them it only runs on the
+  // published/preview site, never in the editor canvas.
+  const squishyName = isPreview && effects?.elasticMesh?.enabled ? effects.elasticMesh : null;
+  // Cipher Reveal decodes the hero name out of scrambled glyphs on reveal.
+  // It targets the same NAME slot as Elastic Mesh, so Elastic Mesh wins when
+  // both are enabled (the panel spells this out too).
+  const cipherName = isPreview && !squishyName && effects?.cipherReveal?.enabled ? effects.cipherReveal : null;
+  // Ghost Type types the hero name out; last in the name-slot chain
+  // Elastic Mesh > Cipher Reveal > Ghost Type.
+  const ghostName = isPreview && !squishyName && !cipherName && effects?.ghostType?.enabled ? effects.ghostType : null;
+  // Halftone Reveal prints photos as a press screen (newsprint dots) that the
+  // cursor wipes away. Targets: the plain hero image background gets its own
+  // full-bleed layer (ripple > scroll-expand > halftone for the same slot);
+  // avatar + gallery photos are painted in place by a single shared hover
+  // stage, so any number of marked photos still costs one WebGL context.
+  const halftonePress = isPreview && effects?.halftoneReveal?.enabled && halftoneSupported() ? effects.halftoneReveal : null;
+  const halftoneInk = isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#f4f1ea';
+  const halftonePaper = String(theme?.colors?.background || '#ffffff');
+  const halftoneBgActive = !!halftonePress && !!halftonePress.targets.background && !!heroImageForStage && !rippleActive && !scrollExpandActive;
+  const halftonePhotoActive = !!halftonePress && (halftonePress.targets.avatar || halftonePress.targets.gallery);
+  // Target Cursor (React Bits): a bracket reticle trails the pointer and locks
+  // its brackets onto gallery photos. Page-level cursor layer, mutually
+  // exclusive with Swarm Cursor (enforced in lib/store's updateEffects).
+  const targetCursorFx = isPreview && effects?.targetCursor?.enabled ? { ...DEFAULT_TARGET_CURSOR, ...effects.targetCursor } : null;
+  // Ghost Cursor (React Bits): a smoke plume trails the pointer across the
+  // whole page and fades once the cursor rests. Another cursor layer, so it
+  // never coexists with Target/Swarm Cursor (enforced in lib/store).
+  const ghostCursorFx = isPreview && effects?.ghostCursor?.enabled ? { ...DEFAULT_GHOST_CURSOR, ...effects.ghostCursor } : null;
+  // Gradual Blur (React Bits): a glassy blur ramp fixed to a viewport edge.
+  // Decorative overlay, composes with the cursor layers (kept under them).
+  const gradualBlurFx = isPreview && effects?.gradualBlur?.enabled ? { ...DEFAULT_GRADUAL_BLUR, ...effects.gradualBlur } : null;
+  const blurActive = !!gradualBlurFx;
+  // autoHide must watch the element that actually scrolls: inside the editor
+  // preview scrolls in an ancestor container, only on published pages is it
+  // the document. getScrollParent's document fallback would miss viewport
+  // scroll events (they fire on document, not the scrolling element), so a
+  // container is passed only for a real scroller; otherwise the component
+  // falls back to watching the window itself.
+  const [blurScroller, setBlurScroller] = React.useState<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    if (!blurActive) { setBlurScroller(null); return; }
+    const sc = getScrollParent(containerRef.current);
+    const isDocument = sc === document.scrollingElement || sc === document.documentElement || sc === document.body;
+    setBlurScroller(isDocument ? null : sc);
+  }, [blurActive]);
+
+  // Click Spark (React Bits): a canvas burst on every click. The vendored
+  // component wraps its content, but wrapping the preview tree would add a
+  // positioned ancestor and risk breaking absolute/fixed layout inside — so it
+  // mounts as an inert pointer-events-none layer and is driven through its
+  // imperative spark() handle. Listener logic mirrors the component's own:
+  // mouse presses spark at the cursor, touch/pen clicks spark via click events
+  // (deduped against the recent press), keyboard activation (detail 0) sparks
+  // the activated element's center.
+  const clickSparkFx = isPreview && effects?.clickSpark?.enabled ? { ...DEFAULT_CLICK_SPARK, ...effects.clickSpark } : null;
+  // Light Orb (React Bits Strands): a glassy orb of woven light floating in the
+  // middle of the page. Decorative overlay like Gradual Blur — pointer-events
+  // are off so it never blocks editing, which also means the component's own
+  // hover/click interactivity is intentionally disabled.
+  const strandsFx = isPreview && effects?.strands?.enabled ? { ...DEFAULT_STRANDS, ...effects.strands } : null;
+  const splashCursorFx = isPreview && effects?.splashCursor?.enabled ? { ...DEFAULT_SPLASH_CURSOR, ...effects.splashCursor } : null;
+  const stickerPeelFx = isPreview && effects?.stickerPeel?.enabled && (effects.stickerPeel.imageSrc || '').trim() ? { ...DEFAULT_STICKER_PEEL, ...effects.stickerPeel } : null;
+  const holoCardFx = isPreview && effects?.holoCard?.enabled && (effects.holoCard.imageSrc || '').trim() ? { ...DEFAULT_HOLO_CARD, ...effects.holoCard } : null;
+  const cubesFx = isPreview && effects?.cubes?.enabled ? { ...DEFAULT_CUBES, ...effects.cubes } : null;
+  const metaBallsFx = isPreview && effects?.metaBalls?.enabled ? { ...DEFAULT_METABALLS, ...effects.metaBalls } : null;
+  const blobCursorFx = isPreview && effects?.blobCursor?.enabled ? { ...DEFAULT_BLOB_CURSOR, ...effects.blobCursor } : null;
+  const starBorderFx = isPreview && effects?.starBorder?.enabled ? { ...DEFAULT_STAR_BORDER, ...effects.starBorder } : null;
+  const specularFx = isPreview && effects?.specularButton?.enabled ? { ...DEFAULT_SPECULAR_BUTTON, ...effects.specularButton } : null;
+  const cubesWrapRef = React.useRef<HTMLDivElement>(null);
+
+  // Cubes: the click ripple is owned by the component's own pointerdown
+  // listener, but its fixed layer is pointer-transparent — forward clicks
+  // from the preview container (same forwarding pattern as ClickSpark).
+  React.useEffect(() => {
+    if (!cubesFx?.rippleOnClick) return undefined;
+    const root = containerRef.current;
+    if (!root) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      const container = cubesWrapRef.current?.firstElementChild as HTMLElement | null;
+      container?.dispatchEvent(new PointerEvent('pointerdown', { clientX: event.clientX, clientY: event.clientY }));
+    };
+    root.addEventListener('pointerdown', onPointerDown);
+    return () => root.removeEventListener('pointerdown', onPointerDown);
+  }, [cubesFx?.rippleOnClick]);
+  const clickSparkRef = React.useRef<ClickSparkHandle | null>(null);
+  const clickSparkActive = !!clickSparkFx;
+  React.useEffect(() => {
+    if (!clickSparkActive) return undefined;
+    const root = containerRef.current;
+    if (!root) return undefined;
+    let lastPress = { time: -1e9, x: 0, y: 0 };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      lastPress = { time: performance.now(), x: event.clientX, y: event.clientY };
+      clickSparkRef.current?.spark(event.clientX, event.clientY);
+    };
+    const onClick = (event: MouseEvent) => {
+      if ('pointerType' in event && event.pointerType === 'mouse') return;
+      if (event.detail === 0) {
+        const target = event.target instanceof Element ? event.target : root;
+        const rect = target.getBoundingClientRect();
+        clickSparkRef.current?.spark(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return;
+      }
+      const recent =
+        performance.now() - lastPress.time < 700 &&
+        Math.hypot(event.clientX - lastPress.x, event.clientY - lastPress.y) < 12;
+      if (!recent) clickSparkRef.current?.spark(event.clientX, event.clientY);
+    };
+    root.addEventListener('pointerdown', onPointerDown);
+    root.addEventListener('click', onClick);
+    return () => {
+      root.removeEventListener('pointerdown', onPointerDown);
+      root.removeEventListener('click', onClick);
+    };
+  }, [clickSparkActive]);
 
   return (
     <div
       ref={containerRef}
-      className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode], buttonPressEnabled(portfolio.motion) && 'pb-press')}
+      data-preview-scroll=""
+      className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
       style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', position: 'relative', ...deviceZoom }}
     >
-      {buttonPressEnabled(portfolio.motion) && <style dangerouslySetInnerHTML={{ __html: buttonPressCSS() }} />}
       {/* Document-level rulers and guides */}
       <RulersAndGuides containerRef={containerRef} />
       {/* Site navbar — rendered only when the site has a navbar variant set */}
       <Navbar theme={theme} sections={sectionsToShow} />
+      {/* Pinned Nav Bar: zero-height sticky anchor, so the bar overlays the content without shifting it */}
+      {stickyNavBar && (
+        <div className="sticky top-0 z-40 h-0">
+          <div
+            className="absolute inset-x-0 top-0"
+            style={{
+              transform: navHidden ? 'translateY(-100%)' : 'none',
+              transition: 'transform 300ms ease',
+              pointerEvents: navHidden ? 'none' : undefined,
+            }}
+          >
+            <NavBarPreview section={stickyNavBar} theme={theme} />
+          </div>
+        </div>
+      )}
       {/* Interactive Effects — only in preview mode */}
       {isPreview && effects?.mouseColorShift?.enabled && (
         <MouseColorShift
@@ -314,25 +699,453 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
           position={effects.splashButton.position}
         />
       )}
+      {/* Star Border CTA: a floating button with a star of light orbiting
+          its border (trail, sparkle, hover lap / brighten / reveal, click
+          pulse). Anchored like the Splash CTA Button; the dark/light theme
+          follows the page background and empty color fields keep the
+          upstream theme defaults. */}
+      {starBorderFx && (
+        <div
+          className={`fixed bottom-8 z-[200] ${
+            starBorderFx.position === 'bottom-right' ? 'right-6' : starBorderFx.position === 'bottom-left' ? 'left-6' : 'left-1/2 -translate-x-1/2'
+          }`}
+        >
+          <StarBorder
+            as="a"
+            href={starBorderFx.link}
+            theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+            color={starBorderFx.color || undefined}
+            trailColor={starBorderFx.trailColor || undefined}
+            backgroundColor={starBorderFx.backgroundColor || undefined}
+            textColor={starBorderFx.textColor || undefined}
+            borderColor={starBorderFx.borderColor || undefined}
+            duration={starBorderFx.duration}
+            direction={starBorderFx.direction}
+            stars={starBorderFx.stars}
+            trailLength={starBorderFx.trailLength}
+            thickness={starBorderFx.thickness}
+            radius={starBorderFx.radius}
+            glow={starBorderFx.glow}
+            sparkle={starBorderFx.sparkle}
+            hover={starBorderFx.hover}
+            clickPulse={starBorderFx.clickPulse}
+            onClick={(event: React.MouseEvent) => {
+              event.preventDefault();
+              if (starBorderFx.link.startsWith('#')) {
+                resolveAnchorTarget(starBorderFx.link)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              } else if (starBorderFx.link) {
+                window.open(starBorderFx.link, '_blank', 'noopener,noreferrer');
+              }
+            }}
+          >
+            {starBorderFx.text}
+          </StarBorder>
+        </div>
+      )}
+      {/* Specular CTA Button: a glass button whose WebGL2 rim light hugs the
+          nearest point of the edge to the cursor, brightens as the pointer
+          approaches, flashes on press and can keep circling while idle.
+          Anchored like the other floating CTAs; empty color fields follow the
+          page theme. Without WebGL2 the button still renders as plain glass. */}
+      {specularFx && (
+        <div
+          className={`fixed bottom-8 z-[200] ${
+            specularFx.position === 'bottom-right' ? 'right-6' : specularFx.position === 'bottom-left' ? 'left-6' : 'left-1/2 -translate-x-1/2'
+          }`}
+        >
+          <SpecularButton
+            size={specularFx.size}
+            radius={specularFx.radius}
+            tint={specularFx.tint || (isLightColor(String(theme?.colors?.background || '')) ? '#000000' : '#ffffff')}
+            tintOpacity={specularFx.tintOpacity}
+            blur={specularFx.blur}
+            textColor={specularFx.textColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#f5f5f5')}
+            lineColor={specularFx.lineColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            baseColor={specularFx.baseColor || (isLightColor(String(theme?.colors?.background || '')) ? '#a1a1aa' : '#525252')}
+            intensity={specularFx.intensity}
+            idleIntensity={specularFx.idleIntensity}
+            shineSize={specularFx.shineSize}
+            shineFade={specularFx.shineFade}
+            thickness={specularFx.thickness}
+            glow={specularFx.glow}
+            speed={specularFx.speed}
+            followMouse={specularFx.followMouse}
+            proximity={specularFx.proximity}
+            autoAnimate={specularFx.autoAnimate}
+            onClick={() => {
+              if (specularFx.link.startsWith('#')) {
+                resolveAnchorTarget(specularFx.link)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              } else if (specularFx.link) {
+                window.open(specularFx.link, '_blank', 'noopener,noreferrer');
+              }
+            }}
+          >
+            {specularFx.text}
+          </SpecularButton>
+        </div>
+      )}
       {isPreview && effects?.colorRibbon?.enabled && !effects?.mouseColorShift?.enabled && (
         <ColorRibbon
           color={effects.colorRibbon.color}
           intensity={effects.colorRibbon.intensity}
         />
       )}
+      {/* Page-level cursor swarm — flows over the whole preview while the
+          pointer moves. targets="" disables the hover-ring feature: the
+          pointer-events-none overlay never contains the page's buttons. */}
+      {isPreview && effects?.swarmCursor?.enabled && (
+        <SwarmCursor
+          count={effects.swarmCursor.count}
+          size={effects.swarmCursor.size}
+          spread={effects.swarmCursor.spread}
+          speed={effects.swarmCursor.speed}
+          swirl={effects.swarmCursor.swirl}
+          tail={effects.swarmCursor.tail}
+          color={effects.swarmCursor.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+          accentColor={effects.swarmCursor.accentColor}
+          idle={effects.swarmCursor.idle}
+          clickEffect={effects.swarmCursor.clickEffect}
+          hideCursor={effects.swarmCursor.hideCursor}
+          targets=""
+          lightMode={isLightColor(String(theme?.colors?.background || ''))}
+          style={{ position: 'fixed', inset: 0, zIndex: 5, pointerEvents: 'none' }}
+        />
+      )}
+      {/* Target Cursor: springy bracket reticle that locks onto the plain
+          gallery tiles marked with .cursor-target in the gallery grids. */}
+      {targetCursorFx && (
+        <TargetCursor
+          cursorColor={targetCursorFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+          cursorColorOnTarget={targetCursorFx.colorOnTarget || undefined}
+          spinDuration={targetCursorFx.spinDuration}
+          parallaxOn={targetCursorFx.parallax}
+          hideDefaultCursor={targetCursorFx.hideCursor}
+          showLabel
+        />
+      )}
+      {/* Ghost Cursor: smoke trail behind the pointer. The canvas fills the
+          viewport; glow (dark) vs ink (light) follows the page background. */}
+      {ghostCursorFx && (
+        <GhostCursor
+          color={ghostCursorFx.color || '#B497CF'}
+          size={ghostCursorFx.size}
+          trailLength={ghostCursorFx.trailLength}
+          inertia={ghostCursorFx.inertia}
+          turbulence={ghostCursorFx.turbulence}
+          drift={ghostCursorFx.drift}
+          clickPuff={ghostCursorFx.clickPuff}
+          intro={ghostCursorFx.intro}
+          theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+          zIndex={4}
+          style={{ position: 'fixed', inset: 0 }}
+        />
+      )}
+      {/* Gradual Blur: glassy ramp fading content at one viewport edge.
+          Fixed to the page; autoHide watches the preview's scroll parent. */}
+      {gradualBlurFx && (
+        <GradualBlur
+          target="page"
+          position={gradualBlurFx.position}
+          height={gradualBlurFx.height}
+          strength={gradualBlurFx.strength}
+          layers={gradualBlurFx.layers}
+          curve={gradualBlurFx.curve}
+          exponential={gradualBlurFx.exponential}
+          saturation={gradualBlurFx.saturation}
+          tint={gradualBlurFx.tint || 'transparent'}
+          autoHide={gradualBlurFx.autoHide}
+          container={blurScroller ?? undefined}
+          zIndex={3}
+        />
+      )}
+      {/* Click Spark: bursts of sparks at every click inside the preview.
+          Mounted as an inert fixed layer; clicks are detected on the preview
+          root above and forwarded through the component's spark() handle. */}
+      {clickSparkFx && (
+        <ClickSpark
+          ref={clickSparkRef}
+          sparkColor={clickSparkFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+          shape={clickSparkFx.shape}
+          sparkCount={clickSparkFx.sparkCount}
+          sparkRadius={clickSparkFx.sparkRadius}
+          duration={clickSparkFx.duration}
+          easing={clickSparkFx.easing}
+          glow={clickSparkFx.glow}
+          ring={clickSparkFx.ring}
+          style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}
+        />
+      )}
+      {/* Light Orb: a glassy orb of woven light centered on the page.
+          Fixed, centered and pointer-transparent; light pages get the
+          component's frosted-glass light mode automatically. */}
+      {strandsFx && (
+        <div
+          style={{
+            position: 'fixed',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: strandsFx.size,
+            height: strandsFx.size,
+            pointerEvents: 'none',
+            zIndex: 3,
+          }}
+        >
+          <Strands
+            count={strandsFx.count}
+            speed={strandsFx.speed}
+            amplitude={strandsFx.amplitude}
+            waviness={strandsFx.waviness}
+            energy={strandsFx.energy}
+            thickness={strandsFx.thickness}
+            spread={strandsFx.spread}
+            glow={strandsFx.glow}
+            intensity={strandsFx.intensity}
+            hueShift={strandsFx.hueShift}
+            glass={strandsFx.glass}
+            listening={strandsFx.listening}
+            interactive={false}
+            clickPulse={false}
+            lightMode={isLightColor(String(theme?.colors?.background || ''))}
+          />
+        </div>
+      )}
+      {/* Blob Cursor: a Three.js liquid blob that replaces the pointer — a
+          gooey head with a physics tail, drips on fast moves and droplet
+          splashes on click. A full-page cursor layer (mutually exclusive
+          with Swarm / Target / Ghost / Splash via the store). The root
+          layer is pointer-transparent and listens on window; with
+          hideCursor the preview container's cursor is hidden so the blob
+          becomes the pointer. */}
+      {blobCursorFx && (
+        <BlobCursor
+          material={blobCursorFx.material}
+          color={blobCursorFx.color}
+          blend={blobCursorFx.blend}
+          size={blobCursorFx.size}
+          morph={blobCursorFx.morph}
+          morphSpeed={blobCursorFx.morphSpeed}
+          depth={blobCursorFx.depth}
+          trail={blobCursorFx.trail}
+          lag={blobCursorFx.lag}
+          goo={blobCursorFx.goo}
+          stretch={blobCursorFx.stretch}
+          wobble={blobCursorFx.wobble}
+          drip={blobCursorFx.drip}
+          splash={blobCursorFx.splash}
+          splashCount={blobCursorFx.splashCount}
+          splashSpeed={blobCursorFx.splashSpeed}
+          splashSize={blobCursorFx.splashSize}
+          splashGravity={blobCursorFx.splashGravity}
+          regrow={blobCursorFx.regrow}
+          shine={blobCursorFx.shine}
+          shadow={blobCursorFx.shadow}
+          hideCursor={blobCursorFx.hideCursor}
+          style={{ position: 'fixed', inset: 0, zIndex: 4 }}
+        />
+      )}
+      {/* Splash Cursor: fluid-style ink strokes that trail the pointer,
+          swirl into eddies and burst on click. A full-page cursor layer
+          (mutually exclusive with Swarm / Target / Ghost / Blob via the store);
+          absorbing ink on light pages, glowing ink on dark ones. */}
+      {splashCursorFx && (
+        <SplashCursor
+          rainbow={splashCursorFx.rainbow}
+          colorSpeed={splashCursorFx.colorSpeed}
+          intensity={splashCursorFx.intensity}
+          size={splashCursorFx.size}
+          force={splashCursorFx.force}
+          swirl={splashCursorFx.swirl}
+          trail={splashCursorFx.trail}
+          momentum={splashCursorFx.momentum}
+          shading={splashCursorFx.shading}
+          glow={splashCursorFx.glow}
+          quality={splashCursorFx.quality}
+          clickSplash={splashCursorFx.clickSplash}
+          intro={splashCursorFx.intro}
+          theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+          zIndex={4}
+        />
+      )}
+      {/* Sticker Peel: a draggable die-cut sticker floating over the page.
+          The fixed wrapper covers the viewport but never blocks clicks;
+          only the sticker itself is interactive (it drags and throws
+          within this wrapper's bounds). */}
+      {stickerPeelFx && (
+        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <StickerPeel
+            imageSrc={stickerPeelFx.imageSrc}
+            width={stickerPeelFx.width}
+            rotate={stickerPeelFx.rotate}
+            finish={stickerPeelFx.finish}
+            peelBackHoverPct={stickerPeelFx.peelBackHoverPct}
+            peelBackActivePct={stickerPeelFx.peelBackActivePct}
+            curlRadius={stickerPeelFx.curlRadius}
+            backColor={stickerPeelFx.backColor}
+            lightingIntensity={stickerPeelFx.lightingIntensity}
+            shadowIntensity={stickerPeelFx.shadowIntensity}
+            draggable={stickerPeelFx.draggable}
+            followPointer={stickerPeelFx.followPointer}
+            intro={stickerPeelFx.intro}
+          />
+        </div>
+      )}
+      {/* Holo Card: one portfolio image rendered as a collectible
+          holographic trading card, fixed to a viewport corner. The outer
+          wrapper never blocks clicks; only the card itself takes the
+          pointer (tilt, light sweep, and the flip when a back image is
+          set). Needs WebGL2 - without it the plain image shows. */}
+      {holoCardFx && (
+        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <div
+            style={{
+              position: 'absolute',
+              pointerEvents: 'auto',
+              ...(holoCardFx.position === 'top-left'
+                ? { top: 24, left: 24 }
+                : holoCardFx.position === 'bottom-left'
+                  ? { bottom: 24, left: 24 }
+                  : holoCardFx.position === 'bottom-right'
+                    ? { bottom: 24, right: 24 }
+                    : { top: 24, right: 24 })
+            }}
+          >
+            <HoloCard
+              image={holoCardFx.imageSrc}
+              backImage={(holoCardFx.backImage || '').trim() || undefined}
+              alt={holoCardFx.alt}
+              preset={holoCardFx.preset}
+              foilColor={holoCardFx.foilColor}
+              intensity={holoCardFx.intensity}
+              scale={holoCardFx.scale}
+              edgeSparkle={holoCardFx.edgeSparkle}
+              frame={holoCardFx.frame}
+              glare={holoCardFx.glare}
+              width={holoCardFx.width}
+              radius={holoCardFx.radius}
+              tiltMax={holoCardFx.tiltMax}
+              hoverScale={holoCardFx.hoverScale}
+              idle={holoCardFx.idle}
+              shadow={holoCardFx.shadow}
+            />
+          </div>
+        </div>
+      )}
+      {/* Cubes: a full-page grid of cursor-tilting cubes. Fixed and
+          pointer-transparent; faces default to the page background for the
+          cut-out look, edges to ink/white, and page clicks are forwarded to
+          the component's ring ripple (see the forwarding effect above). */}
+      {cubesFx && (
+        <div ref={cubesWrapRef} style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <Cubes
+            gridSize={cubesFx.gridSize}
+            gap={cubesFx.gap}
+            faceColor={cubesFx.faceColor || String(theme?.colors?.background || '#0a0a0a')}
+            edgeColor={cubesFx.edgeColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            edgeWidth={cubesFx.edgeWidth}
+            edgeStyle={cubesFx.edgeStyle}
+            faceOpacity={cubesFx.faceOpacity}
+            shading={cubesFx.shading}
+            maxAngle={cubesFx.maxAngle}
+            radius={cubesFx.radius}
+            speed={cubesFx.speed}
+            bounce={cubesFx.bounce}
+            brush={cubesFx.brush}
+            perspective={cubesFx.perspective}
+            autoAnimate={cubesFx.autoAnimate}
+            rippleOnClick={cubesFx.rippleOnClick}
+            rippleColor={cubesFx.rippleColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            rippleSpeed={cubesFx.rippleSpeed}
+            intro={cubesFx.intro}
+          />
+        </div>
+      )}
+      {/* MetaBalls: a gooey metaball field covering the whole page. Fixed and
+          pointer-transparent — the component tracks the pointer and clicks via
+          window listeners, so its cursor blob works across the entire page.
+          Always rendered transparent; the upstream black-background mode
+          would cover the portfolio. */}
+      {metaBallsFx && (
+        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <MetaBalls
+            color={metaBallsFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            cursorBallColor={metaBallsFx.cursorBallColor || metaBallsFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            variant={metaBallsFx.variant}
+            motion={metaBallsFx.motion}
+            speed={metaBallsFx.speed}
+            animationSize={metaBallsFx.animationSize}
+            ballCount={metaBallsFx.ballCount}
+            clumpFactor={metaBallsFx.clumpFactor}
+            gooeyness={metaBallsFx.gooeyness}
+            stickiness={metaBallsFx.stickiness}
+            stretch={metaBallsFx.stretch}
+            wobble={metaBallsFx.wobble}
+            cursorBallSize={metaBallsFx.cursorBallSize}
+            hoverSmoothness={metaBallsFx.hoverSmoothness}
+            clickBurst={metaBallsFx.clickBurst}
+            lineWidth={metaBallsFx.lineWidth}
+            rings={metaBallsFx.rings}
+            intro={metaBallsFx.intro}
+            enableTransparency
+          />
+        </div>
+      )}
+      {/* Cursor Grid: a pointer-reactive grid painted over the whole page.
+          The WebGL canvas is pointer-events-none and the component listens on
+          window, so this fixed overlay watches the cursor from underneath the
+          content without ever blocking a click. */}
+      {isPreview && effects?.cursorGrid?.enabled && (
+        <CursorGrid
+          color={effects.cursorGrid.color || undefined}
+          gridColor={effects.cursorGrid.gridColor || undefined}
+          gridStyle={effects.cursorGrid.gridStyle}
+          highlight={effects.cursorGrid.highlight}
+          falloff={effects.cursorGrid.falloff}
+          cellSize={effects.cursorGrid.cellSize}
+          radius={effects.cursorGrid.radius}
+          lineWidth={effects.cursorGrid.lineWidth}
+          cellGap={effects.cursorGrid.cellGap}
+          cellRadius={effects.cursorGrid.cellRadius}
+          holdTime={effects.cursorGrid.holdTime}
+          fadeDuration={effects.cursorGrid.fadeDuration}
+          pulseSpeed={effects.cursorGrid.pulseSpeed}
+          maxOpacity={effects.cursorGrid.maxOpacity}
+          fillOpacity={effects.cursorGrid.fillOpacity}
+          gridOpacity={effects.cursorGrid.gridOpacity}
+          spotlight={effects.cursorGrid.spotlight}
+          ambient={effects.cursorGrid.ambient}
+          edgeFade={effects.cursorGrid.edgeFade}
+          clickPulse={effects.cursorGrid.clickPulse}
+          intro={effects.cursorGrid.intro}
+          lightMode={isLightColor(String(theme?.colors?.background || ''))}
+          style={{ position: 'fixed', inset: 0, zIndex: 5, pointerEvents: 'none' }}
+        />
+      )}
+      {/* Halftone press stage: one canvas repositions over the avatar or
+          gallery photo the cursor is on (photos are marked with
+          data-halftone-src via halftonePhotoAttrs). */}
+      {halftonePhotoActive && (
+        <HalftoneStage
+          effect={halftonePress!}
+          fallbackInk={halftoneInk}
+          fallbackPaper={halftonePaper}
+          containerRef={containerRef}
+        />
+      )}
 
       {/* A hero video, if any, is painted once inside the page wrapper below */}
       {/* Overlay is now applied to the wrapper div for consistent coverage */}
-      <div style={{ 
+      <div style={{
         minHeight: '100vh',
         position: 'relative',
+        paddingBottom: PAGE_BOTTOM_SPACE,
         // Keeps the switching-background reel (zIndex: -1) inside this wrapper's
         // stacking context: it paints above the wrapper's own background but
         // below every section that scrolls over it.
         isolation: 'isolate' as const,
         ...(isSequenceBackground || !heroBgOnPage ? {} : heroSection?.backgroundType === 'gradient' || heroSection?.backgroundType === 'color' ? { background: heroSection.backgroundValue } : {}),
-        ...(isSequenceBackground || !heroBgOnPage || heroSection?.backgroundType === 'video' ? {} : heroSection?.backgroundType === 'image' && !heroSection.parallaxEnabled ? { backgroundImage: `url(${heroSection.backgroundValue})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } : {}),
-        ...(isSequenceBackground || !heroBgOnPage || !heroSection?.backgroundOverlayOpacity || (heroSection.backgroundType !== 'image' && heroSection.backgroundType !== 'video') ? {} : { boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${heroSection.backgroundOverlayOpacity / 100})` })
+        ...(isSequenceBackground || !heroBgOnPage || heroSection?.backgroundType === 'video' ? {} : heroSection?.backgroundType === 'image' && !heroSection.parallaxEnabled && !rippleActive && !scrollExpandActive ? { backgroundImage: `url(${heroSection.backgroundValue})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } : {}),
+        ...(isSequenceBackground || !heroBgOnPage || scrollExpandActive || !heroSection?.backgroundOverlayOpacity || (heroSection.backgroundType !== 'image' && heroSection.backgroundType !== 'video') ? {} : { boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${heroSection.backgroundOverlayOpacity / 100})` })
       }}>
         {isSequenceBackground && (
           <PageBackgroundBackdrop
@@ -344,9 +1157,124 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
           />
         )}
         {!isSequenceBackground && heroBgOnPage && heroSection?.backgroundType === 'video' && heroSection.backgroundValue && <video src={heroSection.backgroundValue} autoPlay muted loop playsInline className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ zIndex: 0 }} />}
+        {/* Line Spiral: a WebGL2 tunnel of winding glowing lines as a living hero
+            background, painted in the same negative-z slot the background reel and the
+            ripple canvas use inside the isolated wrapper - above the hero background,
+            below every section, and only visible where sections stay transparent. */}
+        {heroSection?.heroLineSpiral && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroLineSpiral theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Neon Glyphs: tilted planes of glowing, scrambling glyphs as a living hero
+            background - the sibling of the Line Spiral for the same negative-z slot, so it
+            stays hidden while the spiral is on. */}
+        {heroSection?.heroNeonGlyphs && !heroSection.heroLineSpiral && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroNeonGlyphs theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Holo Mosaic: a wall of holographic tiles diffracting a drifting light into spectral
+            bands - the third sibling for the same negative-z slot, so it stays hidden while
+            the spiral or the glyph planes are on. */}
+        {heroSection?.heroHoloMosaic && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroHoloMosaic theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Gradient ASCII: a field of characters sampling a drifting gradient of light - the
+            fourth sibling for the same negative-z slot, so it stays hidden while any of the
+            other hero backgrounds is on. */}
+        {heroSection?.heroGradientAscii && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroGradientAscii theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Flux Lines: a fluid field of glowing palette-blended lines - the fifth sibling for
+            the same negative-z slot, so it stays hidden while any of the other hero
+            backgrounds is on. */}
+        {heroSection?.heroFluxLines && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroFluxLines theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Aero Shards: flowing ribbons of glassy WebGPU shards catching light - the sixth
+            sibling for the same negative-z slot, so it stays hidden while any of the other
+            hero backgrounds is on. */}
+        {heroSection?.heroAeroShards && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroAeroShards theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {heroSection?.heroSilk && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <Silk color={String(theme?.colors?.primary || '#7B7481')} lightMode={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Ripple Distortion: viewport-sized WebGL canvas painting the hero
+            image with pointer-driven ripples, behind every section (same
+            negative-z slot the background reel uses inside the isolated
+            wrapper). Only visible where sections stay transparent. */}
+        {rippleActive && effects?.rippleDistortion && heroSection && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <RippleDistortion
+              src={heroSection.backgroundValue}
+              strength={Math.max(0, Math.min(100, effects.rippleDistortion.strength)) / 100}
+              swirl={effects.rippleDistortion.swirl}
+              rings={effects.rippleDistortion.rings}
+              grayscale={effects.rippleDistortion.grayscale}
+              tint={effects.rippleDistortion.tint}
+              tintAmount={Math.max(0, Math.min(100, effects.rippleDistortion.tintAmount)) / 100}
+              trigger={effects.rippleDistortion.trigger}
+              quality={effects.rippleDistortion.quality}
+            />
+            {heroSection.backgroundType === 'image' && heroSection.backgroundOverlayOpacity ? (
+              <div className="absolute inset-0" style={{ boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${(heroSection.backgroundOverlayOpacity ?? 0) / 100})` }} />
+            ) : null}
+          </div>
+        )}
+        {/* Scroll Expand: the hero image as a small rounded frame that expands
+            to full bleed with the container's scroll. Rendered in the same
+            negative-z slot as the background reel, so sections keep scrolling
+            over it; the tall invisible track unpin the sticky stage after its
+            hold. Driven by the preview scroll container, not the window. */}
+        {scrollExpandActive && effects?.scrollExpand && heroSection && (
+          <ScrollExpand
+            src={heroSection.backgroundValue}
+            alt={heroSection.title || ''}
+            startWidth={Math.max(20, Math.min(90, effects.scrollExpand.startWidth))}
+            startHeight={Math.max(30, Math.min(95, effects.scrollExpand.startHeight))}
+            mediaZoom={Math.max(1, Math.min(2, effects.scrollExpand.mediaZoom))}
+            scrollDistance={Math.max(0.4, Math.min(3, effects.scrollExpand.scrollDistance))}
+            holdDistance={Math.max(0, Math.min(1, effects.scrollExpand.holdDistance))}
+            smoothing={Math.max(0, Math.min(0.4, effects.scrollExpand.smoothing))}
+            overlayScrim={heroSection.backgroundOverlayOpacity ? Math.max(0, Math.min(100, heroSection.backgroundOverlayOpacity)) / 100 : 0.45}
+            scrollSourceRef={containerRef}
+            className="pointer-events-none"
+            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', zIndex: -1 }}
+          />
+        )}
+        {/* Halftone Reveal (background target): the hero image printed as a
+            coarse press screen that the cursor wipes away. Occupies the same
+            negative-z slot inside the isolated wrapper as the ripple canvas,
+            so sections keep scrolling over it; the plain CSS background stays
+            painted underneath as the no-WebGL / loading fallback. */}
+        {halftoneBgActive && heroSection && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HalftoneReveal
+              effect={halftonePress!}
+              src={String(heroSection.backgroundValue)}
+              fallbackInk={halftoneInk}
+              fallbackPaper={halftonePaper}
+              scrim={heroSection.backgroundOverlayOpacity ? (
+                <div className="absolute inset-0" style={{ boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${(heroSection.backgroundOverlayOpacity ?? 0) / 100})` }} />
+              ) : null}
+            />
+          </div>
+        )}
         {previewMode
-          ? <StaticPageCanvas sections={sectionsToShow} theme={theme} renderSection={renderPageSection} />
-          : <PageFreeFormCanvas sections={sectionsToShow} theme={theme} renderSection={renderPageSection} />}
+          ? <StaticPageCanvas sections={pageSections} theme={theme} renderSection={renderPageSection} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} />
+          : <PageFreeFormCanvas sections={pageSections} theme={theme} renderSection={renderPageSection} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} />}
         {isSequenceBackground && pageBgAdvance === 'scroll' && !previewMode && (
           <BackgroundSwitchMarkers
             scenes={pageBgScenes}
@@ -377,6 +1305,7 @@ function hasVisitorContent(section: any): boolean {
     case 'services': return (section.services ?? []).length > 0;
     case 'process': return (section.steps ?? []).length > 0;
     case 'stats': return (section.stats ?? []).length > 0;
+    case 'navbar': return !!section.logoText || (section.links ?? []).length > 0;
     case 'awards': return (section.awards ?? []).length > 0;
     case 'press': return (section.items ?? []).length > 0;
     case 'certifications': return (section.certifications ?? []).length > 0;
@@ -386,7 +1315,8 @@ function hasVisitorContent(section: any): boolean {
   }
 }
 
-export function SectionRenderer({ section, theme, onEditProject, useLandingBackground = false, onSelectCategory }: any) {
+// The inner renderer: every section type resolves to its preview component.
+function SectionRendererContent({ section, theme, onEditProject, useLandingBackground = false, onSelectCategory, squishyName = null, cipherName = null, ghostName = null }: any) {
   const visitorView = usePortfolioStore((s) => s.previewMode);
   if (visitorView && !hasVisitorContent(section)) return null;
   // Hero, About, Experience, Education, Awards, Certifications, and Skills expose their individual fields in free-form mode.
@@ -398,7 +1328,7 @@ export function SectionRenderer({ section, theme, onEditProject, useLandingBackg
   }
 
   switch (section.type) {
-    case 'hero': return <HeroPreview section={section} theme={theme} useLandingBackground={useLandingBackground} />;
+    case 'hero': return <HeroPreview section={section} theme={theme} useLandingBackground={useLandingBackground} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} />;
     case 'about': return <AboutPreview section={section} theme={theme} />;
     case 'projects': return <ProjectsPreview section={section} theme={theme} onEditProject={onEditProject} onSelectCategory={onSelectCategory ? (catName: string | null) => onSelectCategory(section.id, catName) : undefined} />;
     case 'skills': return <SkillsPreview section={section} theme={theme} />;
@@ -412,6 +1342,7 @@ export function SectionRenderer({ section, theme, onEditProject, useLandingBackg
     case 'services': return <ServicesPreview section={section} theme={theme} />;
     case 'process': return <ProcessPreview section={section} theme={theme} />;
     case 'stats': return <StatsPreview section={section} theme={theme} />;
+    case 'navbar': return <NavBarPreview section={section} theme={theme} />;
     case 'awards': return <AwardsPreview section={section} theme={theme} />;
     case 'press': return <PressPreview section={section} theme={theme} />;
     case 'certifications': return <CertificationsPreview section={section} theme={theme} />;
@@ -420,6 +1351,42 @@ export function SectionRenderer({ section, theme, onEditProject, useLandingBackg
     case 'newsletter': return <NewsletterPreview section={section} theme={theme} />;
     default: return null;
   }
+}
+
+// Fade Content (React-Bits): section-level entrances. When the effect is on,
+// every rendered section is wrapped and fades into view on scroll (or on
+// mount). The navbar keeps its normal behavior, and free-form categories skip
+// the wrapper so field dragging is never disturbed. The builder preview
+// scrolls inside the [data-preview-scroll] container, which is passed as the
+// ScrollTrigger scroller; on pages without one the component falls back to the
+// window. The static export re-creates this engine in lib/export.ts.
+export function SectionRenderer(props: any) {
+  const fadeFx = usePortfolioStore((s) => s.portfolio.effects?.fadeContent);
+  const inner = <SectionRendererContent {...props} />;
+  if (!fadeFx?.enabled || props.section?.freeFormEnabled || props.section?.type === 'navbar') return inner;
+  return (
+    <FadeContent
+      container="[data-preview-scroll]"
+      effect={fadeFx.effect}
+      blur={fadeFx.blur > 0 ? fadeFx.blur : false}
+      duration={fadeFx.duration}
+      ease={fadeFx.ease}
+      delay={fadeFx.delay}
+      threshold={fadeFx.threshold}
+      initialOpacity={fadeFx.initialOpacity}
+      stagger={fadeFx.stagger}
+      staggerFrom={fadeFx.staggerFrom}
+      trigger={fadeFx.trigger}
+      once={fadeFx.once}
+      exit={fadeFx.exit}
+      scrub={fadeFx.scrub > 0 ? fadeFx.scrub : false}
+      disappearAfter={fadeFx.disappearAfter}
+      disappearDuration={fadeFx.disappearDuration}
+      disappearEase={fadeFx.disappearEase}
+    >
+      {inner}
+    </FadeContent>
+  );
 }
 
 
@@ -505,6 +1472,7 @@ function defaultTileCols(sectionType: string, slotKey: string): number {
   // by far the widest tile while leaving a horizontal travel band, so its
   // left/center/right edges can reach the x-magnets (full-width tiles are
   // x-locked and would never paint a vertical snap guide).
+  if (sectionType === 'footer') return PAGE_COLS;
   if (sectionType === 'hero') return slotKey === 'avatar' ? 480 : ['pdf', 'galleryImages', 'galleryVideos'].includes(slotKey) ? 1728 : 960;
   if (sectionType === 'skills') return slotKey === 'title' ? 1280 : 960;
   if (slotKey === 'title') return 1280;
@@ -604,6 +1572,8 @@ interface PageTile {
   content: React.ReactNode;
   estVh: number;
   defaultW: number;
+  /** Footer: always spans the full canvas width as a bar (its height hugs its content). */
+  fullWidth?: boolean;
   /** Purple card painted on the grid box itself (section background), so
    * every tile on the canvas shows the SAME surface + breathing room. */
   tileBg: React.CSSProperties;
@@ -633,11 +1603,14 @@ export const PAGE_COLS = 1920;
 /** Viewport height assumed before a tile is measured (server render and first paint). */
 const PAGE_FALLBACK_VIEWPORT_H = 800;
 const PAGE_PAD = 16;
+// Extra room under the lowest block on the static page, so the last section (e.g. a
+// hero PDF reader) can scroll clear of the bottom edge instead of sitting against it.
+const PAGE_BOTTOM_SPACE = 120;
 const PAGE_TILE_PAD: readonly [number, number] = [20, 16];
 const PAGE_SECTION_CONTENT_MAX = 1152;
 
 /** Builds every page tile (content plus default geometry) for the visible sections. */
-export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, renderSection: (section: PortfolioSection) => React.ReactNode): PageTile[] {
+export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, renderSection: (section: PortfolioSection) => React.ReactNode, squishyName: ElasticMeshEffect | null = null, cipherName: CipherRevealEffect | null = null, ghostName: GhostTypeEffect | null = null): PageTile[] {
   // Flatten sections into draggable slots with estimated natural heights (vh),
   // used for the default top-to-bottom stacking.
   type Slot = { section: PortfolioSection; key: string; estVh: number; defaultTopVh?: number };
@@ -755,7 +1728,7 @@ export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, 
         defaultPosition,
         content: (
           <div style={{ width: ['pdf', 'galleryImages', 'galleryVideos'].includes(slot.key) ? '100%' : 'fit-content', maxWidth: '100%', margin: '0 auto' }}>
-            <HeroPreview section={isolated} theme={theme} compact />
+            <HeroPreview section={isolated} theme={theme} compact squishyName={slot.key === 'name' ? squishyName : null} cipherName={slot.key === 'name' ? cipherName : null} ghostName={slot.key === 'name' ? ghostName : null} />
           </div>
         ),
       };
@@ -831,9 +1804,7 @@ export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, 
             defaultPosition,
             content: (
               <div style={{ width: '100%' }}>
-                <SectionMotion animation={(slot.section as any).animation}>
-                  {renderSection(solo)}
-                </SectionMotion>
+                {renderSection(solo)}
               </div>
             ),
           };
@@ -847,9 +1818,7 @@ export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, 
       defaultPosition,
       content: (
         <div style={{ width: '100%' }}>
-          <SectionMotion animation={(slot.section as any).animation}>
             {renderSection({ ...slot.section, freeFormEnabled: false, sectionBackground: undefined } as PortfolioSection)}
-          </SectionMotion>
         </div>
       ),
     };
@@ -862,6 +1831,7 @@ export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, 
     content: elements[index].content,
     estVh: slot.estVh,
     defaultW: defaultTileCols(slot.section.type, slot.key),
+    fullWidth: slot.section.type === 'footer',
     tileBg: tileBackgroundFor(slot.section, theme),
     autoW: (slot.section.type === 'hero' && !['pdf', 'galleryImages', 'galleryVideos'].includes(slot.key)) || slot.key === 'title',
     static: slot.key === 'pageHero',
@@ -928,7 +1898,7 @@ export function layoutPageTiles({ tiles, canvasWidth, heightPx, naturalW, headin
     const nat = canvasWidth > 0 ? naturalW[tile.key] : undefined;
     // The PDF reader always occupies the full canvas width.
     const saved = savedOf(tile);
-    const isMedia = ['pdf', 'galleryImages', 'galleryVideos'].includes(tile.slotKey);
+    const isMedia = tile.fullWidth === true || ['pdf', 'galleryImages', 'galleryVideos'].includes(tile.slotKey);
     const baseW = isMedia
       ? Math.min(COLS, tile.defaultW)
       : Math.max(1, Math.min(COLS, saved?.w ?? tile.defaultW));
@@ -967,7 +1937,15 @@ export function layoutPageTiles({ tiles, canvasWidth, heightPx, naturalW, headin
     if (!group || entry.placed) continue;
     entry.item.x = Math.floor((COLS - (groupWidth[group] ?? 0)) / 2);
   }
-  return placePageGridRows(built);
+  const placed = placePageGridRows(built);
+  // Footer: always the last element. It is pinned directly below every other tile, and
+  // it is static, so nothing can be dragged or placed beneath it.
+  const footerKeys = new Set(tiles.filter((t) => t.fullWidth).map((t) => t.key));
+  const body = placed.filter((it) => !footerKeys.has(it.i));
+  const footers = placed.filter((it) => footerKeys.has(it.i));
+  if (footers.length === 0) return placed;
+  const bodyBottom = body.reduce((m, it) => Math.max(m, it.y + it.h), 0);
+  return [...body, ...footers.map((it) => ({ ...it, y: bodyBottom, static: true }))];
 }
 
 /**
@@ -1037,14 +2015,17 @@ export function usePageTileMeasurements(rootRef: React.RefObject<HTMLElement | n
  * guides). Below 600px wide, which the container query checks, the tiles stack
  * in the same order the editor uses on mobile.
  */
-export function StaticPageCanvas({ sections, theme, renderSection }: {
+export function StaticPageCanvas({ sections, theme, renderSection, squishyName = null, cipherName = null, ghostName = null }: {
   sections: PortfolioSection[];
   theme: any;
   renderSection: (section: PortfolioSection) => React.ReactNode;
+  squishyName?: ElasticMeshEffect | null;
+  cipherName?: CipherRevealEffect | null;
+  ghostName?: GhostTypeEffect | null;
 }) {
   const viewMode = usePortfolioStore((state) => state.viewMode);
   const visibleSections = sections.filter((s) => s.visible !== false);
-  const tiles = buildPageTiles(visibleSections, theme, renderSection);
+  const tiles = buildPageTiles(visibleSections, theme, renderSection, squishyName, cipherName, ghostName);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const { heightPx, naturalW, headingW } = usePageTileMeasurements(rootRef);
   const [canvasWidth, setCanvasWidth] = React.useState(0);
@@ -1064,7 +2045,7 @@ export function StaticPageCanvas({ sections, theme, renderSection }: {
   // Type-based anchors (e.g. #contact) resolve through [data-section-type].
   const sectionTypeById = new Map(visibleSections.map((s) => [s.id, s.type]));
   const mobileOrder = new Map(orderMobileTiles(tiles, savedOf).map((tile, index) => [tile.key, index]));
-  const canvasHeight = layout.reduce((bottom, item) => Math.max(bottom, item.y + item.h), 0) + 2 * PAGE_PAD;
+  const canvasHeight = layout.reduce((bottom, item) => Math.max(bottom, item.y + item.h), 0) + 2 * PAGE_PAD + PAGE_BOTTOM_SPACE;
 
   // Hero background shapes sit behind the hero's content, as in the editor.
   const hero = visibleSections.find((s) => s.type === 'hero') as HeroSection | undefined;
@@ -1165,10 +2146,13 @@ const PAGE_TILE_CSS = `
   /* tablet frame is a fixed 768px, so it always gets the single-column reflow */
 `;
 
-export function PageFreeFormCanvas({ sections, theme, renderSection }: {
+export function PageFreeFormCanvas({ sections, theme, renderSection, squishyName = null, cipherName = null, ghostName = null }: {
   sections: PortfolioSection[];
   theme: any;
   renderSection: (section: PortfolioSection) => React.ReactNode;
+  squishyName?: ElasticMeshEffect | null;
+  cipherName?: CipherRevealEffect | null;
+  ghostName?: GhostTypeEffect | null;
 }) {
   const { updateSection, selectElement } = usePortfolioStore();
   const visibleSections = sections.filter((s) => s.visible !== false);
@@ -1237,7 +2221,7 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
     };
   }, [previewMode, selectElement]);
 
-  const tiles = buildPageTiles(visibleSections, theme, renderSection);
+  const tiles = buildPageTiles(visibleSections, theme, renderSection, squishyName, cipherName, ghostName);
 
   // Content-driven tile heights (px) via ResizeObserver per tile, plus the
   // natural (shrink-to-fit) width of each tile's content — autoW tiles size
@@ -1332,12 +2316,16 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
   // so it also clamps x/y to the grid. Both axes are ~1px (1920 cols, 1px
   // rows), so every snap lands dead-on the guide line — the correction is a
   // pixel at most, never a visible jump.
+  const footerKeyList = tiles.filter((t) => t.fullWidth).map((t) => t.key);
   const smartSnapConstraint = {
     name: 'smart-snap',
     constrainPosition(item: { w: number; h: number }, xIn: number, yIn: number) {
       const lines: SnapLineHit[] = [];
       let x = Math.max(0, Math.min(COLS - item.w, Math.round(xIn)));
       let y = Math.max(0, Math.round(yIn));
+      // Nothing may go below the footer: a dragged tile stops at the footer's top edge.
+      const footerTop = layout.filter((it) => footerKeyList.includes(it.i)).reduce((m, it) => Math.min(m, it.y), Infinity);
+      if (Number.isFinite(footerTop)) y = Math.max(0, Math.min(y, footerTop - item.h));
       if (!snapOn) { snapLinesRef.current = []; return { x, y }; }
       const rw = item.w * colStepPx - MARGIN[0];
       const rh = item.h; // ROW_H=1 + MARGIN[1]=0 → 1 grid row = 1px
@@ -1393,6 +2381,7 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
           lines.push({ axis: 'y', pos: b.t.v, start: Math.min(leftNow, b.t.lo), end: Math.max(leftNow + rw, b.t.hi), kind: b.t.kind });
         }
       }
+      if (Number.isFinite(footerTop)) y = Math.max(0, Math.min(y, footerTop - item.h));
       snapLinesRef.current = lines;
       return { x, y };
     },
@@ -1589,7 +2578,7 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
 }
 
 // ============ HERO ============
-export function HeroPreview({ section, theme, useLandingBackground = false, compact = false, decorative = false }: { section: HeroSection; theme: any; useLandingBackground?: boolean; compact?: boolean; decorative?: boolean }) {
+export function HeroPreview({ section, theme, useLandingBackground = false, compact = false, decorative = false, squishyName = null, cipherName = null, ghostName = null }: { section: HeroSection; theme: any; useLandingBackground?: boolean; compact?: boolean; decorative?: boolean; squishyName?: ElasticMeshEffect | null; cipherName?: CipherRevealEffect | null; ghostName?: GhostTypeEffect | null }) {
   const orderedGalleryImages = useGalleryOrder(section.galleryImages, section.galleryGridCols || 2);
   const { updateSection, selectElement } = usePortfolioStore();
   const previewMode = usePortfolioStore((s) => s.previewMode);
@@ -2153,11 +3142,23 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
 
         <div className="relative z-10 flex flex-col items-center gap-4 max-w-[100%] w-full">
           {section.showAvatar !== false && section.avatar && (
-            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg', getAvatarShapeClass())} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            <OrbitStage effect={orbitFor('avatar')} urls={(section.galleryImages || []).map(img => img.url)}>
+            <ElectricFrame effect={electricBorderFor('avatar')}>
+            <PixelSwapPhoto effect={pixelSwapFor('avatar')} firstSrc={section.avatar} swapSrc={section.avatarSwapImage} alt={section.name} aspectRatio="1 / 1" rootClassName={getAvatarShapeClass()} rootStyle={getAvatarSize().style}>
+            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg', getAvatarShapeClass())} dataAttributes={halftonePhotoAttrs('avatar', section.avatar)} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            </PixelSwapPhoto>
+            </ElectricFrame>
+            </OrbitStage>
           )}
-          {section.showName !== false && (
+          {section.showName !== false && (squishyName && section.name ? (
+            <SquishyName name={section.name} config={squishyName} theme={theme} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : cipherName && section.name ? (
+            <ScrambleName name={section.name} config={cipherName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : ghostName && section.name ? (
+            <GhostName name={section.name} config={ghostName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : (
             <h1 className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.name} textStyles={section.textStyles?.name} /></h1>
-          )}
+          ))}
           {section.showTitle !== false && (
             section.typingWords && section.typingWords.length > 0 ? (
               <h2 className="text-xl @min-[768px]:text-2xl font-medium" style={getTextStyle(section.textStyles, 'title', { color: theme.colors.text })}>
@@ -2193,7 +3194,72 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           <HeroPdfReader section={section} titleColor={theme.colors.text} onMove={previewMode ? undefined : offset => updateSection(section.id, { pdf: { ...section.pdf!, offset } })} />
           {section.galleryImages && section.galleryImages.length > 0 && (
             <div className="w-full mt-4 flex justify-center">
+              {carouselFor(orderedGalleryImages.length) ? (
+                <CircularStage
+                  effect={carouselFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  background={String(theme?.colors?.background || '')}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : flexFor(orderedGalleryImages.length) ? (
+                <FlexStage
+                  effect={flexFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : spiralFor(orderedGalleryImages.length) ? (
+                <SpiralStage
+                  effect={spiralFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : depthFor(orderedGalleryImages.length) ? (
+                <DepthStage
+                  effect={depthFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : accordionFor(orderedGalleryImages.length) ? (
+                <AccordionStage
+                  effect={accordionFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : scrollStackFor(orderedGalleryImages.length) ? (
+                <StackStage
+                  effect={scrollStackFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : orbitFor('gallery') ? (
+                <OrbitStage effect={orbitFor('gallery')} urls={orderedGalleryImages.map(img => img.url)} target="gallery" />
+              ) : (
               <GalleryParticleIntro images={orderedGalleryImages} enabled={!!section.galleryParticleIntro} columns={section.galleryGridCols || 2}>
+              {section.galleryBrowseLightbox ? (
+                <GalleryVerticalDeck items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryCoverflow ? (
+                <GalleryCoverflow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.gallerySlideshow ? (
+                <GallerySlideshow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryExpandCards ? (
+                <GalleryExpandCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryStaggerReveal ? (
+                <GalleryStaggerReveal items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryTiltedCards ? (
+                <GalleryTiltedCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryFlyingPosters ? (
+                <GalleryFlyingPosters items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryCardSwap ? (
+                <GalleryCardSwap items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryElasticScrubber ? (
+                <GalleryElasticScrubber items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryInfiniteMenu ? (
+                <GalleryInfiniteMenu items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryBounceCards ? (
+                <GalleryBounceCards items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryFlipCards ? (
+                <GalleryFlipCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : (
               <div
                 className="gallery-image-grid grid gap-6"
                 data-single-column={(section.galleryGridCols || 2) === 1}
@@ -2208,25 +3274,30 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
                   return (
                     <div
                       key={img.id}
-                      className="relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg"
-                      ref={section.galleryTileHover ? attachGalleryTileHover : undefined}
+                      data-double-tap className={cn('relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg', galleryTargetLockable(section) && 'cursor-target')}
+                      data-cursor-label={galleryTargetLockable(section) ? (img.caption || 'View photo') : undefined}
+                      ref={galleryTileRef(!!section.galleryTileHover, !!section.galleryBlurIn && usePortfolioStore.getState().portfolio.motion?.enabled !== false)}
                       onClick={() => setFullscreenImage({ url: img.url, caption: img.caption })}
                     >
+                      <ElectricFrame effect={electricBorderFor('gallery')}>
+                      <PixelSwapPhoto effect={pixelSwapFor('gallery')} firstSrc={img.url} swapSrc={img.swapImage} alt={img.caption || 'Gallery'} aspectRatio={img.naturalWidth && img.naturalHeight ? `${img.naturalWidth} / ${img.naturalHeight}` : undefined}>
                       <OptimizedImage
                         src={img.url}
+                        dataAttributes={halftonePhotoAttrs('gallery', img.url)}
                         alt={img.caption || 'Gallery'}
                         className="block w-full h-auto"
                       />
-                      {img.caption && (
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                          {img.caption}
-                        </div>
-                      )}
+                      </PixelSwapPhoto>
+                      </ElectricFrame>
+                      <PhotoLikeBar />
+                      <GalleryTileCaptionHover img={img} showDescription={showImageDescription(section, img)} />
                     </div>
                   );
                 })}
               </div>
+              )}
               </GalleryParticleIntro>
+              )}
             </div>
           )}
           {section.galleryVideos && section.galleryVideos.length > 0 && (
@@ -2277,7 +3348,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           </div>
         )}
 
-        <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} />
+        <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} items={orderedGalleryImages} onNavigate={section.galleryBrowseLightbox || section.galleryCoverflow ? (item) => setFullscreenImage({ url: item.url, caption: item.caption }) : undefined} axis={section.galleryCoverflow && !section.galleryBrowseLightbox ? 'horizontal' : 'vertical'} />
       </section>
     );
   }
@@ -2441,7 +3512,13 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
             }}
             title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           >
-            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg pointer-events-none', getAvatarShapeClass())} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            <OrbitStage effect={orbitFor('avatar')} urls={(section.galleryImages || []).map(img => img.url)}>
+            <ElectricFrame effect={electricBorderFor('avatar')}>
+            <PixelSwapPhoto effect={pixelSwapFor('avatar')} firstSrc={section.avatar} swapSrc={section.avatarSwapImage} alt={section.name} aspectRatio="1 / 1" rootClassName={getAvatarShapeClass()} rootStyle={getAvatarSize().style}>
+            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg pointer-events-none', getAvatarShapeClass())} dataAttributes={halftonePhotoAttrs('avatar', section.avatar)} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            </PixelSwapPhoto>
+            </ElectricFrame>
+            </OrbitStage>
           </div>
         )}
 
@@ -2454,7 +3531,15 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
             onTouchStart={(e) => handleTouchStart(e, 'name')}
             title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           >
+            {squishyName && section.name ? (
+            <SquishyName name={section.name} config={squishyName} theme={theme} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : cipherName && section.name ? (
+            <ScrambleName name={section.name} config={cipherName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : ghostName && section.name ? (
+            <GhostName name={section.name} config={ghostName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : (
             <h1 className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.name} textStyles={section.textStyles?.name} /></h1>
+          )}
           </div>
         )}
 
@@ -2578,7 +3663,72 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           onClick={!previewMode ? (e) => { e.stopPropagation(); if (e.ctrlKey || e.metaKey) { selectElement(section.id, 'galleryImages'); } } : undefined}
         >
+          {carouselFor(orderedGalleryImages.length) ? (
+            <CircularStage
+              effect={carouselFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              background={String(theme?.colors?.background || '')}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : flexFor(orderedGalleryImages.length) ? (
+            <FlexStage
+              effect={flexFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : spiralFor(orderedGalleryImages.length) ? (
+            <SpiralStage
+              effect={spiralFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : depthFor(orderedGalleryImages.length) ? (
+            <DepthStage
+              effect={depthFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : accordionFor(orderedGalleryImages.length) ? (
+            <AccordionStage
+              effect={accordionFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : scrollStackFor(orderedGalleryImages.length) ? (
+            <StackStage
+              effect={scrollStackFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : orbitFor('gallery') ? (
+            <OrbitStage effect={orbitFor('gallery')} urls={orderedGalleryImages.map(img => img.url)} target="gallery" />
+          ) : (
           <GalleryParticleIntro images={orderedGalleryImages} enabled={!!section.galleryParticleIntro} columns={section.galleryGridCols || 2}>
+          {section.galleryBrowseLightbox ? (
+            <GalleryVerticalDeck items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+          ) : section.galleryCoverflow ? (
+            <GalleryCoverflow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+          ) : section.gallerySlideshow ? (
+            <GallerySlideshow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryExpandCards ? (
+                <GalleryExpandCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryStaggerReveal ? (
+                <GalleryStaggerReveal items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+          ) : section.galleryTiltedCards ? (
+                <GalleryTiltedCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryFlyingPosters ? (
+                <GalleryFlyingPosters items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryCardSwap ? (
+                <GalleryCardSwap items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryElasticScrubber ? (
+                <GalleryElasticScrubber items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryInfiniteMenu ? (
+                <GalleryInfiniteMenu items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryBounceCards ? (
+                <GalleryBounceCards items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryFlipCards ? (
+                <GalleryFlipCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : (
           <div
             className="gallery-image-grid grid gap-6"
             data-single-column={(section.galleryGridCols || 2) === 1}
@@ -2592,25 +3742,30 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
               return (
                 <div
                   key={img.id}
-                  className="relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg"
-                  ref={section.galleryTileHover ? attachGalleryTileHover : undefined}
+                  data-double-tap className={cn('relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg', galleryTargetLockable(section) && 'cursor-target')}
+                  data-cursor-label={galleryTargetLockable(section) ? (img.caption || 'View photo') : undefined}
+                  ref={galleryTileRef(!!section.galleryTileHover, !!section.galleryBlurIn && usePortfolioStore.getState().portfolio.motion?.enabled !== false)}
                   onClick={(e) => { e.stopPropagation(); setFullscreenImage({ url: img.url, caption: img.caption }); }}
                 >
-                  <OptimizedImage
+                  <ElectricFrame effect={electricBorderFor('gallery')}>
+                  <PixelSwapPhoto effect={pixelSwapFor('gallery')} firstSrc={img.url} swapSrc={img.swapImage} alt={img.caption || 'Gallery'} aspectRatio={img.naturalWidth && img.naturalHeight ? `${img.naturalWidth} / ${img.naturalHeight}` : undefined}>
+                    <OptimizedImage
                     src={img.url}
+                    dataAttributes={halftonePhotoAttrs('gallery', img.url)}
                     alt={img.caption || 'Gallery'}
                     className="block w-full h-auto"
                   />
-                  {img.caption && (
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                      {img.caption}
-                    </div>
-                  )}
+                  </PixelSwapPhoto>
+                  </ElectricFrame>
+                  <PhotoLikeBar />
+                  <GalleryTileCaptionHover img={img} showDescription={showImageDescription(section, img)} />
                 </div>
               );
             })}
           </div>
+          )}
           </GalleryParticleIntro>
+          )}
         </div>
       );
       })()}
@@ -2681,7 +3836,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
 
       </div>{/* End of gallery/videos flow container */}
 
-      <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} />
+      <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} items={orderedGalleryImages} onNavigate={section.galleryBrowseLightbox || section.galleryCoverflow ? (item) => setFullscreenImage({ url: item.url, caption: item.caption }) : undefined} axis={section.galleryCoverflow && !section.galleryBrowseLightbox ? 'horizontal' : 'vertical'} />
 
       {fullscreenVideo && (
         <div
@@ -2854,7 +4009,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         defaultPosition: defaultPositions.image,
         zIndex: 10,
 
-        content: section.imageUrl ? <div style={{ width: `${section.imageWidth || 896}px` }}><OptimizedImage src={section.imageUrl} alt="About" className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)} width={section.imageWidth || 896} height={section.imageHeight || 300} style={{ maxHeight: `${section.imageHeight || 300}px` }} /></div> : null,
+        content: section.imageUrl ? (section.lanyardImage ? <PortfolioLanyard imageUrl={section.imageUrl} width={section.imageWidth || 896} height={section.imageHeight || 300} strapColor={theme.colors.primary} /> : section.profileCardImage ? <PortfolioProfileCard imageUrl={section.imageUrl} name={section.title} subtitle={section.tagline} status={section.availabilityStatus} statusColor={theme.colors.primary} contactText={section.showCTA !== false ? section.ctaButtonText : undefined} onContactClick={() => scrollToAnchor({ preventDefault() {} }, section.ctaButtonLink)} cardTheme={isLightColor(theme.colors.background?.trim() ?? '') ? 'light' : 'dark'} maxWidth={section.imageWidth} /> : section.paperCrumpleImage ? <PortfolioPaperCrumple imageUrl={section.imageUrl} width={section.imageWidth || 896} height={section.imageHeight || 300} /> : <div style={{ width: `${section.imageWidth || 896}px` }}><OptimizedImage src={section.imageUrl} alt="About" className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)} width={section.imageWidth || 896} height={section.imageHeight || 300} style={{ maxHeight: `${section.imageHeight || 300}px` }} /></div>) : null,
       },
 
 
@@ -2875,7 +4030,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         position: effectivePositions.quickFacts,
         defaultPosition: defaultPositions.quickFacts,
 
-        content: <div className="flex flex-wrap justify-center gap-8">{(section.quickFacts || []).map(fact => <QuickFactCard key={fact.id} fact={fact} theme={theme} />)}</div>,
+        content: <div className="flex flex-wrap justify-center gap-8">{(section.quickFacts || []).map(fact => <BlurInFact key={fact.id}><QuickFactCard fact={fact} theme={theme} /></BlurInFact>)}</div>,
       },
       {
         key: 'video',
@@ -2996,13 +4151,35 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
               {section.showImage !== false && section.imageUrl && (
 
                 <div className="mt-8" style={{ width: `min(${section.imageWidth || 896}px, 100%)`, marginLeft: 'auto', marginRight: 'auto' }}>
-                  <OptimizedImage
-                    src={section.imageUrl}
-                    alt="About"
-                    className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)}
-                    width={section.imageWidth || 896} height={section.imageHeight || 300}
-                    style={{ maxHeight: `${section.imageHeight || 300}px` }}
-                  />
+                  {section.lanyardImage ? (
+                    <PortfolioLanyard imageUrl={section.imageUrl} width={section.imageWidth || 896} height={section.imageHeight || 300} strapColor={theme.colors.primary} />
+                  ) : section.profileCardImage ? (
+                    <PortfolioProfileCard
+                      imageUrl={section.imageUrl}
+                      name={section.title}
+                      subtitle={section.tagline}
+                      status={section.availabilityStatus}
+                      statusColor={theme.colors.primary}
+                      contactText={section.showCTA !== false ? section.ctaButtonText : undefined}
+                      onContactClick={() => scrollToAnchor({ preventDefault() {} }, section.ctaButtonLink)}
+                      cardTheme={isLightColor(theme.colors.background?.trim() ?? '') ? 'light' : 'dark'}
+                      maxWidth={section.imageWidth}
+                    />
+                  ) : section.paperCrumpleImage ? (
+                    <PortfolioPaperCrumple
+                      imageUrl={section.imageUrl}
+                      width={section.imageWidth || 896}
+                      height={section.imageHeight || 300}
+                    />
+                  ) : (
+                    <OptimizedImage
+                      src={section.imageUrl}
+                      alt="About"
+                      className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)}
+                      width={section.imageWidth || 896} height={section.imageHeight || 300}
+                      style={{ maxHeight: `${section.imageHeight || 300}px` }}
+                    />
+                  )}
                 </div>
               )}
 
@@ -3025,7 +4202,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
               {section.showQuickFacts !== false && (section.quickFacts || []).length > 0 && (
                 <div className="flex flex-wrap justify-center gap-8 my-6">
                   {(section.quickFacts || []).map(fact => (
-                    <QuickFactCard key={fact.id} fact={fact} theme={theme} />
+                    <BlurInFact key={fact.id}><QuickFactCard fact={fact} theme={theme} /></BlurInFact>
                   ))}
                 </div>
               )}
@@ -3122,15 +4299,75 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
           {section.showGallery !== false && section.galleryImages && section.galleryImages.length > 0 && (() => {
             return (
               <div className="mt-8">
+                {carouselFor(orderedGalleryImages.length) ? (
+                  <CircularStage
+                    effect={carouselFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    background={String(theme?.colors?.background || '')}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : flexFor(orderedGalleryImages.length) ? (
+                  <FlexStage
+                    effect={flexFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : spiralFor(orderedGalleryImages.length) ? (
+                  <SpiralStage
+                    effect={spiralFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : depthFor(orderedGalleryImages.length) ? (
+                  <DepthStage
+                    effect={depthFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : accordionFor(orderedGalleryImages.length) ? (
+                  <AccordionStage
+                    effect={accordionFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : scrollStackFor(orderedGalleryImages.length) ? (
+                  <StackStage
+                    effect={scrollStackFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : orbitFor('gallery') ? (
+                  <OrbitStage effect={orbitFor('gallery')} urls={orderedGalleryImages.map(img => img.url)} target="gallery" />
+                ) : (
+                <>
+                {section.galleryBrowseLightbox ? (
+                <GalleryVerticalDeck items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryCoverflow ? (
+                  <GalleryCoverflow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+                ) : section.gallerySlideshow ? (
+                  <GallerySlideshow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryExpandCards ? (
+                <GalleryExpandCards items={orderedGalleryImages} columns={3} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryStaggerReveal ? (
+                <GalleryStaggerReveal items={orderedGalleryImages} columns={3} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+                ) : section.galleryTiltedCards ? (
+                <GalleryTiltedCards items={orderedGalleryImages} columns={3} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+                ) : (
                 <div className="grid grid-cols-2 @min-[768px]:grid-cols-3 gap-6">
                   {orderedGalleryImages.map((img) => (
-                    <div key={img.id} className="relative self-start group overflow-hidden rounded-lg shadow-md border border-gray-200 cursor-pointer" onClick={() => setFullscreenImage({ url: img.url, caption: img.caption })}>
+                    <div key={img.id} className={cn('relative self-start group overflow-hidden rounded-lg shadow-md border border-gray-200 cursor-pointer', galleryTargetLockable(section) && 'cursor-target')} data-cursor-label={galleryTargetLockable(section) ? (img.caption || 'View photo') : undefined} onClick={() => setFullscreenImage({ url: img.url, caption: img.caption })}>
+                      <ElectricFrame effect={electricBorderFor('gallery')}>
+                      <PixelSwapPhoto effect={pixelSwapFor('gallery')} firstSrc={img.url} swapSrc={img.swapImage} alt={img.caption || 'Gallery'} aspectRatio={img.naturalWidth && img.naturalHeight ? `${img.naturalWidth} / ${img.naturalHeight}` : undefined}>
                       <OptimizedImage
                         src={img.url}
+                        dataAttributes={halftonePhotoAttrs('gallery', img.url)}
                         alt={img.caption || 'Gallery'}
                         className="block w-full h-auto"
                       />
-                      {img.caption && (
+                      </PixelSwapPhoto>
+                      </ElectricFrame>
+                      {showImageDescription(section, img) && <GalleryTileCaption img={img} />}
+                      {img.caption && !showImageDescription(section, img) && (
                         <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-20">
                           {img.caption}
                         </div>
@@ -3138,7 +4375,10 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
                     </div>
                   ))}
                 </div>
-                <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} />
+                )}
+                </>
+                )}
+                <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} items={orderedGalleryImages} onNavigate={section.galleryBrowseLightbox || section.galleryCoverflow ? (item) => setFullscreenImage({ url: item.url, caption: item.caption }) : undefined} axis={section.galleryCoverflow && !section.galleryBrowseLightbox ? 'horizontal' : 'vertical'} />
               </div>
             );
           })()}
@@ -3230,7 +4470,7 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
 
   const renderProjectCard = (project: Project, wide = false) => (
     <div key={project.id} onClick={() => handleProjectClick(project)} className="cursor-pointer group" style={wide ? { gridColumn: 'span 2' } : undefined}>
-      <div className="relative overflow-hidden mb-3" style={{ borderRadius: theme.borderRadius, aspectRatio: wide ? '2 / 1' : aspectStyle }}>
+      <div data-double-tap className="relative overflow-hidden mb-3" style={{ borderRadius: theme.borderRadius, aspectRatio: wide ? '2 / 1' : aspectStyle }}>
         {project.imageUrl ? (
           <OptimizedImage src={project.imageUrl} alt={project.title} fill className="object-cover" />
         ) : (
@@ -3240,6 +4480,7 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
           </div>
         )}
       </div>
+      <PhotoLikeBar />
       <h3 className="font-medium text-sm" style={{ color: theme.colors.text }}>{project.title}</h3>
       {project.date && <p className="text-xs mt-0.5" style={{ color: theme.colors.textSecondary }}>{project.date}</p>}
     </div>
@@ -3373,9 +4614,10 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
             <div className="flex gap-6 overflow-x-auto pb-4 snap-x">
               {section.projects.map((project) => (
                 <div key={project.id} className="flex-shrink-0 w-80 snap-center" onClick={() => handleProjectClick(project)}>
-                  <div className="relative overflow-hidden mb-3 cursor-pointer group" style={{ borderRadius: theme.borderRadius, aspectRatio: aspectStyle }}>
+                  <div data-double-tap className="relative overflow-hidden mb-3 cursor-pointer group" style={{ borderRadius: theme.borderRadius, aspectRatio: aspectStyle }}>
                     {project.imageUrl ? <OptimizedImage src={project.imageUrl} alt={project.title} fill className="object-cover" /> : <div className="w-full h-full bg-gray-200 flex items-center justify-center"><span className="text-gray-400">No image</span></div>}
                   </div>
+                  <PhotoLikeBar />
                   <h3 className="font-medium text-sm" style={{ color: theme.colors.text }}>{project.title}</h3>
                 </div>
               ))}
@@ -4093,6 +5335,11 @@ function ContactPreview({ section, theme }: { section: ContactSection; theme: an
 
           {/* Social Links in Contact */}
           {section.showSocialLinks !== false && (section.socialLinks || []).length > 0 && (
+            section.socialGlassIcons ? (
+              <div className="mb-10 py-3">
+                <SocialGlassIcons links={section.socialLinks || []} accent={theme.colors.primary} />
+              </div>
+            ) : (
             <div className="flex justify-center gap-3 mb-8">
               {(section.socialLinks || []).map((link) => {
                 const Icon = getSocialIcon(link.platform);
@@ -4110,6 +5357,7 @@ function ContactPreview({ section, theme }: { section: ContactSection; theme: an
                 );
               })}
             </div>
+            )
           )}
 
           {section.showForm && (
@@ -4140,6 +5388,11 @@ function SocialPreview({ section, theme }: { section: SocialSection; theme: any 
           {section.showTitle !== false && (
             <h2 className="text-3xl font-bold mb-8" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
+          {section.socialGlassIcons ? (
+            <div className="py-3">
+              <SocialGlassIcons links={section.links} accent={theme.colors.primary} />
+            </div>
+          ) : (
           <div className="flex justify-center gap-4 flex-wrap">
             {section.links.map((link) => {
               const Icon = getSocialIcon(link.platform);
@@ -4150,6 +5403,7 @@ function SocialPreview({ section, theme }: { section: SocialSection; theme: any 
               );
             })}
           </div>
+          )}
         </div>
       </section>
     </AnimatedSection>
@@ -4165,8 +5419,23 @@ function FooterPreview({ section, theme }: { section: FooterSection; theme: any 
   const contactSection = portfolio.sections.find(s => s.type === 'contact') as any;
   const navLinks = portfolio.sections.filter(s => s.visible !== false && s.type !== 'footer').map(s => ({ id: s.id, label: s.type === 'hero' ? (s as any).name || 'Home' : (s as any).title || s.type }));
 
+  // Optional reveal: the copyright line scrambles into place the first time the footer is seen.
+  const copyrightRef = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = copyrightRef.current;
+    if (!section.scrambleReveal || !el || typeof IntersectionObserver === 'undefined') return;
+    let stop: (() => void) | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      stop = scrambleText(el, { duration: 1 });
+    }, { threshold: 0.6 });
+    observer.observe(el);
+    return () => { observer.disconnect(); stop?.(); };
+  }, [section.scrambleReveal, copyright]);
+
   return (
-    <footer className="py-12 px-6" style={{ backgroundColor: footerBackground(theme), color: '#fff' }}>
+    <footer className="py-8 px-6" style={{ backgroundColor: footerBackground(theme), color: '#fff' }}>
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 @min-[768px]:grid-cols-3 gap-8 mb-8">
           {section.showQuickLinks && (
@@ -4192,17 +5461,23 @@ function FooterPreview({ section, theme }: { section: FooterSection; theme: any 
           {section.showSocialIcons && socialSection?.links?.length > 0 && (
             <div>
               <h4 className="text-sm font-semibold uppercase mb-4 opacity-70">Follow Me</h4>
+              {section.socialGlassIcons ? (
+                <div className="py-3">
+                  <SocialGlassIcons links={socialSection.links} accent="#ffffff" />
+                </div>
+              ) : (
               <div className="flex gap-3">
                 {socialSection.links.map((link: any) => {
                   const Icon = getSocialIcon(link.platform);
                   return <a key={link.id} href={safeHref(link.url)} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"><Icon className="w-5 h-5" /></a>;
                 })}
               </div>
+              )}
             </div>
           )}
         </div>
         <div className="border-t border-white/10 pt-6 flex items-center justify-between">
-          <p className="text-sm opacity-60" style={getTextStyle(section.textStyles, 'copyright', { color: 'rgba(255,255,255,0.6)' })}>{copyright}</p>
+          <p className="text-sm opacity-60" style={getTextStyle(section.textStyles, 'copyright', { color: 'rgba(255,255,255,0.6)' })}><span ref={copyrightRef} key={copyright}>{copyright}</span></p>
           {section.showBackToTop && (
             <button aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
               <ArrowUp className="w-4 h-4" />
@@ -4279,10 +5554,34 @@ function ServicesPreview({ section, theme }: { section: ServicesSection; theme: 
 function ProcessPreview({ section, theme }: { section: ProcessSection; theme: any }) {
   const layout = section.layout || 'horizontal';
   const [activeStep, setActiveStep] = React.useState(0);
+  const processMotionOn = usePortfolioStore((s) => s.portfolio.motion)?.enabled !== false;
+  const stepsRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (activeStep >= section.steps.length) setActiveStep(Math.max(0, section.steps.length - 1));
   }, [activeStep, section.steps.length]);
+
+  // Steps cascade in (0.42s apart) every time the grid scrolls into view, and reset when it leaves,
+  // so the cascade replays on each scroll. Hidden steps start at opacity 0 (see the step style).
+  React.useEffect(() => {
+    const grid = stepsRef.current;
+    if (!grid) return;
+    const steps = Array.from(grid.children) as HTMLElement[];
+    if (!processMotionOn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      steps.forEach((step) => { step.style.opacity = '1'; step.style.transform = 'none'; });
+      return;
+    }
+    const delay = stagger(0.42);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        animate(steps, { opacity: 1, y: [50, 0] }, { delay });
+      } else {
+        animate(steps, { opacity: 0, y: 50 }, { duration: 0 });
+      }
+    }, { threshold: 0.2 });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [processMotionOn, section.steps.length, layout]);
 
   const accentColor = theme.colors.primary;
   const tileBackgroundColor = section.tileBackgroundColor || 'rgba(255, 255, 255, 0.55)';
@@ -4297,6 +5596,7 @@ function ProcessPreview({ section, theme }: { section: ProcessSection; theme: an
           )}
           {section.showSubtitle !== false && section.subtitle && <p className="text-center mb-10" style={getTextStyle(section.textStyles, 'subtitle', { color: theme.colors.textSecondary })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>}
           <div
+            ref={stepsRef}
             className={cn('relative', layout === 'horizontal' ? 'grid grid-cols-1 gap-4 @min-[768px]:gap-5' : 'max-w-3xl mx-auto space-y-3 pl-12 @min-[768px]:space-y-4 @min-[768px]:pl-16')}
             style={layout === 'horizontal' ? { gridTemplateColumns: `repeat(${Math.min(Math.max(section.steps.length, 1), 5)}, minmax(0, 1fr))` } : undefined}
           >
@@ -4304,8 +5604,8 @@ function ProcessPreview({ section, theme }: { section: ProcessSection; theme: an
               const isActive = activeStep === i;
               return (
                 <button key={step.id} type="button" onClick={() => setActiveStep(i)}
-                  className={cn('group relative z-10 w-full text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-4', layout === 'horizontal' ? 'rounded-2xl p-5 @min-[768px]:p-6' : 'flex items-start gap-4 rounded-2xl p-4 @min-[768px]:gap-6 @min-[768px]:p-5', 'hover:-translate-y-1')}
-                  style={{ backgroundColor: tileBackgroundColor, border: `1px solid ${isActive ? `${accentColor}55` : tileBorderColor}`, boxShadow: isActive ? `0 18px 45px ${accentColor}18` : '0 5px 18px rgba(15, 23, 42, 0.04)', outlineColor: accentColor }}>
+                  className={cn('group relative z-10 w-full text-left transition-all duration-300', 'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-4', layout === 'horizontal' ? 'rounded-2xl p-5 @min-[768px]:p-6' : 'flex items-start gap-4 rounded-2xl p-4 @min-[768px]:gap-6 @min-[768px]:p-5', 'hover:-translate-y-1')}
+                  style={{ backgroundColor: tileBackgroundColor, border: `1px solid ${isActive ? `${accentColor}55` : tileBorderColor}`, boxShadow: isActive ? `0 18px 45px ${accentColor}18` : '0 5px 18px rgba(15, 23, 42, 0.04)', outlineColor: accentColor, opacity: 0, transform: 'translateY(50px)' }}>
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'stepTitle', { color: theme.colors.text })}>{step.title}</h3>
                     <span className="flex-shrink-0 text-xs font-semibold tracking-[0.18em]" style={{ color: accentColor }}>STEP 0{step.number}</span>
@@ -4321,6 +5621,36 @@ function ProcessPreview({ section, theme }: { section: ProcessSection; theme: an
   );
 }
 // ============ STATS ============
+function NavBarPreview({ section, theme }: { section: NavBarSection; theme: any }) {
+  const links = section.links ?? [];
+  return (
+    <header
+      className="w-full border-b"
+      style={{ backgroundColor: theme.colors.background, borderColor: `${theme.colors.textSecondary}33` }}
+    >
+      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
+        <span className="font-bold text-lg truncate" style={getTextStyle(section.textStyles, 'logo', { color: theme.colors.text })}>{section.logoText}</span>
+        <nav className="hidden @min-[768px]:flex items-center gap-6">
+          {links.map((link) => (
+            <a key={link.id} href={link.href} className="text-sm hover:opacity-70 transition-opacity" style={getTextStyle(section.textStyles, 'link', { color: theme.colors.textSecondary })}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        {section.ctaLabel && (
+          <a
+            href={section.ctaHref || '#'}
+            className="shrink-0 rounded-full px-4 py-2 text-sm font-medium text-white"
+            style={{ backgroundColor: theme.colors.accent }}
+          >
+            {section.ctaLabel}
+          </a>
+        )}
+      </div>
+    </header>
+  );
+}
+
 function StatsPreview({ section, theme }: { section: StatsSection; theme: any }) {
   return (
     <AnimatedSection>
@@ -4329,6 +5659,11 @@ function StatsPreview({ section, theme }: { section: StatsSection; theme: any })
           {section.showTitle !== false && (
             <h2 className="text-3xl font-bold mb-10 text-center text-white" style={getTextStyle(section.textStyles, 'title', { color: '#fff' })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
+          {section.statsDials ? (
+            <StatsCometDials stats={section.stats} />
+          ) : section.statsGauges ? (
+            <StatsSloshGauges stats={section.stats} />
+          ) : (
           <div className="grid grid-cols-2 @min-[768px]:grid-cols-4 gap-8">
             {section.stats.map((stat) => (
               <div key={stat.id} className="text-center">
@@ -4339,6 +5674,7 @@ function StatsPreview({ section, theme }: { section: StatsSection; theme: any })
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
     </AnimatedSection>

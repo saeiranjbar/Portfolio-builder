@@ -354,7 +354,7 @@ export function GalleryParticleIntro({
   }, [enabled, urlKey, columns]);
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div ref={wrapRef} className="relative w-full">
       <div ref={gridRef}>{children}</div>
       <canvas
         ref={canvasRef}

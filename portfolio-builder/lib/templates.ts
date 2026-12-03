@@ -2451,6 +2451,11 @@ export const sectionConfig = {
     icon: 'BarChart3',
     description: 'Quick facts and numbers about your work',
   },
+  navbar: {
+    name: 'Nav Bar',
+    icon: 'PanelTop',
+    description: 'Site header with logo, links and a button',
+  },
   awards: {
     name: 'Awards',
     icon: 'Trophy',

@@ -8,6 +8,12 @@ import { AtmosphereBackdrop } from './effects/AtmosphereBackdrop';
 import { SpotlightCard } from './effects/SpotlightCard';
 import { AccountControls } from '@/components/AccountControls';
 import { SavedWebsites } from './SavedWebsites';
+import LogoLoop from '@/components/core/LogoLoop';
+import type { LogoItem } from '@/components/core/LogoLoop';
+import TargetCursor from '@/components/core/TargetCursor';
+import FluidGlass from '@/components/core/FluidGlass';
+import PixelCard from '@/components/core/PixelCard';
+import { SiReact, SiNextdotjs, SiTypescript, SiTailwindcss } from 'react-icons/si';
 
 interface WelcomeScreenProps {
   onChooseAI: () => void;
@@ -20,6 +26,15 @@ interface WelcomeScreenProps {
 
 // One visual system for all three options: the same glass card, the same brand accent (the logo's blue-to-purple).
 const ACCENT_TILE = 'bg-gradient-to-r from-blue-500 to-purple-500 shadow-lg shadow-blue-500/30';
+
+// Tech stack loop shown near the bottom of the welcome screen (React Bits LogoLoop).
+// Defined at module level so the array reference stays stable across renders.
+const BUILD_STACK_LOGOS: LogoItem[] = [
+  { node: <SiReact />, title: 'React', href: 'https://react.dev', hoverColor: '#61dafb' },
+  { node: <SiNextdotjs />, title: 'Next.js', href: 'https://nextjs.org', hoverColor: '#ffffff' },
+  { node: <SiTypescript />, title: 'TypeScript', href: 'https://www.typescriptlang.org', hoverColor: '#3178c6' },
+  { node: <SiTailwindcss />, title: 'Tailwind CSS', href: 'https://tailwindcss.com', hoverColor: '#38bdf8' },
+];
 const ACCENT_GLOW = 'rgba(139, 92, 246, 0.45)';
 const CARD_BASE = 'group relative overflow-hidden rounded-3xl border border-white/15 bg-slate-900/70 p-8 text-left w-full h-full flex flex-col backdrop-blur-sm';
 
@@ -42,7 +57,8 @@ function OptionCard({ icon, title, body, benefit, benefitIcon, badge, onClick, d
       initial={reduceMotion ? false : { opacity: 0, ...from }}
       animate={{ opacity: 1, x: 0, y: 0 }}
       transition={{ delay, duration: 0.6, ease: 'easeOut' }}
-      className="h-full"
+      className="h-full cursor-target"
+      data-cursor-label={title}
     >
       <MagneticButton onClick={onClick} strength={0.15} className="w-full h-full">
         <SpotlightCard className={CARD_BASE} glow={ACCENT_GLOW}>
@@ -84,8 +100,27 @@ export function WelcomeScreen({ onChooseAI, onChooseManual, onChooseTemplate, on
       {/* Atmospheric background */}
       <AtmosphereBackdrop />
 
+      {/* Reticle cursor that locks onto the option cards (React Bits TargetCursor). Hidden on touch devices by the component. */}
+      <TargetCursor spinDuration={2} parallaxOn hideDefaultCursor cursorColorOnTarget="#a78bfa" />
+
       {/* Floating 3D shapes */}
       {!reduceMotion && <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        {/* Liquid-glass lens bending an ambient video (React Bits FluidGlass) */}
+        <div className="absolute inset-0">
+          <FluidGlass
+            src="/vid1.mp4"
+            fit="cover"
+            text=""
+            shape="lens"
+            size={280}
+            interaction="follow"
+            morphOnClick={false}
+            smoothness={0.65}
+            style={{ opacity: 0.45 }}
+          />
+        </div>
+        <div className="absolute inset-0 bg-slate-950/40" />
+
         {/* Floating cube */}
         <motion.div
           className="absolute top-[15%] left-[10%]"
@@ -163,13 +198,38 @@ export function WelcomeScreen({ onChooseAI, onChooseManual, onChooseTemplate, on
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
         >
-          <motion.div
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-blue-500 to-purple-500 mb-4 shadow-lg shadow-blue-500/30"
-            animate={reduceMotion ? { rotate: 0 } : { rotate: [0, 5, -5, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          {/* Pixel field framing the logo tile (React Bits PixelCard): reveals once on load,
+              then on hover/focus; clicking sends a ripple. Brand blue→purple palette. */}
+          <PixelCard
+            className="mb-4"
+            style={{ display: 'inline-grid', width: 112, height: 112 }}
+            colors={['#93c5fd', '#a78bfa', '#e879f9']}
+            glowColor="#8b5cf6"
+            shape="square"
+            origin="center"
+            gap={5}
+            pixelSize={2.5}
+            speed={35}
+            revealDuration={700}
+            spotlight={0.6}
+            glow={0.55}
+            opacity={0.9}
+            fade={0.3}
+            trigger="hover"
+            clickPulse
+            intro
+            introDelay={1000}
+            theme="dark"
+            radius={28}
           >
-            <LayoutGrid className="w-8 h-8 text-white" />
-          </motion.div>
+            <motion.div
+              className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-blue-500 to-purple-500 shadow-lg shadow-blue-500/30"
+              animate={reduceMotion ? { rotate: 0 } : { rotate: [0, 5, -5, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <LayoutGrid className="w-8 h-8 text-white" />
+            </motion.div>
+          </PixelCard>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">
             Portfolio Builder
           </h1>
@@ -230,12 +290,36 @@ export function WelcomeScreen({ onChooseAI, onChooseManual, onChooseTemplate, on
             <button
               type="button"
               onClick={onContinue}
-              className="rounded-full border border-white/20 px-5 py-2 text-sm text-blue-100 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className="cursor-target rounded-full border border-white/20 px-5 py-2 text-sm text-blue-100 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              data-cursor-label="Continue"
             >
               Continue editing current site
             </button>
           </div>
         )}
+
+        {/* Built-with tech loop */}
+        <motion.div
+          className="mt-10 w-full"
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.1, duration: 0.8 }}
+        >
+          <p className="mb-4 text-center text-[11px] font-medium uppercase tracking-[0.25em] text-blue-200/40">
+            Built with
+          </p>
+          <LogoLoop
+            logos={BUILD_STACK_LOGOS}
+            speed={80}
+            logoHeight={30}
+            gap={48}
+            labels="hover"
+            muted={0.55}
+            fadeOutWidth={0.18}
+            scaleOnHover
+            ariaLabel="Built with React, Next.js, TypeScript and Tailwind CSS"
+          />
+        </motion.div>
 
         {/* Footer */}
         <motion.div

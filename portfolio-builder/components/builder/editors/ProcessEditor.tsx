@@ -18,7 +18,8 @@ interface ProcessEditorProps {
 export function ProcessEditor({ section, onUpdate }: ProcessEditorProps) {
   const addStep = () => {
     const newStep: ProcessStep = { id: generateId(), number: section.steps.length + 1, title: '', description: '' };
-    onUpdate({ steps: [newStep, ...section.steps] });
+    // Append: new steps appear to the RIGHT of existing ones (left-to-right flow).
+    onUpdate({ steps: [...section.steps, newStep] });
   };
   const updateStep = (id: string, updates: Partial<ProcessStep>) => {
     onUpdate({ steps: section.steps.map((s) => (s.id === id ? { ...s, ...updates } : s)) });
@@ -81,7 +82,8 @@ export function ProcessEditor({ section, onUpdate }: ProcessEditorProps) {
           <Label className="text-base font-semibold">Steps ({section.steps.length})</Label>
           <Button size="sm" onClick={addStep}><Plus className="w-4 h-4 mr-1" /> Add</Button>
         </div>
-        {section.steps.map((step) => (
+        {/* Newest first in this list (matches the other editors); the preview and exported page render creation order, left to right. */}
+        {[...section.steps].reverse().map((step) => (
           <div key={step.id} className="p-4 border rounded-lg space-y-3 bg-gray-50">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-gray-700">Step {step.number}</span>

@@ -602,6 +602,7 @@ export function AboutEditor({ section, onUpdate }: AboutEditorProps) {
           images={section.galleryImages || []}
           onChange={(images) => onUpdate({ galleryImages: images })}
           maxImages={20}
+          descriptionsDefault={!!section.galleryShowDescriptions}
         />
 
         {(section.galleryImages && section.galleryImages.length > 0) && (
@@ -632,6 +633,32 @@ export function AboutEditor({ section, onUpdate }: AboutEditorProps) {
             </Button>
             <p className="text-xs text-gray-500">
               Tiles grow on hover and rise above their neighbours.
+            </p>
+            <Button
+              type="button"
+              variant={section.galleryShowDescriptions ? 'default' : 'outline'}
+              size="sm"
+              className="w-full"
+              aria-pressed={!!section.galleryShowDescriptions}
+              onClick={() => onUpdate({ galleryShowDescriptions: !section.galleryShowDescriptions })}
+            >
+              {section.galleryShowDescriptions ? 'Descriptions under photos: On' : 'Descriptions under photos: Off'}
+            </Button>
+            <p className="text-xs text-gray-500">
+              Shows each photo's caption and description in a panel under the photo. Fill them in per photo above.
+            </p>
+            <Button
+              type="button"
+              variant={section.galleryBlurIn ? 'default' : 'outline'}
+              size="sm"
+              className="w-full"
+              aria-pressed={!!section.galleryBlurIn}
+              onClick={() => onUpdate({ galleryBlurIn: !section.galleryBlurIn })}
+            >
+              {section.galleryBlurIn ? 'Blur-in on scroll: On' : 'Blur-in on scroll: Off'}
+            </Button>
+            <p className="text-xs text-gray-500">
+              Each photo comes into focus as it scrolls into view.
             </p>
           </div>
         )}

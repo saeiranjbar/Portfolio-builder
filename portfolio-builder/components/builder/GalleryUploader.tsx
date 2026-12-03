@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
 import { Upload, X, Image as ImageIcon, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { uploadMediaFile } from '@/lib/utils';
@@ -15,13 +15,31 @@ interface GalleryUploaderProps {
   onChange: (images: GalleryImage[]) => void;
   className?: string;
   maxImages?: number;
+  /** Seed showDescription on freshly uploaded photos (gallery default). */
+  descriptionsDefault?: boolean;
 }
 
-export function GalleryUploader({ images, onChange, className, maxImages = 20 }: GalleryUploaderProps) {
+export function GalleryUploader({ images, onChange, className, maxImages = 20, descriptionsDefault = false }: GalleryUploaderProps) {
   const [uploadError, setUploadError] = useState('');
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+  const onDrop = useCallback(async (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
     const newImages: GalleryImage[] = [];
     setUploadError('');
+    // react-dropzone hands rejected files straight to us; without this the
+    // unsupported ones (HEIC, AVIF, BMP, ...) vanish without any feedback.
+    if (rejectedFiles.length) {
+      const first = rejectedFiles[0];
+      const code = first.errors[0]?.code;
+      const reason =
+        code === 'file-invalid-type' ? 'Unsupported file type — use JPG, PNG, WebP or GIF (iPhone HEIC photos must be converted to JPEG first)'
+        : code === 'too-many-files' ? `You can add up to ${maxImages} images at a time`
+        : first.errors[0]?.message || 'the file was rejected';
+      setUploadError(`${first.file.name || 'File'}: ${reason}`);
+    }
+    if (!acceptedFiles.length) return;
+    if (images.length >= maxImages) {
+      setUploadError(`This gallery is full (${maxImages} images). Remove one before adding more.`);
+      return;
+    }
     for (const file of acceptedFiles) {
       if (images.length + newImages.length >= maxImages) break;
       let url: string;
@@ -39,7 +57,7 @@ export function GalleryUploader({ images, onChange, className, maxImages = 20 }:
         img.onerror = () => resolve({ width: 0, height: 0 });
         img.src = url;
       });
-      newImages.push({ id: generateId(), url, caption: '', naturalWidth: dims.width, naturalHeight: dims.height });
+      newImages.push({ id: generateId(), url, caption: '', showDescription: descriptionsDefault, naturalWidth: dims.width, naturalHeight: dims.height });
     }
     onChange([...newImages, ...images]);
   }, [images, onChange, maxImages]);
@@ -58,6 +76,29 @@ export function GalleryUploader({ images, onChange, className, maxImages = 20 }:
 
   const handleCaptionChange = (id: string, caption: string) => {
     onChange(images.map(img => img.id === id ? { ...img, caption } : img));
+  };
+
+  const handleDescriptionChange = (id: string, description: string) => {
+    onChange(images.map(img => img.id === id ? { ...img, description } : img));
+  };
+
+  const handleShowDescriptionChange = (id: string, showDescription: boolean) => {
+    onChange(images.map(img => img.id === id ? { ...img, showDescription } : img));
+  };
+
+  // Pixel Swap: optional alternate photo revealed by the pixel-wave effect.
+  const handleSwapChange = (id: string, url: string | null) => {
+    onChange(images.map(img => img.id === id ? { ...img, swapImage: url || undefined } : img));
+  };
+
+  const handleSwapUpload = async (id: string, file: File) => {
+    setUploadError('');
+    try {
+      const url = await uploadMediaFile(file);
+      handleSwapChange(id, url);
+    } catch (error) {
+      setUploadError(`${file.name}: ${error instanceof Error ? error.message : 'upload failed'}`);
+    }
   };
 
   const canAddMore = images.length < maxImages;
@@ -86,9 +127,54 @@ export function GalleryUploader({ images, onChange, className, maxImages = 20 }:
                 type="text"
                 value={img.caption || ''}
                 onChange={(e) => handleCaptionChange(img.id, e.target.value)}
-                placeholder="Caption (optional)"
-                className="w-full mt-1 px-2 py-1 text-xs border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
+                placeholder="Caption / title (optional)"
+                className="w-full mt-1 px-2 py-1 text-xs text-black border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
               />
+              {/* Image description: black text, own show/hide toggle per photo */}
+              <div className="mt-1.5 rounded-md border border-gray-200 p-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-black">Image description</span>
+                  <label className="flex items-center gap-1 text-[11px] text-black cursor-pointer select-none whitespace-nowrap">
+                    <input
+                      type="checkbox"
+                      className="h-3.5 w-3.5 accent-blue-600"
+                      checked={img.showDescription ?? false}
+                      onChange={(e) => handleShowDescriptionChange(img.id, e.target.checked)}
+                    />
+                    Show
+                  </label>
+                </div>
+                <textarea
+                  value={img.description || ''}
+                  onChange={(e) => handleDescriptionChange(img.id, e.target.value)}
+                  placeholder="Type the image description…"
+                  rows={2}
+                  className="w-full mt-1 px-2 py-1 text-xs text-black placeholder:text-gray-400 border border-gray-200 rounded-md focus:outline-none focus:border-blue-400 resize-y"
+                />
+              </div>
+              {/* Pixel Swap alternate photo (optional) */}
+              <div className="mt-1.5 flex items-center gap-2">
+                {img.swapImage ? (
+                  <>
+                    <img src={img.swapImage} alt="" className="h-8 w-8 rounded border border-gray-200 object-cover" />
+                    <button type="button" onClick={() => handleSwapChange(img.id, null)} className="text-[11px] text-gray-500 hover:text-red-600">Remove swap photo</button>
+                  </>
+                ) : (
+                  <label className="text-[11px] text-gray-500 cursor-pointer hover:text-blue-600 select-none">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (file) handleSwapUpload(img.id, file);
+                      }}
+                    />
+                    + Swap photo (Pixel Swap)
+                  </label>
+                )}
+              </div>
             </div>
           ))}
         </div>

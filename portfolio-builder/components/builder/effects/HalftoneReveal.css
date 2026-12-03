@@ -1,0 +1,34 @@
+/* Full-container halftone background press (HalftoneReveal.tsx). The wrapper
+   is invisible to input; the press canvas fades in once its image uploads. */
+.halftone-reveal {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.halftone-reveal canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.halftone-reveal canvas.is-ready {
+  opacity: 1;
+}
+
+/* Shared hover stage for avatar / gallery photos (HalftoneStage.tsx). One
+   canvas repositions over whichever marked image the cursor is over. */
+.halftone-stage-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  will-change: left, top, width, height;
+}

@@ -11,7 +11,6 @@ import { ImageUploader } from '../ImageUploader';
 import { GalleryUploader } from '../GalleryUploader';
 import { VideoUploader } from '../VideoUploader';
 import { CollapsibleSection } from '../CollapsibleSection';
-import { CommaListInput } from '../CommaListInput';
 import { AnchorLinkInput } from '../AnchorLinkInput';
 import { Move, User, Briefcase, FileText, AlignLeft, Image as ImageIcon, Images, MousePointerClick, Plus, Trash2, Video as VideoIcon } from 'lucide-react';
 
@@ -32,8 +31,6 @@ interface HeroEditorProps {
 export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
   const { portfolio } = usePortfolioStore();
   const isSimpleMode = portfolio.layoutMode === 'simple';
-  const isTyping = (section.typingWords || []).length > 0;
-  const isSubtitleTyping = (section.subtitleTypingWords || []).length > 0;
 
   return (
     <div className="space-y-4">
@@ -65,48 +62,14 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
         onToggleChange={(checked) => onUpdate({ showTitle: checked })}
       >
         <div className="space-y-3">
-          <div className="space-y-2">
-            <Label className="text-xs text-gray-600">Title style</Label>
-            <label className="flex items-start gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={`title-style-${section.id}`}
-                className="mt-1"
-                checked={!isTyping}
-                onChange={() => onUpdate({ typingWords: [] })}
-              />
-              <span className="text-sm text-gray-700">Static title</span>
-            </label>
-            <label className="flex items-start gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={`title-style-${section.id}`}
-                className="mt-1"
-                checked={isTyping}
-                onChange={() => onUpdate({ typingWords: [(section.title || '').trim() || 'Designer'] })}
-              />
-              <span className="text-sm text-gray-700">Typing animation</span>
-            </label>
-          </div>
-
-          {isTyping ? (
-            <div className="space-y-2">
-              <CommaListInput
-                values={section.typingWords || []}
-                onChange={(words) => onUpdate({ typingWords: words })}
-                placeholder="Designer, Developer, Creator"
-              />
-              <p className="text-xs text-gray-500">
-                Enter words separated by commas. They type and delete in the title position. Remove every word to go back to the static title.
-              </p>
-            </div>
-          ) : (
-            <Input
-              value={section.title}
-              onChange={(e) => onUpdate({ title: e.target.value })}
-              placeholder="Graphic Designer"
-            />
-          )}
+          <Input
+            value={section.title}
+            onChange={(e) => onUpdate({ title: e.target.value })}
+            placeholder="Graphic Designer"
+          />
+          <p className="text-xs text-gray-500">
+            For a typing animation, turn on Typing Animation under Interactive Effects.
+          </p>
 
           {section.showTitle && !isSimpleMode && (
             <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
@@ -123,48 +86,14 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
         onToggleChange={(checked) => onUpdate({ showSubtitle: checked })}
       >
         <div className="space-y-3">
-          <div className="space-y-2">
-            <Label className="text-xs text-gray-600">Display style</Label>
-            <label className="flex items-start gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={`subtitle-style-${section.id}`}
-                className="mt-1"
-                checked={!isSubtitleTyping}
-                onChange={() => onUpdate({ subtitleTypingWords: [] })}
-              />
-              <span className="text-sm text-gray-700">Static subtitle</span>
-            </label>
-            <label className="flex items-start gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={`subtitle-style-${section.id}`}
-                className="mt-1"
-                checked={isSubtitleTyping}
-                onChange={() => onUpdate({ subtitleTypingWords: [(section.subtitle || '').trim() || 'Creating Visual Stories'] })}
-              />
-              <span className="text-sm text-gray-700">Typing animation</span>
-            </label>
-          </div>
-
-          {isSubtitleTyping ? (
-            <div className="space-y-2">
-              <CommaListInput
-                values={section.subtitleTypingWords || []}
-                onChange={(words) => onUpdate({ subtitleTypingWords: words })}
-                placeholder="Creating Visual Stories, Designing Brands"
-              />
-              <p className="text-xs text-gray-500">
-                Enter words separated by commas. They type and delete in the subtitle position. Remove every word to go back to the static subtitle.
-              </p>
-            </div>
-          ) : (
-            <Input
-              value={section.subtitle}
-              onChange={(e) => onUpdate({ subtitle: e.target.value })}
-              placeholder="Creating Visual Stories"
-            />
-          )}
+          <Input
+            value={section.subtitle}
+            onChange={(e) => onUpdate({ subtitle: e.target.value })}
+            placeholder="Creating Visual Stories"
+          />
+          <p className="text-xs text-gray-500">
+            For a typing animation, turn on Typing Animation under Interactive Effects.
+          </p>
 
           {section.showSubtitle && !isSimpleMode && (
             <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
@@ -310,6 +239,13 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
           value={section.avatar}
           onChange={(url: string) => onUpdate({ avatar: url })}
         />
+        <div className="mt-3">
+          <p className="text-xs text-gray-500 mb-1">Alternate avatar (optional) — the Pixel Swap effect builds this in over the profile photo on hover/click</p>
+          <ImageUploader
+            value={section.avatarSwapImage || ''}
+            onChange={(url: string) => onUpdate({ avatarSwapImage: url || undefined })}
+          />
+        </div>
         {section.showAvatar && !isSimpleMode && (
           <div className="space-y-4">
             <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
@@ -444,6 +380,19 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
                 </Button>
                 <p className="text-xs text-gray-500 mt-1">
                   Tiles grow on hover and rise above their neighbours.
+                </p>
+                <Button
+                  type="button"
+                  variant={section.galleryBlurIn ? 'default' : 'outline'}
+                  size="sm"
+                  className="w-full mt-2"
+                  aria-pressed={!!section.galleryBlurIn}
+                  onClick={() => onUpdate({ galleryBlurIn: !section.galleryBlurIn })}
+                >
+                  {section.galleryBlurIn ? 'Blur-in on scroll: On' : 'Blur-in on scroll: Off'}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Each photo comes into focus as it scrolls into view.
                 </p>
               </div>
             </div>

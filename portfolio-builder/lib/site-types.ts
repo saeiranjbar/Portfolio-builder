@@ -56,10 +56,6 @@ const baseSectionFields = {
   snapEnabled: z.boolean().optional(),
   elementPositions: z.record(ElementPositionSchema).optional(),
   flowOrder: z.record(z.number().finite().nonnegative()).optional(),
-  animation: z.object({
-    type: z.enum(['fade', 'fade-up', 'scale', 'slide-left', 'slide-right', 'blur-in', 'none']).optional(),
-    speed: z.enum(['slow', 'normal', 'fast']).optional(),
-  }).optional(),
 };
 
 const centered = { x: 50, y: 50 };
@@ -77,6 +73,8 @@ export const GalleryImageSchema = z.object({
   id: z.string(),
   url: z.string(),
   caption: z.string().optional(),
+  description: z.string().optional(),
+  showDescription: z.boolean().optional(),
   naturalWidth: z.number().nonnegative().optional(),
   naturalHeight: z.number().nonnegative().optional(),
   position: ElementPositionSchema.optional(),
@@ -370,6 +368,13 @@ export const HeroSectionSchema = z.object({
   backgroundAdvance: z.enum(['scroll', 'timer']).default('scroll'),
   backgroundInterval: z.number().min(1).max(120).default(6),
   backgroundTransition: z.number().min(0).max(4000).default(900),
+  heroLineSpiral: z.boolean().optional(),
+  heroNeonGlyphs: z.boolean().optional(),
+  heroHoloMosaic: z.boolean().optional(),
+  heroGradientAscii: z.boolean().optional(),
+  heroFluxLines: z.boolean().optional(),
+  heroAeroShards: z.boolean().optional(),
+  heroSilk: z.boolean().optional(),
   avatarPosition: ElementPositionSchema.default(centered),
   namePosition: ElementPositionSchema.default(centered),
   titlePosition: ElementPositionSchema.default(centered),
@@ -391,6 +396,20 @@ export const HeroSectionSchema = z.object({
   galleryGridCols: z.number().int().min(1).max(4).optional(),
   galleryParticleIntro: z.boolean().optional(),
   galleryTileHover: z.boolean().optional(),
+  galleryShowDescriptions: z.boolean().optional(),
+  galleryBlurIn: z.boolean().optional(),
+  galleryBrowseLightbox: z.boolean().optional(),
+  galleryCoverflow: z.boolean().optional(),
+  gallerySlideshow: z.boolean().optional(),
+  galleryStaggerReveal: z.boolean().optional(),
+  galleryExpandCards: z.boolean().optional(),
+  galleryTiltedCards: z.boolean().optional(),
+  galleryFlyingPosters: z.boolean().optional(),
+  galleryCardSwap: z.boolean().optional(),
+  galleryElasticScrubber: z.boolean().optional(),
+  galleryInfiniteMenu: z.boolean().optional(),
+  galleryBounceCards: z.boolean().optional(),
+  galleryFlipCards: z.boolean().optional(),
   galleryVideoGridCols: z.number().int().min(1).max(3).optional(),
   galleryVideos: z.array(z.object({ id: z.string(), url: z.string(), type: z.enum(['youtube', 'vimeo', 'uploaded']), caption: z.string().optional(), size: z.enum(['small', 'medium', 'large']).optional() })).optional(),
   avatarWidth: z.number().positive().optional(),
@@ -430,6 +449,23 @@ export const AboutSectionSchema = z.object({
   galleryImages: z.array(GalleryImageSchema).optional(),
   galleryParticleIntro: z.boolean().optional(),
   galleryTileHover: z.boolean().optional(),
+  galleryShowDescriptions: z.boolean().optional(),
+  galleryBlurIn: z.boolean().optional(),
+  galleryBrowseLightbox: z.boolean().optional(),
+  galleryCoverflow: z.boolean().optional(),
+  gallerySlideshow: z.boolean().optional(),
+  galleryStaggerReveal: z.boolean().optional(),
+  galleryExpandCards: z.boolean().optional(),
+  galleryTiltedCards: z.boolean().optional(),
+  galleryFlyingPosters: z.boolean().optional(),
+  galleryCardSwap: z.boolean().optional(),
+  galleryElasticScrubber: z.boolean().optional(),
+  galleryInfiniteMenu: z.boolean().optional(),
+  galleryBounceCards: z.boolean().optional(),
+  galleryFlipCards: z.boolean().optional(),
+  lanyardImage: z.boolean().optional(),
+  profileCardImage: z.boolean().optional(),
+  paperCrumpleImage: z.boolean().optional(),
   showTitle: z.boolean().optional(),
   showTagline: z.boolean().optional(),
   showBio: z.boolean().optional(),
@@ -512,6 +548,7 @@ export const ContactSectionSchema = z.object({
   showCalendly: z.boolean().optional(),
   showSocialLinks: z.boolean().optional(),
   socialLinks: z.array(SocialLinkSchema).optional(),
+  socialGlassIcons: z.boolean().optional(),
 });
 
 export const SocialSectionSchema = z.object({
@@ -519,6 +556,7 @@ export const SocialSectionSchema = z.object({
   type: z.literal('social'),
   title: z.string(),
   links: z.array(SocialLinkSchema).default([]),
+  socialGlassIcons: z.boolean().optional(),
   showTitle: z.boolean().optional(),
 });
 
@@ -528,8 +566,10 @@ export const FooterSectionSchema = z.object({
   copyrightText: z.string(),
   showQuickLinks: z.boolean().default(true),
   showSocialIcons: z.boolean().default(true),
+  socialGlassIcons: z.boolean().optional(),
   showContactInfo: z.boolean().default(true),
   showBackToTop: z.boolean().default(true),
+  scrambleReveal: z.boolean().optional(),
   contactEmail: z.string().optional(),
   contactPhone: z.string().optional(),
   contactLocation: z.string().optional(),
@@ -577,6 +617,25 @@ export const StatsSectionSchema = z.object({
   type: z.literal('stats'),
   title: z.string(),
   stats: z.array(StatSchema).default([]),
+  statsGauges: z.boolean().optional(),
+  statsDials: z.boolean().optional(),
+  showTitle: z.boolean().optional(),
+});
+
+export const NavBarLinkSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  href: z.string(),
+});
+
+export const NavBarSectionSchema = z.object({
+  ...baseSectionFields,
+  type: z.literal('navbar'),
+  logoText: z.string(),
+  links: z.array(NavBarLinkSchema).default([]),
+  ctaLabel: z.string().optional(),
+  ctaHref: z.string().optional(),
+  sticky: z.boolean().optional(),
   showTitle: z.boolean().optional(),
 });
 
@@ -658,6 +717,7 @@ export const SectionSchema = z.discriminatedUnion('type', [
   ServicesSectionSchema,
   ProcessSectionSchema,
   StatsSectionSchema,
+  NavBarSectionSchema,
   AwardsSectionSchema,
   PressSectionSchema,
   CertificationsSectionSchema,
@@ -702,6 +762,17 @@ export const NavbarConfigSchema = z.object({
   sticky: z.boolean().default(true),
   transparentOnTop: z.boolean().default(false),
   style: z.enum(['solid', 'transparent']).default('solid'),
+  variant: z.enum(['bar', 'floating', 'minimal', 'pill', 'dock']).optional(),
+  dock: z
+    .object({
+      position: z.enum(['bottom', 'top', 'left', 'right']).optional(),
+      baseItemSize: z.number().optional(),
+      magnification: z.number().optional(),
+      autoHide: z.boolean().optional(),
+      bounce: z.boolean().optional(),
+      showLabels: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export const AvailabilityConfigSchema = z.object({
@@ -746,9 +817,11 @@ export const SiteSettingsSchema = z.object({
   simpleLayout: SimpleLayoutConfigSchema.optional(),
   motion: z.object({
     enabled: z.boolean().optional(),
-    defaultAnimation: z.enum(['fade', 'fade-up', 'scale', 'slide-left', 'slide-right', 'blur-in', 'none']).optional(),
-    speed: z.enum(['slow', 'normal', 'fast']).optional(),
     buttonPress: z.boolean().optional(),
+    doubleTapHeart: z.boolean().optional(),
+    headerHideOnScroll: z.boolean().optional(),
+    builderBarHideOnScroll: z.boolean().optional(),
+    doubleTapLikeBase: z.number().int().min(0).max(1000000).optional(),
   }).optional(),
 });
 

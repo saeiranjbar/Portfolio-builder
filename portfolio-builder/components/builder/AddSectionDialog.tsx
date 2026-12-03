@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import {
   FileText, Briefcase, Star, Building, GraduationCap, MessageSquare, Mail,
   Share2, PanelBottom, Megaphone, Layers, Workflow, BarChart3, Trophy,
-  Newspaper, BadgeCheck
+  Newspaper, BadgeCheck, PanelTop
 } from 'lucide-react';
 
 const categoryIcons: Record<string, React.ElementType> = {
@@ -25,6 +25,7 @@ const categoryIcons: Record<string, React.ElementType> = {
   services: Layers,
   process: Workflow,
   stats: BarChart3,
+  navbar: PanelTop,
   awards: Trophy,
   press: Newspaper,
   certifications: BadgeCheck,

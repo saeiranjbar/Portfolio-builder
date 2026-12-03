@@ -158,6 +158,25 @@ function AuthenticatedBuilder() {
   // Preview only views the site, so it stays available on any screen.
   const editingBlocked = !previewMode && (isNarrowScreen || viewMode === 'mobile');
 
+  // Optional Interactive Effect (Nav Bar section): in Preview, the top bar collapses while the
+  // preview is scrolled down and returns as soon as it scrolls up.
+  const barHideOnScroll = previewMode && portfolio.motion?.enabled !== false && portfolio.motion?.builderBarHideOnScroll === true;
+  const [barHidden, setBarHidden] = React.useState(false);
+  React.useEffect(() => {
+    if (!barHideOnScroll) { setBarHidden(false); return; }
+    const lastTop = new WeakMap<Element, number>();
+    const onScroll = (event: Event) => {
+      const el = event.target;
+      if (!(el instanceof HTMLElement) || !el.hasAttribute('data-preview-scroll')) return;
+      const top = el.scrollTop;
+      const previous = lastTop.get(el) ?? 0;
+      lastTop.set(el, top);
+      setBarHidden(top > previous && top > 150);
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, [barHideOnScroll]);
+
   // Resizable editor panel
   const [editorWidth, setEditorWidth] = useState(320);
   const [editorCollapsed, setEditorCollapsed] = useState(false);
@@ -636,10 +655,12 @@ function AuthenticatedBuilder() {
       {/* Header */}
       <motion.header
         initial={{ y: -60, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        animate={barHidden
+          ? { height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0, y: 0 }
+          : { height: 'auto', paddingTop: 8, paddingBottom: 8, opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
         className="relative z-30 bg-[#E8EAED]/95 backdrop-blur-md border-b border-[#B9BFC8] px-4 py-2 flex flex-wrap items-center justify-between gap-3 flex-shrink-0"
-        style={{ color: '#121417' }}
+        style={{ color: '#121417', pointerEvents: barHidden ? 'none' : undefined }}
       >
 
         <div className="flex flex-wrap items-center gap-4">

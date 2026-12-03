@@ -36,16 +36,26 @@ export function pdfWidth(value?: number): number {
   return Number.isFinite(value) ? Math.min(100, Math.max(20, value!)) : 67;
 }
 
+// PDF upload limit — keep in sync with MAX_IMAGE_BYTES in app/api/upload/route.ts
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
 export async function uploadPdfFile(file: File): Promise<string> {
   const header = new Uint8Array(await file.slice(0, 5).arrayBuffer());
   if (String.fromCharCode(...header) !== '%PDF-') throw new Error('Please choose a valid PDF file.');
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error(`PDF is too large (${(file.size / 1048576).toFixed(1)}MB, limit ${MAX_UPLOAD_BYTES / 1048576}MB).`);
   const formData = new FormData();
   formData.append('file', file);
   const response = await fetch('/api/upload', { method: 'POST', body: formData });
   if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(data.error || 'Unable to upload PDF. Please try again.');
+    // Surface WHY: the old generic text hid expired sessions, oversized bodies
+    // rejected by the host, and dev-server reload interrupts alike. Server
+    // errors arrive as JSON; platform errors (413 etc.) arrive as text/HTML.
+    const text = await response.text().catch(() => '');
+    let detail = '';
+    try { detail = (JSON.parse(text).error as string) || ''; } catch { detail = text.replace(/<[^>]*>/g, ' ').trim().slice(0, 90); }
+    throw new Error(`Upload failed (HTTP ${response.status})${detail ? ': ' + detail : '. Please try again.'}`);
   }
-  const { url } = await response.json();
-  return url;
+  const data = await response.json().catch(() => ({} as { url?: string }));
+  if (!data.url) throw new Error('Upload failed: the server accepted the file but returned no URL.');
+  return data.url;
 }
