@@ -168,7 +168,7 @@ export function ContactEditor({ section, onUpdate }: ContactEditorProps) {
 
           {(section.socialLinks || []).length === 0 ? (
             <div className="text-center py-4 text-gray-500 border-2 border-dashed rounded-lg">
-              <p>No social links yet. Click "Add Link" to get started.</p>
+              <p>No social links yet. Click &quot;Add Link&quot; to get started.</p>
             </div>
           ) : (
             <div className="space-y-2">

@@ -244,7 +244,7 @@ export function CategoryEditorModal({ isOpen, onClose, onSave, existingCategorie
 
             {projects.length === 0 ? (
               <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-                <p>No projects yet. Click "Add Project" to add projects to this category.</p>
+                <p>No projects yet. Click &quot;Add Project&quot; to add projects to this category.</p>
               </div>
             ) : (
               <div className="space-y-4">

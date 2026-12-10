@@ -71,7 +71,7 @@ export function AwardsEditor({ section, onUpdate }: AwardsEditorProps) {
             </div>
           </div>
         ))}
-        {section.awards.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No awards yet. Click "Add" to create one.</p>}
+        {section.awards.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No awards yet. Click &quot;Add&quot; to create one.</p>}
       </CollapsibleSection>
     </div>
   );

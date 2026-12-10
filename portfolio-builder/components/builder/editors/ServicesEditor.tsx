@@ -74,7 +74,7 @@ export function ServicesEditor({ section, onUpdate }: ServicesEditorProps) {
             </div>
           </div>
         ))}
-        {section.services.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No services yet. Click "Add" to create one.</p>}
+        {section.services.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No services yet. Click &quot;Add&quot; to create one.</p>}
       </CollapsibleSection>
     </div>
   );

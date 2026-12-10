@@ -73,7 +73,7 @@ export function PressEditor({ section, onUpdate }: PressEditorProps) {
             </div>
           </div>
         ))}
-        {section.items.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No press items yet. Click "Add" to create one.</p>}
+        {section.items.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No press items yet. Click &quot;Add&quot; to create one.</p>}
       </CollapsibleSection>
     </div>
   );

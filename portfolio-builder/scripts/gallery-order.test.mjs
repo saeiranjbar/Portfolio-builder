@@ -6,9 +6,9 @@ import ts from 'typescript';
 
 const source = fs.readFileSync(new URL('../lib/gallery-order.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-const module = { exports: {} };
-vm.runInNewContext(compiled, { module, exports: module.exports });
-const group = module.exports.groupGalleryByRatio;
+const testModule = { exports: {} };
+vm.runInNewContext(compiled, { module: testModule, exports: testModule.exports });
+const group = testModule.exports.groupGalleryByRatio;
 const ratios = items => Array.from(group(items, 2, item => item), Number);
 
 test('keeps similar portrait images together when one image must be alone', () => {

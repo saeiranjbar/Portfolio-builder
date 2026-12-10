@@ -374,7 +374,7 @@ export function EffectsPanel() {
       </CollapsibleSection>
       <CollapsibleSection title="Silk" defaultOpen={false}>
         <EffectPreviewButton effect="silk" />
-        {hero ? <><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={hero.heroSilk === true} onChange={event => toggleGlyphBackground('silk', event.target.checked)} /> Enable background</label><p className="text-xs text-gray-500">Flowing silk uses your theme's primary color. Enabling this switches a background sequence to a single background.</p></> : <p className="text-xs text-gray-500">Add a Hero section to use this effect.</p>}
+        {hero ? <><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={hero.heroSilk === true} onChange={event => toggleGlyphBackground('silk', event.target.checked)} /> Enable background</label><p className="text-xs text-gray-500">Flowing silk uses your theme&apos;s primary color. Enabling this switches a background sequence to a single background.</p></> : <p className="text-xs text-gray-500">Add a Hero section to use this effect.</p>}
       </CollapsibleSection>
       <CollapsibleSection title="Neon Glyphs" defaultOpen={false}>
         <EffectPreviewButton effect="neonGlyphs" />
@@ -536,7 +536,7 @@ export function EffectsPanel() {
             </button>
           </div>
           <p className="text-xs text-gray-500">
-            The site's navigation bar slides out of view as the visitor scrolls down, and slides back as soon as they scroll up. Applies in the preview.
+            The site&apos;s navigation bar slides out of view as the visitor scrolls down, and slides back as soon as they scroll up. Applies in the preview.
           </p>
         </div>
       </CollapsibleSection>
@@ -759,7 +759,7 @@ export function EffectsPanel() {
       <CollapsibleSection title="Pixel Transition" defaultOpen={false}>
         <EffectPreviewButton effect="pixelTransition" />
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={effects.pixelTransition?.enabled === true} onChange={event => updateEffects({ pixelTransition: { ...DEFAULT_PIXEL_TRANSITION, ...effects.pixelTransition, enabled: event.target.checked } })} /> Enable effect</label>
-        <p className="text-xs text-gray-500">Reveals each gallery photo's swap image, or a grayscale version when none is set. Takes precedence over Pixel Swap on the same photo.</p>
+        <p className="text-xs text-gray-500">Reveals each gallery photo&apos;s swap image, or a grayscale version when none is set. Takes precedence over Pixel Swap on the same photo.</p>
         {effects.pixelTransition?.enabled && <div className="space-y-2"><label className="flex items-center gap-2 text-sm">Pixel color<input type="color" value={effects.pixelTransition.color} onChange={event => updateEffects({ pixelTransition: { ...DEFAULT_PIXEL_TRANSITION, ...effects.pixelTransition, color: event.target.value } })} /></label><label className="block text-sm">Trigger<select className="mt-1 w-full rounded-lg border border-gray-300 p-2" value={effects.pixelTransition.trigger} onChange={event => updateEffects({ pixelTransition: { ...DEFAULT_PIXEL_TRANSITION, ...effects.pixelTransition, trigger: event.target.value as 'hover' | 'click' } })}><option value="hover">Hover</option><option value="click">Click</option></select></label></div>}
       </CollapsibleSection>
       <CollapsibleSection title="Shape Blur" defaultOpen={false}>
@@ -790,7 +790,7 @@ export function EffectsPanel() {
           <p className="text-xs text-gray-500">
             Double-tap (or double-click) a gallery or project photo to make a heart burst out of it
             and like it. Each photo shows a like button and count. A single click waits a fraction
-            of a second so a double tap doesn't also open the photo. Preview only; not included in
+            of a second so a double tap doesn&apos;t also open the photo. Preview only; not included in
             the published site.
           </p>
 

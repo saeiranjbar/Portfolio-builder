@@ -516,7 +516,7 @@ function AuthenticatedBuilder() {
   };
 
   const handleSaveProject = (updatedProject: Project) => {
-    let projectsSection = portfolio.sections.find(s => s.type === 'projects');
+    const projectsSection = portfolio.sections.find(s => s.type === 'projects');
     if (projectsSection) {
       const sectionProjects = (projectsSection as any).projects as Project[];
       const existingProjectIndex = sectionProjects.findIndex(p => p.id === updatedProject.id);

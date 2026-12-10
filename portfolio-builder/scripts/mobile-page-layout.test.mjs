@@ -6,9 +6,9 @@ import ts from 'typescript';
 
 const source = fs.readFileSync(new URL('../lib/mobile-page-layout.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-const module = { exports: {} };
-vm.runInNewContext(compiled, { module, exports: module.exports });
-const order = module.exports.orderMobileTiles;
+const testModule = { exports: {} };
+vm.runInNewContext(compiled, { module: testModule, exports: testModule.exports });
+const order = testModule.exports.orderMobileTiles;
 
 test('mobile order follows desktop top to bottom, then left to right, without changing saved positions', () => {
   const items = [{ id: 'bottom', x: 0, y: 200 }, { id: 'right', x: 50, y: 20 }, { id: 'left', x: 5, y: 20 }, { id: 'new' }];

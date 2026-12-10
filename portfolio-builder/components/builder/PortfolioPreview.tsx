@@ -493,7 +493,7 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   // This is defined outside the conditional to avoid hook ordering issues
   const handleAddProject = React.useCallback(() => {
     // Check if there's a projects section, if not create one
-    let projectsSection = portfolio.sections.find(s => s.type === 'projects') as ProjectsSection | undefined;
+    const projectsSection = portfolio.sections.find(s => s.type === 'projects') as ProjectsSection | undefined;
     if (!projectsSection) {
       // First add the section using the type string
       addSection('projects');
@@ -554,15 +554,6 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
     }
   }, [portfolio.sections, addSection, updateSection, onEditProject]);
 
-  // If layout mode is 'simple', always render the SimpleLayout component (formerly BehanceLayout)
-  // Simple mode is a single-page layout with sidebar + projects grid, no separate sections
-  // Determine edit mode based on whether onEditProject callback is provided
-  // - Edit mode (onEditProject provided): clicking projects opens editor
-  // - Preview mode (no onEditProject): clicking projects navigates to detail page
-  if (layoutMode === 'simple') {
-    return <BehanceLayout isEditMode={!!onEditProject} />;
-  }
-
   // The Hero controls one shared landing-page canvas. Categories remain separate
   // editor items but stay visually embedded in that same page background.
   const heroSection = portfolio.sections.find((section) => section.type === 'hero') as HeroSection | undefined;
@@ -600,7 +591,7 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   const [navHidden, setNavHidden] = React.useState(false);
   React.useEffect(() => {
     const el = containerRef.current;
-    if (!navHideOnScroll || !el) { setNavHidden(false); return; }
+    if (layoutMode === 'simple' || activeCategory || !navHideOnScroll || !el) { setNavHidden(false); return; }
     let lastTop = el.scrollTop;
     const onScroll = () => {
       const top = el.scrollTop;
@@ -610,38 +601,7 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
-  }, [navHideOnScroll]);
-
-  // When a category is selected, render ONLY the projects section with the category detail view
-  if (activeCategory) {
-    const projectsSection = sectionsToShow.find(s => s.id === activeCategory.sectionId) as ProjectsSection | undefined;
-    if (projectsSection) {
-      return (
-        <div
-          ref={containerRef}
-          data-preview-scroll=""
-          className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
-          style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', ...deviceZoom }}
-        >
-          <div style={{ minHeight: '100vh' }}>
-            <ProjectsPreview
-              section={projectsSection}
-              theme={theme}
-              onEditProject={onEditProject}
-              selectedCategory={activeCategory.categoryName}
-              onSelectCategory={(catName) => {
-                if (catName === null) {
-                  setActiveCategory(null);
-                } else {
-                  setActiveCategory({ sectionId: projectsSection.id, categoryName: catName });
-                }
-              }}
-            />
-          </div>
-        </div>
-      );
-    }
-  }
+  }, [navHideOnScroll, layoutMode, activeCategory]);
 
   const renderPageSection = (section: PortfolioSection) => <SectionRenderer section={section} theme={theme} onEditProject={onEditProject} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} onSelectCategory={(sectionId: string, categoryName: string) => setActiveCategory({ sectionId, categoryName })} />;
   const effects = portfolio.effects;
@@ -721,7 +681,7 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   // listener, but its fixed layer is pointer-transparent — forward clicks
   // from the preview container (same forwarding pattern as ClickSpark).
   React.useEffect(() => {
-    if (!cubesFx?.rippleOnClick) return undefined;
+    if (layoutMode === 'simple' || activeCategory || !cubesFx?.rippleOnClick) return undefined;
     const root = containerRef.current;
     if (!root) return undefined;
     const onPointerDown = (event: PointerEvent) => {
@@ -731,11 +691,11 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
     };
     root.addEventListener('pointerdown', onPointerDown);
     return () => root.removeEventListener('pointerdown', onPointerDown);
-  }, [cubesFx?.rippleOnClick]);
+  }, [cubesFx?.rippleOnClick, layoutMode, activeCategory]);
   const clickSparkRef = React.useRef<ClickSparkHandle | null>(null);
   const clickSparkActive = !!clickSparkFx;
   React.useEffect(() => {
-    if (!clickSparkActive) return undefined;
+    if (layoutMode === 'simple' || activeCategory || !clickSparkActive) return undefined;
     const root = containerRef.current;
     if (!root) return undefined;
     let lastPress = { time: -1e9, x: 0, y: 0 };
@@ -763,7 +723,47 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
       root.removeEventListener('pointerdown', onPointerDown);
       root.removeEventListener('click', onClick);
     };
-  }, [clickSparkActive]);
+  }, [clickSparkActive, layoutMode, activeCategory]);
+
+  // If layout mode is 'simple', always render the SimpleLayout component (formerly BehanceLayout)
+  // Simple mode is a single-page layout with sidebar + projects grid, no separate sections
+  // Determine edit mode based on whether onEditProject callback is provided
+  // - Edit mode (onEditProject provided): clicking projects opens editor
+  // - Preview mode (no onEditProject): clicking projects navigates to detail page
+  if (layoutMode === 'simple') {
+    return <BehanceLayout isEditMode={!!onEditProject} />;
+  }
+
+  // When a category is selected, render ONLY the projects section with the category detail view
+  if (activeCategory) {
+    const projectsSection = sectionsToShow.find(s => s.id === activeCategory.sectionId) as ProjectsSection | undefined;
+    if (projectsSection) {
+      return (
+        <div
+          ref={containerRef}
+          data-preview-scroll=""
+          className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
+          style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', ...deviceZoom }}
+        >
+          <div style={{ minHeight: '100vh' }}>
+            <ProjectsPreview
+              section={projectsSection}
+              theme={theme}
+              onEditProject={onEditProject}
+              selectedCategory={activeCategory.categoryName}
+              onSelectCategory={(catName) => {
+                if (catName === null) {
+                  setActiveCategory(null);
+                } else {
+                  setActiveCategory({ sectionId: projectsSection.id, categoryName: catName });
+                }
+              }}
+            />
+          </div>
+        </div>
+      );
+    }
+  }
 
   return (
     <div
@@ -4121,7 +4121,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         position: effectivePositions.quote,
         defaultPosition: defaultPositions.quote,
 
-        content: <blockquote className="px-6 py-4 border-l-4 italic text-xl max-w-md" style={getTextStyle(section.textStyles, 'personalQuote', { borderColor: theme.colors.primary, color: theme.colors.text, backgroundColor: `${theme.colors.primary}10` })}>"<AnimatedText text={section.personalQuote ?? ""} textStyles={section.textStyles?.personalQuote} /></blockquote>,
+        content: <blockquote className="px-6 py-4 border-l-4 italic text-xl max-w-md" style={getTextStyle(section.textStyles, 'personalQuote', { borderColor: theme.colors.primary, color: theme.colors.text, backgroundColor: `${theme.colors.primary}10` })}>&quot;<AnimatedText text={section.personalQuote ?? ""} textStyles={section.textStyles?.personalQuote} /></blockquote>,
       },
       {
         key: 'quickFacts',
@@ -4242,7 +4242,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
                   className="my-6 px-6 py-4 border-l-4 italic text-xl"
                   style={getTextStyle(section.textStyles, 'personalQuote', { borderColor: theme.colors.primary, color: theme.colors.text, backgroundColor: `${theme.colors.primary}10` })}
                 >
-                  "<AnimatedText text={section.personalQuote} textStyles={section.textStyles?.personalQuote} />
+                  &quot;<AnimatedText text={section.personalQuote} textStyles={section.textStyles?.personalQuote} />
                 </blockquote>
               )}
 
@@ -4501,12 +4501,12 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
           {/* Debug: show when video URL is set but video doesn't render */}
           {section.videoUrl && !videoEmbedUrl && (
             <div className="mt-8 p-4 bg-yellow-50 border border-yellow-300 rounded-lg text-sm text-yellow-800">
-              ⚠️ Video URL is set but could not be parsed. URL: "{section.videoUrl}"
+              ⚠️ Video URL is set but could not be parsed. URL: &quot;{section.videoUrl}&quot;
             </div>
           )}
           {section.videoUrl && videoEmbedUrl && section.showVideo === false && (
             <div className="mt-8 p-4 bg-orange-50 border border-orange-300 rounded-lg text-sm text-orange-800">
-              ⚠️ Video is hidden. Enable the "Show" toggle in the Video Introduction section of the editor.
+              ⚠️ Video is hidden. Enable the &quot;Show&quot; toggle in the Video Introduction section of the editor.
             </div>
           )}
 
@@ -5306,7 +5306,7 @@ function TestimonialsPreview({ section, theme }: { section: TestimonialsSection;
                   ))}
                 </div>
               )}
-              <p className="italic text-lg mb-6" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>"{testimonial.content}"</p>
+              <p className="italic text-lg mb-6" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>&quot;{testimonial.content}&quot;</p>
               <div className="flex items-center justify-center gap-3">
                 {testimonial.avatar && <OptimizedImage src={testimonial.avatar} alt={testimonial.name} className="w-12 h-12 rounded-full object-cover" width={48} height={48} />}
 
@@ -5351,7 +5351,7 @@ function TestimonialsPreview({ section, theme }: { section: TestimonialsSection;
                       ))}
                     </div>
                   )}
-                  <p className="italic mb-4" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>"{t.content}"</p>
+                  <p className="italic mb-4" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>&quot;{t.content}&quot;</p>
                   <div className="flex items-center gap-3">
                     {t.avatar && <OptimizedImage src={t.avatar} alt={t.name} className="w-12 h-12 rounded-full object-cover" width={48} height={48} />}
 

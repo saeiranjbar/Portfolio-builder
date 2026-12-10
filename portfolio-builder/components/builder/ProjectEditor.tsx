@@ -564,7 +564,7 @@ export function ProjectEditor({ project, onSave, onCancel, theme }: ProjectEdito
                 const placeholderCount = needsMorePlaceholders ? cols : (cols - (items.length % cols || cols));
                 
                 // Ensure there are always placeholder slots available
-                let displayItems = [...items];
+                const displayItems = [...items];
                 if (needsMorePlaceholders) {
                   for (let i = 0; i < cols; i++) {
                     displayItems.push({ id: `placeholder-${Date.now()}-${i}`, url: '', caption: '' });

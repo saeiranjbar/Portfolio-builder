@@ -217,7 +217,7 @@ export function WelcomeScreen({ onChooseAI, onChooseManual, onChooseTemplate, on
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.8 }}
           >
-            Create a stunning website in minutes. Choose how you'd like to get started.
+            Create a stunning website in minutes. Choose how you&apos;d like to get started.
           </motion.p>
         </motion.div>
 

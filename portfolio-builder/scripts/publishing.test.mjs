@@ -41,15 +41,15 @@ function setup(session = { user: { email: 'owner@example.com' } }, environment =
   const sourceFor = base => fs.existsSync(`${base}.ts`) ? `${base}.ts` : `${base}.tsx`;
   function load(filename) {
     if (cache.has(filename)) return cache.get(filename).exports;
-    const module = { exports: {} };
-    cache.set(filename, module);
+    const testModule = { exports: {} };
+    cache.set(filename, testModule);
     // import.meta is valid only in ES modules; this CommonJS sandbox needs a placeholder (used only in client effects).
     const source = fs.readFileSync(filename, 'utf8').replace(/import\.meta\.url/g, '"file:///test/"');
     const compiled = ts.transpileModule(source, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     vm.runInNewContext(compiled, {
-      module, exports: module.exports, Response, fetch, console, URL, process: { env: environment },
+      module: testModule, exports: testModule.exports, Response, fetch, console, URL, process: { env: environment },
       require(name) {
         if (name === '@/lib/prisma') return { prisma: db };
         if (name === '@/lib/auth') return { authOptions: {} };
@@ -60,7 +60,7 @@ function setup(session = { user: { email: 'owner@example.com' } }, environment =
         return require(name);
       },
     }, { filename });
-    return module.exports;
+    return testModule.exports;
   }
   const storeModule = load(path.join(root, 'lib/store.ts'));
   const state = storeModule.usePortfolioStore.getState();

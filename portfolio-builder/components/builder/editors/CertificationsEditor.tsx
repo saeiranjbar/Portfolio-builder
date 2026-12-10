@@ -70,7 +70,7 @@ export function CertificationsEditor({ section, onUpdate }: CertificationsEditor
             </div>
           </div>
         ))}
-        {section.certifications.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No certifications yet. Click "Add" to create one.</p>}
+        {section.certifications.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No certifications yet. Click &quot;Add&quot; to create one.</p>}
       </CollapsibleSection>
     </div>
   );

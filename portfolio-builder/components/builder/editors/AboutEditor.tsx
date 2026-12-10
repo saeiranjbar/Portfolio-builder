@@ -542,7 +542,7 @@ export function AboutEditor({ section, onUpdate }: AboutEditorProps) {
               })()}
             </div>
             {section.showVideo === false && (
-              <p className="text-xs text-orange-600 mt-1">⚠️ Video is hidden. Enable the "Show" toggle above to display it in the preview.</p>
+              <p className="text-xs text-orange-600 mt-1">⚠️ Video is hidden. Enable the &quot;Show&quot; toggle above to display it in the preview.</p>
             )}
           </div>
         )}
@@ -645,7 +645,7 @@ export function AboutEditor({ section, onUpdate }: AboutEditorProps) {
               {section.galleryShowDescriptions ? 'Descriptions under photos: On' : 'Descriptions under photos: Off'}
             </Button>
             <p className="text-xs text-gray-500">
-              Shows each photo's caption and description in a panel under the photo. Fill them in per photo above.
+              Shows each photo&apos;s caption and description in a panel under the photo. Fill them in per photo above.
             </p>
             <Button
               type="button"

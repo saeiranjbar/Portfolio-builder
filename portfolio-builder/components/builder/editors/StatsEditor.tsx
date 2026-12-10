@@ -66,7 +66,7 @@ export function StatsEditor({ section, onUpdate }: StatsEditorProps) {
             </div>
           </div>
         ))}
-        {section.stats.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No stats yet. Click "Add" to create one.</p>}
+        {section.stats.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No stats yet. Click &quot;Add&quot; to create one.</p>}
       </CollapsibleSection>
     </div>
   );

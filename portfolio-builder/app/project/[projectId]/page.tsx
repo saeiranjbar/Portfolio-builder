@@ -56,7 +56,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: theme.colors.background }}>
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4" style={{ color: theme.colors.text }}>Project Not Found</h1>
-          <p className="mb-6" style={{ color: theme.colors.textSecondary }}>The project you're looking for doesn't exist or has been removed.</p>
+          <p className="mb-6" style={{ color: theme.colors.textSecondary }}>The project you&apos;re looking for doesn&apos;t exist or has been removed.</p>
           <button
             onClick={() => router.push('/')}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white transition-opacity hover:opacity-90"
