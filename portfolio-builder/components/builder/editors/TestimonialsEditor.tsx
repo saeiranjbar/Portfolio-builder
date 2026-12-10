@@ -28,7 +28,7 @@ export function TestimonialsEditor({ section, onUpdate }: TestimonialsEditorProp
       content: 'Testimonial content...',
       avatar: '',
     };
-    onUpdate({ testimonials: [...section.testimonials, newTestimonial] });
+    onUpdate({ testimonials: [newTestimonial, ...section.testimonials] });
   };
 
   const updateTestimonial = (id: string, updates: Partial<Testimonial>) => {
@@ -71,7 +71,7 @@ export function TestimonialsEditor({ section, onUpdate }: TestimonialsEditorProp
 
         {section.testimonials.length === 0 ? (
           <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-            <p>No testimonials yet. Click "Add Testimonial" to get started.</p>
+            <p>No testimonials yet. Click &quot;Add Testimonial&quot; to get started.</p>
           </div>
         ) : (
           <div className="space-y-4">

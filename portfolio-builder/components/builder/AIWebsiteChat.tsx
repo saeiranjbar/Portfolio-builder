@@ -180,7 +180,7 @@ export function AIWebsiteChat({ onClose }: AIWebsiteChatProps) {
             </div>
             <div>
               <h2 className="text-lg font-semibold">AI Website Builder</h2>
-              <p className="text-xs text-white/80">Describe your website and I'll create it for you</p>
+              <p className="text-xs text-white/80">Describe your website and I&apos;ll create it for you</p>
             </div>
           </div>
           <button

@@ -17,7 +17,7 @@ interface StatsEditorProps {
 export function StatsEditor({ section, onUpdate }: StatsEditorProps) {
   const addStat = () => {
     const newStat: Stat = { id: generateId(), value: 0, suffix: '+', label: '' };
-    onUpdate({ stats: [...section.stats, newStat] });
+    onUpdate({ stats: [newStat, ...section.stats] });
   };
   const updateStat = (id: string, updates: Partial<Stat>) => {
     onUpdate({ stats: section.stats.map((s) => (s.id === id ? { ...s, ...updates } : s)) });
@@ -66,7 +66,7 @@ export function StatsEditor({ section, onUpdate }: StatsEditorProps) {
             </div>
           </div>
         ))}
-        {section.stats.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No stats yet. Click "Add" to create one.</p>}
+        {section.stats.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No stats yet. Click &quot;Add&quot; to create one.</p>}
       </CollapsibleSection>
     </div>
   );

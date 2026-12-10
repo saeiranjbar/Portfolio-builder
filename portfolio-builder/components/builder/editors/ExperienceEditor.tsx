@@ -29,7 +29,7 @@ export function ExperienceEditor({ section, onUpdate }: ExperienceEditorProps) {
       description: '',
       location: '',
     };
-    onUpdate({ experiences: [...section.experiences, newExp] });
+    onUpdate({ experiences: [newExp, ...section.experiences] });
   };
 
   const updateExperience = (id: string, updates: Partial<Experience>) => {
@@ -71,7 +71,7 @@ export function ExperienceEditor({ section, onUpdate }: ExperienceEditorProps) {
 
         {section.experiences.length === 0 ? (
           <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-            <p>No experiences yet. Click "Add Experience" to get started.</p>
+            <p>No experiences yet. Click &quot;Add Experience&quot; to get started.</p>
           </div>
         ) : (
           <div className="space-y-4">

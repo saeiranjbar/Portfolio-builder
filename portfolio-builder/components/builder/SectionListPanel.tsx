@@ -87,6 +87,7 @@ export function SectionListPanel({ onAddSectionClick }: SectionListPanelProps) {
                     {section.type === 'services' && 'Services'}
                     {section.type === 'process' && 'Process'}
                     {section.type === 'stats' && 'Statistics'}
+                    {section.type === 'navbar' && 'Nav Bar'}
                     {section.type === 'awards' && 'Awards'}
                     {section.type === 'press' && 'Press & media'}
                     {section.type === 'certifications' && 'Certifications'}

@@ -115,6 +115,10 @@ export const SECTION_TEXT_FIELDS: Record<SectionType, TextFieldDef[]> = {
     { key: 'statValue', label: 'Stat Value' },
     { key: 'statLabel', label: 'Stat Label' },
   ],
+  navbar: [
+    { key: 'logo', label: 'Logo' },
+    { key: 'link', label: 'Links' },
+  ],
   awards: [
     { key: 'title', label: 'Section Title' },
     { key: 'awardTitle', label: 'Award Title' },
@@ -174,6 +178,7 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   services: 'Services',
   process: 'Process',
   stats: 'Stats',
+  navbar: 'Nav Bar',
   awards: 'Awards',
   press: 'Press',
   certifications: 'Certifications',

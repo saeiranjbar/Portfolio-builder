@@ -1,7 +1,67 @@
 'use client';
+import MagicBento from '@/components/core/MagicBento';
+import GlassSurface from '@/components/core/GlassSurface';
+import ModelBackground from './ModelBackground';
+import CardNav from '@/components/core/CardNav';
+import Folder from '@/components/core/Folder';
+import StaggeredMenu from '@/components/core/StaggeredMenu';
+import PillNav from '@/components/core/PillNav';
+import { ExtraGallery, extraGalleryFor } from './effects/ExtraGallery';
 
 import { placePageGridRows, reorderPageGridDrop } from '@/lib/page-grid-rows';
+import { safeHref, safeEmbedUrl } from '@/lib/safe-url';
+import { resolveTheme } from '@/lib/dark-theme';
+import { animate, stagger } from 'motion';
+import { scrambleText } from '@/lib/scramble-text';
 import { useGalleryOrder } from './useGalleryOrder';
+import { GalleryLightbox } from './GalleryLightbox';
+import { GalleryCoverflow } from './GalleryCoverflow';
+import { GallerySlideshow } from './GallerySlideshow';
+import { GalleryStaggerReveal } from './GalleryStaggerReveal';
+import { GalleryExpandCards } from './GalleryExpandCards';
+import { GalleryTiltedCards } from './GalleryTiltedCards';
+import { GalleryFlyingPosters } from './GalleryFlyingPosters';
+import { GalleryCardSwap } from './GalleryCardSwap';
+import { GalleryElasticScrubber } from './GalleryElasticScrubber';
+import { GalleryInfiniteMenu } from './GalleryInfiniteMenu';
+import { GalleryBounceCards } from './GalleryBounceCards';
+import { GalleryFlipCards } from './GalleryFlipCards';
+import { SocialGlassIcons } from './SocialGlassIcons';
+import { PortfolioLanyard } from './PortfolioLanyard';
+import { PortfolioProfileCard } from './PortfolioProfileCard';
+import { PortfolioPaperCrumple } from './PortfolioPaperCrumple';
+import { HaloInput, HaloTextarea } from '@/components/ui/halo-input';
+import { HoverVideoPlayer } from '@/components/ui/hover-video-player';
+import { PaperCrumpleText } from './PaperCrumpleText';
+import { StatsSloshGauges } from './StatsSloshGauges';
+import { StatsCometDials } from './StatsCometDials';
+import { HeroLineSpiral } from './HeroLineSpiral';
+import { HeroNeonGlyphs } from './HeroNeonGlyphs';
+import GhostFibers from '@/components/core/GhostFibers';
+import { HeroHoloMosaic } from './HeroHoloMosaic';
+import { HeroGradientAscii } from './HeroGradientAscii';
+import { HeroFluxLines } from './HeroFluxLines';
+import { HeroAeroShards } from './HeroAeroShards';
+import { HeroSilk } from './HeroSilk';
+import { HeroSideRays } from './HeroSideRays';
+import { HeroLightRays } from './HeroLightRays';
+import { HeroGalaxy } from './HeroGalaxy';
+import { HeroVortex, HeroWavyBackground, HeroNoiseBackground } from './HeroVortex';
+import { HeroHyperspeed } from './HeroHyperspeed';
+import { HeroLightfall } from './HeroLightfall';
+import { HeroAntigravity } from './HeroAntigravity';
+import { VisualEffect } from './VisualEffects';
+import { HeroAurora } from './HeroAurora';
+import MaskedHeading from '@/components/core/MaskedHeading';
+import ParticleText from '@/components/core/ParticleText';
+import { HeroParticles } from './HeroParticles';
+import { HeroLightning } from './HeroLightning';
+import { GalleryParticleIntro } from './GalleryParticleIntro';
+import { galleryTileRef } from './gallery-tile-effects';
+import { GalleryTileCaption, GalleryTileCaptionHover } from './GalleryTileCaption';
+import { GalleryVerticalDeck } from './GalleryVerticalDeck';
+import { showImageDescription } from '@/lib/gallery-descriptions';
+import { orderMobileTiles } from '@/lib/mobile-page-layout';
 
 import React from 'react';
 import { usePortfolioStore } from '@/lib/store';
@@ -12,9 +72,9 @@ import {
   HeroSection, AboutSection, ProjectsSection, SkillsSection,
   ExperienceSection, EducationSection, TestimonialsSection,
   ContactSection, SocialSection, FooterSection, CTABannerSection,
-  ServicesSection, ProcessSection, StatsSection, AwardsSection,
+  ServicesSection, ProcessSection, StatsSection, NavBarSection, AwardsSection,
   PressSection, CertificationsSection, PortfolioSection,
-  TextStyleSettings, TextStyles, Project, GalleryVideo, BackgroundShape, PageBackgroundScene
+  TextStyleSettings, TextStyles, Project, GalleryVideo, BackgroundShape, PageBackgroundScene, PixelSwapEffect
 } from '@/lib/types';
 import { Mail, Phone, MapPin, ExternalLink, ChevronDown, ArrowRight,
   Star, ArrowUp, Download, Calendar, Trophy, Award as AwardIcon,
@@ -22,16 +82,22 @@ import { Mail, Phone, MapPin, ExternalLink, ChevronDown, ArrowRight,
   ChevronLeft, Plus, Minus, Send, FileText, Newspaper, HelpCircle,
   Figma, Atom, Leaf, Shield, Triangle, Server, Code, Code2, Palette, Wind,
   GitBranch, Github, Gitlab, Box, Cloud, Flame, Database, Globe,
-  ShoppingBag, Pencil, MessageSquare, KanbanSquare, List, Layout, Zap, BarChart, X, GripVertical } from 'lucide-react';
+  Clock, Briefcase, Users, Sparkles, Award, ShoppingBag, Pencil, MessageSquare, KanbanSquare, List, Layout, Zap, BarChart, X, GripVertical, Hourglass, Heart, Coffee, Camera, Video, Music, BookOpen, GraduationCap, Languages, Plane, TrendingUp, Wrench } from 'lucide-react';
 import { downloadVCard } from '@/lib/vcard';
 import { BlogSection, FAQSection, NewsletterSection } from '@/lib/types';
 
 import { cn } from '@/lib/utils';
 import { validateMessage } from '@/lib/profanity-filter';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
-import { ProjectDetailModal } from './ProjectDetailModal';
+import { ProjectLightbox } from './ProjectLightbox';
+import { iconMaskStyle } from './IconPicker';
 import { Navbar } from './Navbar';
 import { AnimatedSection, AnimatedStagger, AnimatedItem, AnimatedCounter } from './AnimatedSection';
+import { buttonPressEnabled } from '@/lib/motion';
+import { attachButtonPress } from './button-press';
+import { attachDoubleTapHeart } from './double-tap-heart';
+import { PhotoLikeBar } from './PhotoLikeBar';
+import { BlurInFact } from './BlurInFact';
 import { OptimizedImage } from './OptimizedImage';
 import { getSocialIcon, getSectionBackgroundStyle, getOverlayStyle } from '@/lib/section-helpers';
 import { TypingAnimation } from './TypingAnimation';
@@ -45,14 +111,96 @@ import { BackgroundSwitchMarkers } from './BackgroundSwitchMarkers';
 import { getPageBackgroundMode, getPageBackgroundScenes, getPageBackgroundTransition, getPageBackgroundInterval } from '@/lib/page-background';
 import { setBuilderPageCanvas } from '@/lib/page-canvas';
 import { MouseColorShift } from './effects/MouseColorShift';
-import { SplashButton } from './effects/SplashButton';
 import { resolveAnchorTarget } from '@/lib/anchor-scroll';
 import { AnimatedText } from './AnimatedText';
 import { HeroPdfReader } from './HeroPdfReader';
 import { pdfSource, pdfHeight } from '@/lib/hero-pdf';
 // Page-level free-form canvas (PageFreeFormCanvas) is defined in this file below.
-import { ColorRibbon } from './effects/ColorRibbon';
+import RippleDistortion from './effects/RippleDistortion';
+import ScrollExpand from './effects/ScrollExpand';
+import ElasticMesh from './effects/ElasticMesh';
+import DecryptedText from './effects/DecryptedText';
+import TextType from './effects/TextType';
+import SwarmCursor from './effects/SwarmCursor';
+import CursorGrid from '@/components/core/CursorGrid';
+import FadeContent from '@/components/core/FadeContent';
+import AnimatedContent from '@/components/core/AnimatedContent';
+import ElectricBorder from '@/components/core/ElectricBorder';
+import BorderGlow from '@/components/core/BorderGlow';
+import LogoLoop from '@/components/core/LogoLoop';
+import HalftoneReveal, { halftoneSupported } from './effects/HalftoneReveal';
+import { HalftoneStage } from './effects/HalftoneStage';
+import { PixelSwapPhoto } from './effects/PixelSwapPhoto';
+import { ElectricFrame, electricBorderFor } from './effects/ElectricFrame';
+import { OrbitStage, orbitFor } from './effects/OrbitStage';
+import { CircularStage, carouselFor } from './effects/CircularStage';
+import { FlexStage, flexFor } from './effects/FlexStage';
+import { SpiralStage, spiralFor } from './effects/SpiralStage';
+import { DepthStage, depthFor } from './effects/DepthStage';
+import { AccordionStage, accordionFor } from './effects/AccordionStage';
+import { StackStage, scrollStackFor } from './effects/StackStage';
+import type { ElasticMeshEffect, CipherRevealEffect, GhostTypeEffect, GradualBlurEffect, StrandsEffect } from '@/lib/types';
+import { DEFAULT_TARGET_CURSOR, DEFAULT_GHOST_CURSOR, DEFAULT_GRADUAL_BLUR, DEFAULT_CLICK_SPARK, DEFAULT_STRANDS, DEFAULT_SPLASH_CURSOR, DEFAULT_STICKER_PEEL, DEFAULT_CUBES, DEFAULT_METABALLS, DEFAULT_BLOB_CURSOR, DEFAULT_STAR_BORDER, DEFAULT_SPECULAR_BUTTON, DEFAULT_HOLO_CARD } from '@/lib/types';
+import TargetCursor from '@/components/core/TargetCursor';
+import GhostCursor from '@/components/core/GhostCursor';
+import GradualBlur from '@/components/core/GradualBlur';
+import ClickSpark, { type ClickSparkHandle } from '@/components/core/ClickSpark';
+import Strands from '@/components/core/Strands';
+import SplashCursor from '@/components/core/SplashCursor';
+import StickerPeel from '@/components/core/StickerPeel';
+import Cubes from '@/components/core/Cubes';
+import MetaBalls from '@/components/core/MetaBalls';
+import BlobCursor from '@/components/core/BlobCursor';
+import StarBorder from '@/components/core/StarBorder';
+import SpecularButton from '@/components/core/SpecularButton';
+import HoloCard from '@/components/core/HoloCard';
 import { RulersAndGuides } from './RulersAndGuides';
+
+// Opt a photo into the shared halftone press stage (avatar / gallery tiles).
+// Reads the store directly so deep preview renderers don't need prop drilling;
+// portfolio updates re-render the preview anyway, and the stage only mounts in
+// the published preview where these attributes are actually consumed.
+export const halftonePhotoAttrs = (kind: 'avatar' | 'gallery', src?: string | null): Record<string, string> => {
+  if (!src) return {};
+  const press = usePortfolioStore.getState().portfolio.effects?.halftoneReveal;
+  if (!press?.enabled) return {};
+  if (kind === 'avatar' ? !press.targets.avatar : !press.targets.gallery) return {};
+  return { 'data-halftone-src': String(src), 'data-halftone-kind': kind };
+};
+
+// Pixel Swap settings for a photo slot, or null when off. Like
+// halftonePhotoAttrs this reads the store directly so the deep preview
+// renderers (HeroPreview / AboutPreview) don't need prop drilling.
+export const pixelSwapFor = (kind: 'avatar' | 'gallery'): PixelSwapEffect | null => {
+  const fx = usePortfolioStore.getState().portfolio.effects?.pixelSwap;
+  if (!fx?.enabled) return null;
+  return (kind === 'avatar' ? fx.targets.avatar : fx.targets.gallery) ? fx : null;
+};
+
+// Can a plain side-by-side gallery tile lock to the Target Cursor reticle?
+// Only when the effect is on and nothing else already owns the tile:
+// alternate layouts (coverflow / slideshow / deck / expand cards / stagger
+// reveal / particle intro) swap the grid out or wrap it, and pixel swap /
+// halftone / electric border / tile hover / blur-in each animate the same
+// tile. Reads the store directly like pixelSwapFor so every gallery variant
+// (hero / about / portfolio renderers) can call it without prop drilling;
+// the reticle layer itself only mounts in preview, so the class is inert
+// inside the editor.
+export const galleryTargetLockable = (sec: { galleryTileHover?: boolean; galleryBlurIn?: boolean; galleryParticleIntro?: boolean }): boolean => {
+  const fx = usePortfolioStore.getState().portfolio.effects;
+  if (!fx?.targetCursor?.enabled) return false;
+  if (sec.galleryTileHover || sec.galleryBlurIn || sec.galleryParticleIntro) return false;
+  if (pixelSwapFor('gallery') || electricBorderFor('gallery')) return false;
+  if (fx.halftoneReveal?.enabled && fx.halftoneReveal.targets.gallery) return false;
+  if (fx.orbitImages?.enabled && fx.orbitImages.targets.gallery) return false;
+  if (fx.circularCarousel?.enabled) return false;
+  if (fx.flexCarousel?.enabled) return false;
+  if (fx.infiniteSpiral?.enabled) return false;
+  if (fx.depthCarousel?.enabled) return false;
+  if (fx.accordionGallery?.enabled) return false;
+      if (fx.scrollStack?.enabled) return false;
+  return true;
+};
 
 
 
@@ -63,7 +211,10 @@ function getTextStyle(textStyles: TextStyles | undefined, fieldKey: string, fall
   const style: React.CSSProperties = { ...fallback };
   if (s.color) style.color = s.color;
   if (s.fontFamily) style.fontFamily = s.fontFamily;
-  if (s.fontSize) style.fontSize = s.fontSize;
+  if (s.fontSize) {
+    style.fontSize = s.fontSize;
+    (style as React.CSSProperties & { '--desktop-text-size'?: string })['--desktop-text-size'] = s.fontSize;
+  }
   if (s.fontWeight) style.fontWeight = s.fontWeight;
   if (s.textAlign) style.textAlign = s.textAlign;
   if (s.fontStyle) style.fontStyle = s.fontStyle;
@@ -73,6 +224,98 @@ function getTextStyle(textStyles: TextStyles | undefined, fieldKey: string, fall
   if (s.letterSpacing) style.letterSpacing = s.letterSpacing;
   if (s.maxWidth) style.maxWidth = s.maxWidth;
   return style;
+}
+
+// Hero name rendered as an Elastic Mesh squishy object: the plain text stays
+// in the DOM (visibility-hidden) so the h1 keeps its exact layout box and the
+// WebGL canvas overlays it at the same position and size. Pointer events are
+// not propagated, so pokes never start a free-form slot drag.
+function SquishyName({ name, config, theme, className, style }: {
+  name: string;
+  config: ElasticMeshEffect;
+  theme: any;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const resolved = { fontFamily: theme?.typography?.headingFont, color: theme?.colors?.text, ...style };
+  return (
+    <h1 className={className} style={{ ...resolved, position: 'relative' }}>
+      <span aria-hidden="true" style={{ visibility: 'hidden' }}>{name}</span>
+      <span
+        style={{ position: 'absolute', inset: 0 }}
+        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <ElasticMesh
+          text={name}
+          fontFamily={typeof resolved.fontFamily === 'string' ? resolved.fontFamily : undefined}
+          fontWeight={Number(resolved.fontWeight) || 700}
+          color={config.color}
+          material={config.material}
+          inflate={config.inflate}
+          stiffness={config.stiffness}
+          wobble={config.wobble}
+          stretch={config.stretch}
+          press={config.press}
+          grabRadius={config.grabRadius}
+          shadow={config.shadow}
+          intro={config.intro}
+          theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+        />
+      </span>
+    </h1>
+  );
+}
+
+// Hero name rendered as a Cipher Reveal headline: the real text mounts
+// first (so it stays readable without JS and keeps the h1 box), then the
+// component scrambles it through tinted glyphs and decodes it when the
+// hero scrolls into view. Elastic Mesh wins if both effects are enabled —
+// the caller passes only one of the two configs.
+function ScrambleName({ name, config, className, style }: {
+  name: string;
+  config: CipherRevealEffect;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <h1 className={className} style={style}>
+      <DecryptedText
+        text={name}
+        style={{ display: 'inline-block', whiteSpace: 'inherit' }}
+        animateOn="view"
+        effect="scramble"
+        sequential={config.sequential}
+        revealDirection={config.revealDirection}
+        speed={config.speed}
+        scrambleColor={config.scrambleColor}
+      />
+    </h1>
+  );
+}
+
+// Hero name that writes itself out (Ghost Type). TextType renders the h1
+// itself via `as`, keeps the full name in an aria-visible span for screen
+// readers, and starts typing when the hero scrolls into view.
+function GhostName({ name, config, className, style }: {
+  name: string;
+  config: GhostTypeEffect;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <TextType
+      as="h1"
+      text={name}
+      className={className}
+      style={style}
+      typingSpeed={config.typingSpeed}
+      initialDelay={250}
+      cursorStyle={config.cursorStyle}
+      loop={false}
+      startOnVisible
+    />
+  );
 }
 
 // Icon resolver for services
@@ -86,22 +329,149 @@ interface PreviewProps {
   onEditProject?: (project: Project) => void;
 }
 
+// Colors and shape of a call-to-action button, from the theme's button style.
+function buttonShapeStyle(theme: { colors: any; borderRadius: number; buttonStyle?: string }, variant: string): React.CSSProperties {
+  if (theme.buttonStyle === 'underline') {
+    return { backgroundColor: 'transparent', color: theme.colors.text, borderRadius: 0, borderBottom: `2px solid ${theme.colors.primary}` };
+  }
+  const radius = theme.buttonStyle === 'square' ? 0 : theme.borderRadius;
+  if (variant === 'primary') return { backgroundColor: theme.colors.primary, borderRadius: radius };
+  if (variant === 'outline') return { borderColor: theme.colors.primary, color: theme.colors.primary, borderRadius: radius };
+  return { backgroundColor: theme.colors.secondary, borderRadius: radius };
+}
+
+function RippleBackground({ children }: { children: React.ReactNode }) {
+  const [height, setHeight] = React.useState(0);
+  const anchorRef = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const container = anchorRef.current?.closest<HTMLElement>('[data-preview-scroll]');
+    if (!container) return;
+    const measure = () => setHeight(container.clientHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={anchorRef} className="pointer-events-none" style={{ position: 'sticky', top: 0, height: 0, zIndex: -1 }}>
+    <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height, overflow: 'hidden' }}>{children}</div>
+  </div>;
+}
+
+function GradualBlurPreview({ effect }: { effect: GradualBlurEffect }) {
+  const anchorRef = React.useRef<HTMLDivElement>(null);
+  const [scroller, setScroller] = React.useState<HTMLElement | null>(null);
+  const [height, setHeight] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const container = anchorRef.current?.closest<HTMLElement>('[data-preview-scroll]');
+    if (!container) return;
+    setScroller(container);
+    const measure = () => setHeight(container.clientHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={anchorRef} className="pointer-events-none sticky top-0 h-0" style={{ zIndex: 30 }}>
+      <div className="absolute left-0 top-0 w-full overflow-hidden" style={{ height }}>
+        {scroller && <GradualBlur
+          target="parent"
+          position={effect.position}
+          height={effect.height}
+          strength={effect.strength}
+          layers={effect.layers}
+          curve={effect.curve}
+          exponential={effect.exponential}
+          saturation={effect.saturation}
+          tint={effect.tint || 'transparent'}
+          autoHide={effect.autoHide}
+          container={scroller}
+          zIndex={3}
+        />}
+      </div>
+    </div>
+  );
+}
+function LightOrbLayer({ effect, light }: { effect: StrandsEffect; light: boolean }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: effect.size * 2, height: effect.size * 2 }}>
+        <Strands count={effect.count} speed={effect.speed} amplitude={effect.amplitude} waviness={effect.waviness} energy={effect.energy} thickness={effect.thickness} spread={effect.spread} glow={effect.glow} intensity={effect.intensity} hueShift={effect.hueShift} glass={effect.glass} listening={effect.listening} interactive={false} clickPulse={false} lightMode={light} />
+      </div>
+    </div>
+  );
+}
+
+function HeroSectionOrb({ effect, light }: { effect: StrandsEffect; light: boolean }) {
+  const anchorRef = React.useRef<HTMLDivElement>(null);
+  const [bounds, setBounds] = React.useState({ top: 0, height: 0 });
+  React.useLayoutEffect(() => {
+    const root = anchorRef.current?.parentElement;
+    if (!root) return;
+    let frame = 0;
+    const observer = new ResizeObserver(schedule);
+    const observed = new WeakSet<HTMLElement>();
+    const measure = () => {
+      frame = 0;
+      const tiles = Array.from(root.querySelectorAll<HTMLElement>('[data-section-type="hero"]'));
+      if (!observed.has(root)) { observer.observe(root); observed.add(root); }
+      tiles.forEach(tile => { if (!observed.has(tile)) { observer.observe(tile); observed.add(tile); } });
+      if (!tiles.length) { setBounds(prev => prev.height ? { top: 0, height: 0 } : prev); return; }
+      const rootRect = root.getBoundingClientRect();
+      const scale = root.offsetHeight ? rootRect.height / root.offsetHeight : 1;
+      const rects = tiles.map(tile => tile.getBoundingClientRect());
+      const top = Math.max(0, (Math.min(...rects.map(rect => rect.top)) - rootRect.top) / (scale || 1));
+      const bottom = (Math.max(...rects.map(rect => rect.bottom)) - rootRect.top) / (scale || 1);
+      const height = Math.max(bottom - top, Math.min(root.clientHeight - top, 480));
+      setBounds(prev => Math.abs(prev.top - top) < 1 && Math.abs(prev.height - height) < 1 ? prev : { top, height });
+    };
+    function schedule() { if (!frame) frame = requestAnimationFrame(measure); }
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    schedule();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); mutations.disconnect(); };
+  }, []);
+  return <div ref={anchorRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 overflow-hidden" style={{ top: bounds.top, height: bounds.height, zIndex: 0 }}><LightOrbLayer effect={effect} light={light} /></div>;
+}
 export function PortfolioPreview({ viewMode, activeSection, onEditProject }: PreviewProps) {
   const store = usePortfolioStore();
   const { portfolio, selectElement } = store;
-  const { theme, layoutMode } = portfolio;
+  const { theme: storedTheme, layoutMode } = portfolio;
+  // Dark mode swaps the page colours here, so every section below picks them up. Default text
+  // is black on light backgrounds and white on dark ones; explicit text colours still win.
+  const theme = withDefaultInk(resolveTheme(storedTheme, portfolio.darkMode));
   const { addSection, updateSection } = store;
   const [activeCategory, setActiveCategory] = React.useState<{ sectionId: string; categoryName: string } | null>(null);
 
+  // Mobile view is a 375px phone frame. Desktop-sized type (fixed text-5xl, md: breakpoints
+  // that read the browser window, saved px sizes) and shapes would overflow it, so the whole
+  // frame is zoomed down. The frame is widened by the same factor so it still shows at 375px.
+  const MOBILE_PREVIEW_SCALE = 0.8;
   const viewModeClasses = {
     desktop: 'w-full',
     tablet: 'w-[768px] mx-auto',
-    mobile: 'w-[375px] mx-auto',
+    mobile: 'w-full max-w-[469px] mx-auto',
   };
+  const deviceZoom: React.CSSProperties = viewMode === 'mobile' ? { zoom: MOBILE_PREVIEW_SCALE } : {};
 
   // Scroll to active section when it changes
   // Moved before early return to satisfy React hooks rules
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const backgroundRef = React.useRef<HTMLDivElement>(null);
+  // motion press() on every button in the preview. The helper watches the container
+  // for buttons that render later; re-run when the toggle or the category view changes,
+  // since that swaps the root branch.
+  const buttonPressOn = buttonPressEnabled(portfolio.motion);
+  React.useEffect(
+    () => attachButtonPress(containerRef.current, buttonPressOn),
+    [buttonPressOn, activeCategory]
+  );
+  // Double-tap heart on gallery tiles and project photos (marked data-double-tap)
+  const doubleTapOn = portfolio.motion?.enabled !== false && portfolio.motion?.doubleTapHeart === true;
+  React.useEffect(
+    () => attachDoubleTapHeart(containerRef.current, doubleTapOn),
+    [doubleTapOn, activeCategory]
+  );
   React.useEffect(() => {
     if (activeSection && containerRef.current) {
       const el = document.getElementById(`section-${activeSection}`);
@@ -123,7 +493,7 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   // This is defined outside the conditional to avoid hook ordering issues
   const handleAddProject = React.useCallback(() => {
     // Check if there's a projects section, if not create one
-    let projectsSection = portfolio.sections.find(s => s.type === 'projects') as ProjectsSection | undefined;
+    const projectsSection = portfolio.sections.find(s => s.type === 'projects') as ProjectsSection | undefined;
     if (!projectsSection) {
       // First add the section using the type string
       addSection('projects');
@@ -175,7 +545,7 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
         featured: false,
       };
       updateSection(projectsSection.id, {
-        projects: [...projectsSection.projects, newProject],
+        projects: [newProject, ...projectsSection.projects],
       });
       // Open the editor for the new project
       setTimeout(() => {
@@ -184,15 +554,6 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
     }
   }, [portfolio.sections, addSection, updateSection, onEditProject]);
 
-  // If layout mode is 'simple', always render the SimpleLayout component (formerly BehanceLayout)
-  // Simple mode is a single-page layout with sidebar + projects grid, no separate sections
-  // Determine edit mode based on whether onEditProject callback is provided
-  // - Edit mode (onEditProject provided): clicking projects opens editor
-  // - Preview mode (no onEditProject): clicking projects navigates to detail page
-  if (layoutMode === 'simple') {
-    return <BehanceLayout isEditMode={!!onEditProject} />;
-  }
-
   // The Hero controls one shared landing-page canvas. Categories remain separate
   // editor items but stay visually embedded in that same page background.
   const heroSection = portfolio.sections.find((section) => section.type === 'hero') as HeroSection | undefined;
@@ -200,10 +561,13 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   // image scenes that cross-fade as the page scrolls, or on a timer. When it is
   // on, the single page background below is skipped so nothing doubles up.
   const pageBgScenes = getPageBackgroundScenes(heroSection);
-  const isSequenceBackground = getPageBackgroundMode(heroSection) === 'sequence';
+  const colorShiftActive = !!portfolio.effects?.mouseColorShift?.enabled;
+  const isSequenceBackground = !colorShiftActive && getPageBackgroundMode(heroSection) === 'sequence';
   const pageBgTransition = getPageBackgroundTransition(heroSection);
   const pageBgInterval = getPageBackgroundInterval(heroSection);
   const pageBgAdvance = heroSection?.backgroundAdvance === 'timer' ? 'timer' as const : 'scroll' as const;
+  // A single hero background paints the whole page unless the user limits it to the hero.
+  const heroBgOnPage = heroSection?.backgroundScope !== 'section';
   // Dragging a switch line in the canvas writes the clip's Y switch point back.
   const updateSceneStart = (sceneId: string, updates: Partial<PageBackgroundScene>) => {
     if (!heroSection) return;
@@ -217,6 +581,158 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   // Painting it on the scroll container too would stack a second, viewport-
   // sized copy behind it — the mismatch read as a repeated/torn background.
   const sectionsToShow = portfolio.sections.filter(s => s.visible !== false);
+  // A sticky Nav Bar is pinned to the top of the scroll area instead of living in the page grid,
+  // so it stays visible while scrolling (only the "Hide top bar on scroll" effect can hide it).
+  const stickyNavBar = sectionsToShow.find((s): s is NavBarSection => s.type === 'navbar' && (s as NavBarSection).sticky !== false && hasVisitorContent(s)) ;
+  const pageSections = stickyNavBar ? sectionsToShow.filter(s => s !== stickyNavBar) : sectionsToShow;
+  // "Hide top bar on scroll" also hides the pinned Nav Bar: it slides up while the page scrolls down
+  // and returns as soon as it scrolls up (same rule as the builder's top bar).
+  const navHideOnScroll = portfolio.motion?.enabled !== false && portfolio.motion?.builderBarHideOnScroll === true;
+  const [navHidden, setNavHidden] = React.useState(false);
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (layoutMode === 'simple' || activeCategory || !navHideOnScroll || !el) { setNavHidden(false); return; }
+    let lastTop = el.scrollTop;
+    const onScroll = () => {
+      const top = el.scrollTop;
+      const previous = lastTop;
+      lastTop = top;
+      setNavHidden(top > previous && top > 150);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [navHideOnScroll, layoutMode, activeCategory]);
+
+  const renderPageSection = (section: PortfolioSection) => <SectionRenderer section={section} theme={theme} onEditProject={onEditProject} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} onSelectCategory={(sectionId: string, categoryName: string) => setActiveCategory({ sectionId, categoryName })} />;
+  const effects = portfolio.effects;
+  const isPreview = !onEditProject; // Preview mode when no edit callback
+  // Ripple Distortion and Scroll Expand both take over the hero image
+  // background (WebGL ripple canvas / scroll-driven frame expansion). They only
+  // apply to a plain (non-parallax) single hero image painted across the page;
+  // color/gradient/video/sequence backgrounds skip them. Ripple wins if both
+  // are somehow enabled — the store keeps the two toggles mutually exclusive.
+  const heroImageForStage =
+    !colorShiftActive && !isSequenceBackground &&
+    heroBgOnPage &&
+    heroSection?.backgroundType === 'image' &&
+    !!heroSection?.backgroundValue &&
+    !heroSection?.parallaxEnabled;
+  const rippleActive = !!effects?.rippleDistortion?.enabled && heroImageForStage;
+  const scrollExpandActive = isPreview && !!effects?.scrollExpand?.enabled && heroImageForStage && !rippleActive;
+  // Elastic Mesh swaps the hero NAME text for a squishy WebGL rendering that
+  // presses, stretches and wobbles under the cursor. Unlike the two effects
+  // above it replaces the name text, not the background, so no gating on the
+  // hero image or mutual exclusion is needed. Like them it only runs on the
+  // published/preview site, never in the editor canvas.
+  const squishyName = isPreview && effects?.elasticMesh?.enabled ? effects.elasticMesh : null;
+  // Cipher Reveal decodes the hero name out of scrambled glyphs on reveal.
+  // It targets the same NAME slot as Elastic Mesh, so Elastic Mesh wins when
+  // both are enabled (the panel spells this out too).
+  const cipherName = isPreview && !squishyName && effects?.cipherReveal?.enabled ? effects.cipherReveal : null;
+  // Ghost Type types the hero name out; last in the name-slot chain
+  // Elastic Mesh > Cipher Reveal > Ghost Type.
+  const ghostName = isPreview && !squishyName && !cipherName && effects?.ghostType?.enabled ? effects.ghostType : null;
+  // Halftone Reveal prints photos as a press screen (newsprint dots) that the
+  // cursor wipes away. Targets: the plain hero image background gets its own
+  // full-bleed layer (ripple > scroll-expand > halftone for the same slot);
+  // avatar + gallery photos are painted in place by a single shared hover
+  // stage, so any number of marked photos still costs one WebGL context.
+  const halftonePress = isPreview && effects?.halftoneReveal?.enabled && halftoneSupported() ? effects.halftoneReveal : null;
+  const halftoneInk = isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#f4f1ea';
+  const halftonePaper = String(theme?.colors?.background || '#ffffff');
+  const halftoneBgActive = !!halftonePress && !!halftonePress.targets.background && !!heroImageForStage && !rippleActive && !scrollExpandActive;
+  const halftonePhotoActive = !!halftonePress && (halftonePress.targets.avatar || halftonePress.targets.gallery);
+  // Target Cursor (React Bits): a bracket reticle trails the pointer and locks
+  // its brackets onto gallery photos. Page-level cursor layer, mutually
+  // exclusive with Swarm Cursor (enforced in lib/store's updateEffects).
+  const targetCursorFx = isPreview && effects?.targetCursor?.enabled ? { ...DEFAULT_TARGET_CURSOR, ...effects.targetCursor } : null;
+  // Ghost Cursor (React Bits): a smoke plume trails the pointer across the
+  // whole page and fades once the cursor rests. Another cursor layer, so it
+  // never coexists with Target/Swarm Cursor (enforced in lib/store).
+  const ghostCursorFx = isPreview && effects?.ghostCursor?.enabled ? { ...DEFAULT_GHOST_CURSOR, ...effects.ghostCursor } : null;
+  // Gradual Blur (React Bits): a glassy blur ramp fixed to a viewport edge.
+  // Decorative overlay, composes with the cursor layers (kept under them).
+  const gradualBlurFx = isPreview && effects?.gradualBlur?.enabled ? { ...DEFAULT_GRADUAL_BLUR, ...effects.gradualBlur } : null;
+  // Click Spark (React Bits): a canvas burst on every click. The vendored
+  // component wraps its content, but wrapping the preview tree would add a
+  // positioned ancestor and risk breaking absolute/fixed layout inside — so it
+  // mounts as an inert pointer-events-none layer and is driven through its
+  // imperative spark() handle. Listener logic mirrors the component's own:
+  // mouse presses spark at the cursor, touch/pen clicks spark via click events
+  // (deduped against the recent press), keyboard activation (detail 0) sparks
+  // the activated element's center.
+  const clickSparkFx = isPreview && effects?.clickSpark?.enabled ? { ...DEFAULT_CLICK_SPARK, ...effects.clickSpark } : null;
+  // Light Orb (React Bits Strands): a glassy orb of woven light floating in the
+  // middle of the page. Decorative overlay like Gradual Blur — pointer-events
+  // are off so it never blocks editing, which also means the component's own
+  // hover/click interactivity is intentionally disabled.
+  const strandsFx = effects?.strands?.enabled && heroSection ? { ...DEFAULT_STRANDS, ...effects.strands } : null;
+  const splashCursorFx = isPreview && effects?.splashCursor?.enabled ? { ...DEFAULT_SPLASH_CURSOR, ...effects.splashCursor } : null;
+  const stickerPeelFx = isPreview && effects?.stickerPeel?.enabled && (effects.stickerPeel.imageSrc || '').trim() ? { ...DEFAULT_STICKER_PEEL, ...effects.stickerPeel } : null;
+  const holoCardFx = isPreview && effects?.holoCard?.enabled && !effects.holoCard.gallery && (effects.holoCard.imageSrc || '').trim() ? { ...DEFAULT_HOLO_CARD, ...effects.holoCard } : null;
+  const cubesFx = isPreview && effects?.cubes?.enabled ? { ...DEFAULT_CUBES, ...effects.cubes } : null;
+  const metaBallsFx = isPreview && effects?.metaBalls?.enabled ? { ...DEFAULT_METABALLS, ...effects.metaBalls } : null;
+  const blobCursorFx = isPreview && effects?.blobCursor?.enabled ? { ...DEFAULT_BLOB_CURSOR, ...effects.blobCursor } : null;
+  const starBorderFx = isPreview && effects?.starBorder?.enabled ? { ...DEFAULT_STAR_BORDER, ...effects.starBorder } : null;
+  const specularFx = isPreview && effects?.specularButton?.enabled ? { ...DEFAULT_SPECULAR_BUTTON, ...effects.specularButton } : null;
+  const cubesWrapRef = React.useRef<HTMLDivElement>(null);
+
+  // Cubes: the click ripple is owned by the component's own pointerdown
+  // listener, but its fixed layer is pointer-transparent — forward clicks
+  // from the preview container (same forwarding pattern as ClickSpark).
+  React.useEffect(() => {
+    if (layoutMode === 'simple' || activeCategory || !cubesFx?.rippleOnClick) return undefined;
+    const root = containerRef.current;
+    if (!root) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      const container = cubesWrapRef.current?.firstElementChild as HTMLElement | null;
+      container?.dispatchEvent(new PointerEvent('pointerdown', { clientX: event.clientX, clientY: event.clientY }));
+    };
+    root.addEventListener('pointerdown', onPointerDown);
+    return () => root.removeEventListener('pointerdown', onPointerDown);
+  }, [cubesFx?.rippleOnClick, layoutMode, activeCategory]);
+  const clickSparkRef = React.useRef<ClickSparkHandle | null>(null);
+  const clickSparkActive = !!clickSparkFx;
+  React.useEffect(() => {
+    if (layoutMode === 'simple' || activeCategory || !clickSparkActive) return undefined;
+    const root = containerRef.current;
+    if (!root) return undefined;
+    let lastPress = { time: -1e9, x: 0, y: 0 };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      lastPress = { time: performance.now(), x: event.clientX, y: event.clientY };
+      clickSparkRef.current?.spark(event.clientX, event.clientY);
+    };
+    const onClick = (event: MouseEvent) => {
+      if ('pointerType' in event && event.pointerType === 'mouse') return;
+      if (event.detail === 0) {
+        const target = event.target instanceof Element ? event.target : root;
+        const rect = target.getBoundingClientRect();
+        clickSparkRef.current?.spark(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return;
+      }
+      const recent =
+        performance.now() - lastPress.time < 700 &&
+        Math.hypot(event.clientX - lastPress.x, event.clientY - lastPress.y) < 12;
+      if (!recent) clickSparkRef.current?.spark(event.clientX, event.clientY);
+    };
+    root.addEventListener('pointerdown', onPointerDown);
+    root.addEventListener('click', onClick);
+    return () => {
+      root.removeEventListener('pointerdown', onPointerDown);
+      root.removeEventListener('click', onClick);
+    };
+  }, [clickSparkActive, layoutMode, activeCategory]);
+
+  // If layout mode is 'simple', always render the SimpleLayout component (formerly BehanceLayout)
+  // Simple mode is a single-page layout with sidebar + projects grid, no separate sections
+  // Determine edit mode based on whether onEditProject callback is provided
+  // - Edit mode (onEditProject provided): clicking projects opens editor
+  // - Preview mode (no onEditProject): clicking projects navigates to detail page
+  if (layoutMode === 'simple') {
+    return <BehanceLayout isEditMode={!!onEditProject} />;
+  }
 
   // When a category is selected, render ONLY the projects section with the category detail view
   if (activeCategory) {
@@ -225,8 +741,9 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
       return (
         <div
           ref={containerRef}
-          className={cn('h-full overflow-y-auto transition-all duration-300', viewModeClasses[viewMode])}
-          style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth' }}
+          data-preview-scroll=""
+          className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
+          style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', ...deviceZoom }}
         >
           <div style={{ minHeight: '100vh' }}>
             <ProjectsPreview
@@ -248,53 +765,443 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
     }
   }
 
-  const effects = portfolio.effects;
-  const isPreview = !onEditProject; // Preview mode when no edit callback
-
   return (
     <div
       ref={containerRef}
-      className={cn('h-full overflow-y-auto transition-all duration-300', viewModeClasses[viewMode])}
-      style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', position: 'relative' }}
+      data-preview-scroll=""
+      className={cn('h-full overflow-y-auto transition-all duration-300 @container', viewModeClasses[viewMode])}
+      style={{ backgroundColor: theme.colors.background, fontFamily: theme.typography.bodyFont, fontSize: theme.typography.baseSize, scrollBehavior: 'smooth', position: 'relative', ...deviceZoom }}
     >
       {/* Document-level rulers and guides */}
       <RulersAndGuides containerRef={containerRef} />
+      {/* Site navbar — rendered only when the site has a navbar variant set */}
+      {portfolio.effects?.staggeredMenu?.enabled ? <div className="sticky top-0 z-50 h-0"><div style={{ position: 'absolute', inset: '0 0 auto', height: 'min(80vh, 700px)', pointerEvents: 'none' }}><StaggeredMenu position={portfolio.effects.staggeredMenu.position} logoUrl={portfolio.navbar.logoType === 'image' ? portfolio.navbar.logo : ''} menuButtonColor={theme.colors.text} openMenuButtonColor={theme.colors.text} accentColor={theme.colors.primary} displaySocials={false} items={sectionsToShow.filter(section => section.type !== 'hero' && section.type !== 'footer' && section.type !== 'navbar').map(section => ({ label: ('title' in section && section.title) || section.type, link: '#section-' + section.id }))} onItemClick={(item: { link?: string }, event: React.MouseEvent) => { if (item.link?.startsWith('#')) { event.preventDefault(); resolveAnchorTarget(item.link)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }} /></div></div> : portfolio.effects?.cardNav?.enabled ? <div className="sticky top-0 z-50"><CardNav logo={portfolio.navbar.logoType === 'image' && portfolio.navbar.logo ? portfolio.navbar.logo : <span>{portfolio.navbar.logo || 'Portfolio'}</span>} items={sectionsToShow.filter(section => section.type !== 'hero' && section.type !== 'footer' && section.type !== 'navbar').map(section => ({ label: ('title' in section && section.title) || section.type, links: [{ label: 'View section', href: '#section-' + section.id }] }))} cardEffect={portfolio.effects.cardNav.cardEffect} accentColor={theme.colors.primary} theme={isLightColor(String(theme.colors.background || '')) ? 'light' : 'dark'} onLinkClick={(link: { href?: string }, _item: unknown, event: React.MouseEvent) => { if (link.href?.startsWith('#')) { event.preventDefault(); resolveAnchorTarget(link.href)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }} /></div> : portfolio.effects?.pillNav?.enabled ? <div className="sticky top-0 z-50 flex justify-center px-4 pt-4"><PillNav logo={portfolio.navbar.logoType === 'image' && portfolio.navbar.logo ? portfolio.navbar.logo : <span>{portfolio.navbar.logo || 'P'}</span>} logoAlt={portfolio.navbar.logo || 'Portfolio'} items={sectionsToShow.filter(section => section.type !== 'hero' && section.type !== 'footer' && section.type !== 'navbar').map(section => ({ label: ('title' in section && section.title) || section.type, href: '#section-' + section.id }))} layout={portfolio.effects.pillNav.layout} hoverEffect={portfolio.effects.pillNav.hoverEffect} highlightColor={theme.colors.primary} theme={isLightColor(String(theme.colors.background || '')) ? 'light' : 'dark'} onItemClick={(item, _index, event) => { if (item.href?.startsWith('#')) { event.preventDefault(); resolveAnchorTarget(item.href)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }} /></div> : <Navbar theme={theme} sections={sectionsToShow} />}
+      {/* Pinned Nav Bar: zero-height sticky anchor, so the bar overlays the content without shifting it */}
+      {stickyNavBar && !portfolio.effects?.cardNav?.enabled && !portfolio.effects?.pillNav?.enabled && !portfolio.effects?.staggeredMenu?.enabled && (
+        <div className="sticky top-0 z-40 h-0">
+          <div
+            className="absolute inset-x-0 top-0"
+            style={{
+              transform: navHidden ? 'translateY(-100%)' : 'none',
+              transition: 'transform 300ms ease',
+              pointerEvents: navHidden ? 'none' : undefined,
+            }}
+          >
+            <NavBarPreview section={stickyNavBar} theme={theme} />
+          </div>
+        </div>
+      )}
+      {portfolio.effects?.folder?.enabled && <div className="relative z-10 flex justify-center p-10"><Folder label="Sections" color={portfolio.effects.folder.color} mode={portfolio.effects.folder.mode} items={sectionsToShow.filter(section => section.type !== 'hero' && section.type !== 'footer' && section.type !== 'navbar').slice(0, 6).map(section => ({ title: ('title' in section && section.title) || section.type, sectionId: section.id }))} draggable={false} zoomOnClick={false} onItemClick={(item: { sectionId?: string }) => resolveAnchorTarget('#section-' + item.sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} /></div>}
       {/* Interactive Effects — only in preview mode */}
-      {isPreview && effects?.mouseColorShift?.enabled && (
-        <MouseColorShift
-          startColor={effects.mouseColorShift.startColor}
-          endColor={effects.mouseColorShift.endColor}
-          intensity={effects.mouseColorShift.intensity}
+
+      {/* Star Border CTA: a floating button with a star of light orbiting
+          its border (trail, sparkle, hover lap / brighten / reveal, click
+          pulse). The dark/light theme
+          follows the page background and empty color fields keep the
+          upstream theme defaults. */}
+      {starBorderFx && (
+        <div
+          className={`fixed bottom-8 z-[200] ${
+            starBorderFx.position === 'bottom-right' ? 'right-6' : starBorderFx.position === 'bottom-left' ? 'left-6' : 'left-1/2 -translate-x-1/2'
+          }`}
+        >
+          <StarBorder
+            as="a"
+            href={starBorderFx.link}
+            theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+            color={starBorderFx.color || undefined}
+            trailColor={starBorderFx.trailColor || undefined}
+            backgroundColor={starBorderFx.backgroundColor || undefined}
+            textColor={starBorderFx.textColor || undefined}
+            borderColor={starBorderFx.borderColor || undefined}
+            duration={starBorderFx.duration}
+            direction={starBorderFx.direction}
+            stars={starBorderFx.stars}
+            trailLength={starBorderFx.trailLength}
+            thickness={starBorderFx.thickness}
+            radius={starBorderFx.radius}
+            glow={starBorderFx.glow}
+            sparkle={starBorderFx.sparkle}
+            hover={starBorderFx.hover}
+            clickPulse={starBorderFx.clickPulse}
+            onClick={(event: React.MouseEvent) => {
+              event.preventDefault();
+              if (starBorderFx.link.startsWith('#')) {
+                resolveAnchorTarget(starBorderFx.link)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              } else if (starBorderFx.link) {
+                window.open(starBorderFx.link, '_blank', 'noopener,noreferrer');
+              }
+            }}
+          >
+            {starBorderFx.text}
+          </StarBorder>
+        </div>
+      )}
+      {/* Specular CTA Button: a glass button whose WebGL2 rim light hugs the
+          nearest point of the edge to the cursor, brightens as the pointer
+          approaches, flashes on press and can keep circling while idle.
+          Anchored like the other floating CTAs; empty color fields follow the
+          page theme. Without WebGL2 the button still renders as plain glass. */}
+      {specularFx && (
+        <div
+          className={`fixed bottom-8 z-[200] ${
+            specularFx.position === 'bottom-right' ? 'right-6' : specularFx.position === 'bottom-left' ? 'left-6' : 'left-1/2 -translate-x-1/2'
+          }`}
+        >
+          <SpecularButton
+            size={specularFx.size}
+            radius={specularFx.radius}
+            tint={specularFx.tint || (isLightColor(String(theme?.colors?.background || '')) ? '#000000' : '#ffffff')}
+            tintOpacity={specularFx.tintOpacity}
+            blur={specularFx.blur}
+            textColor={specularFx.textColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#f5f5f5')}
+            lineColor={specularFx.lineColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            baseColor={specularFx.baseColor || (isLightColor(String(theme?.colors?.background || '')) ? '#a1a1aa' : '#525252')}
+            intensity={specularFx.intensity}
+            idleIntensity={specularFx.idleIntensity}
+            shineSize={specularFx.shineSize}
+            shineFade={specularFx.shineFade}
+            thickness={specularFx.thickness}
+            glow={specularFx.glow}
+            speed={specularFx.speed}
+            followMouse={specularFx.followMouse}
+            proximity={specularFx.proximity}
+            autoAnimate={specularFx.autoAnimate}
+            onClick={() => {
+              if (specularFx.link.startsWith('#')) {
+                resolveAnchorTarget(specularFx.link)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              } else if (specularFx.link) {
+                window.open(specularFx.link, '_blank', 'noopener,noreferrer');
+              }
+            }}
+          >
+            {specularFx.text}
+          </SpecularButton>
+        </div>
+      )}
+      {/* Page-level cursor swarm — flows over the whole preview while the
+          pointer moves. targets="" disables the hover-ring feature: the
+          pointer-events-none overlay never contains the page's buttons. */}
+      {isPreview && effects?.swarmCursor?.enabled && (
+        <SwarmCursor
+          count={effects.swarmCursor.count}
+          size={effects.swarmCursor.size}
+          spread={effects.swarmCursor.spread}
+          speed={effects.swarmCursor.speed}
+          swirl={effects.swarmCursor.swirl}
+          tail={effects.swarmCursor.tail}
+          color={effects.swarmCursor.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+          accentColor={effects.swarmCursor.accentColor}
+          idle={effects.swarmCursor.idle}
+          clickEffect={effects.swarmCursor.clickEffect}
+          hideCursor={effects.swarmCursor.hideCursor}
+          targets=""
+          lightMode={isLightColor(String(theme?.colors?.background || ''))}
+          style={{ position: 'fixed', inset: 0, zIndex: 5, pointerEvents: 'none' }}
         />
       )}
-      {isPreview && effects?.splashButton?.enabled && (
-        <SplashButton
-          text={effects.splashButton.text}
-          link={effects.splashButton.link}
-          color={effects.splashButton.color}
-          position={effects.splashButton.position}
+      {/* Target Cursor: springy bracket reticle that locks onto the plain
+          gallery tiles marked with .cursor-target in the gallery grids. */}
+      {targetCursorFx && (
+        <TargetCursor
+          cursorColor={targetCursorFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+          cursorColorOnTarget={targetCursorFx.colorOnTarget || undefined}
+          spinDuration={targetCursorFx.spinDuration}
+          parallaxOn={targetCursorFx.parallax}
+          hideDefaultCursor={targetCursorFx.hideCursor}
+          showLabel
         />
       )}
-      {isPreview && effects?.colorRibbon?.enabled && !effects?.mouseColorShift?.enabled && (
-        <ColorRibbon
-          color={effects.colorRibbon.color}
-          intensity={effects.colorRibbon.intensity}
+      {/* Ghost Cursor: smoke trail behind the pointer. The canvas fills the
+          viewport; glow (dark) vs ink (light) follows the page background. */}
+      {ghostCursorFx && (
+        <GhostCursor
+          color={ghostCursorFx.color || '#B497CF'}
+          size={ghostCursorFx.size}
+          trailLength={ghostCursorFx.trailLength}
+          inertia={ghostCursorFx.inertia}
+          turbulence={ghostCursorFx.turbulence}
+          drift={ghostCursorFx.drift}
+          clickPuff={ghostCursorFx.clickPuff}
+          intro={ghostCursorFx.intro}
+          theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+          zIndex={4}
+          style={{ position: 'fixed', inset: 0 }}
+        />
+      )}
+      {gradualBlurFx && <GradualBlurPreview effect={gradualBlurFx} />}
+      {/* Click Spark: bursts of sparks at every click inside the preview.
+          Mounted as an inert fixed layer; clicks are detected on the preview
+          root above and forwarded through the component's spark() handle. */}
+      {clickSparkFx && (
+        <ClickSpark
+          ref={clickSparkRef}
+          sparkColor={clickSparkFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+          shape={clickSparkFx.shape}
+          sparkCount={clickSparkFx.sparkCount}
+          sparkRadius={clickSparkFx.sparkRadius}
+          duration={clickSparkFx.duration}
+          easing={clickSparkFx.easing}
+          glow={clickSparkFx.glow}
+          ring={clickSparkFx.ring}
+          style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}
+        />
+      )}
+      {/* Blob Cursor: a Three.js liquid blob that replaces the pointer — a
+          gooey head with a physics tail, drips on fast moves and droplet
+          splashes on click. A full-page cursor layer (mutually exclusive
+          with Swarm / Target / Ghost / Splash via the store). The root
+          layer is pointer-transparent and listens on window; with
+          hideCursor the preview container's cursor is hidden so the blob
+          becomes the pointer. */}
+      {blobCursorFx && (
+        <BlobCursor
+          material={blobCursorFx.material}
+          color={blobCursorFx.color}
+          blend={blobCursorFx.blend}
+          size={blobCursorFx.size}
+          morph={blobCursorFx.morph}
+          morphSpeed={blobCursorFx.morphSpeed}
+          depth={blobCursorFx.depth}
+          trail={blobCursorFx.trail}
+          lag={blobCursorFx.lag}
+          goo={blobCursorFx.goo}
+          stretch={blobCursorFx.stretch}
+          wobble={blobCursorFx.wobble}
+          drip={blobCursorFx.drip}
+          splash={blobCursorFx.splash}
+          splashCount={blobCursorFx.splashCount}
+          splashSpeed={blobCursorFx.splashSpeed}
+          splashSize={blobCursorFx.splashSize}
+          splashGravity={blobCursorFx.splashGravity}
+          regrow={blobCursorFx.regrow}
+          shine={blobCursorFx.shine}
+          shadow={blobCursorFx.shadow}
+          hideCursor={blobCursorFx.hideCursor}
+          style={{ position: 'fixed', inset: 0, zIndex: 4 }}
+        />
+      )}
+      {/* Splash Cursor: fluid-style ink strokes that trail the pointer,
+          swirl into eddies and burst on click. A full-page cursor layer
+          (mutually exclusive with Swarm / Target / Ghost / Blob via the store);
+          absorbing ink on light pages, glowing ink on dark ones. */}
+      {splashCursorFx && (
+        <SplashCursor
+          rainbow={splashCursorFx.rainbow}
+          colorSpeed={splashCursorFx.colorSpeed}
+          intensity={splashCursorFx.intensity}
+          size={splashCursorFx.size}
+          force={splashCursorFx.force}
+          swirl={splashCursorFx.swirl}
+          trail={splashCursorFx.trail}
+          momentum={splashCursorFx.momentum}
+          shading={splashCursorFx.shading}
+          glow={splashCursorFx.glow}
+          quality={splashCursorFx.quality}
+          clickSplash={splashCursorFx.clickSplash}
+          intro={splashCursorFx.intro}
+          theme={isLightColor(String(theme?.colors?.background || '')) ? 'light' : 'dark'}
+          zIndex={4}
+        />
+      )}
+      {/* Sticker Peel: a draggable die-cut sticker floating over the page.
+          The fixed wrapper covers the viewport but never blocks clicks;
+          only the sticker itself is interactive (it drags and throws
+          within this wrapper's bounds). */}
+      {stickerPeelFx && (
+        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <StickerPeel
+            imageSrc={stickerPeelFx.imageSrc}
+            width={stickerPeelFx.width}
+            rotate={stickerPeelFx.rotate}
+            finish={stickerPeelFx.finish}
+            peelBackHoverPct={stickerPeelFx.peelBackHoverPct}
+            peelBackActivePct={stickerPeelFx.peelBackActivePct}
+            curlRadius={stickerPeelFx.curlRadius}
+            backColor={stickerPeelFx.backColor}
+            lightingIntensity={stickerPeelFx.lightingIntensity}
+            shadowIntensity={stickerPeelFx.shadowIntensity}
+            draggable={stickerPeelFx.draggable}
+            followPointer={stickerPeelFx.followPointer}
+            intro={stickerPeelFx.intro}
+          />
+        </div>
+      )}
+      {/* Holo Card: one portfolio image rendered as a collectible
+          holographic trading card, fixed to a viewport corner. The outer
+          wrapper never blocks clicks; only the card itself takes the
+          pointer (tilt, light sweep, and the flip when a back image is
+          set). Needs WebGL2 - without it the plain image shows. */}
+      {holoCardFx && (
+        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <div
+            style={{
+              position: 'absolute',
+              pointerEvents: 'auto',
+              ...(holoCardFx.position === 'top-left'
+                ? { top: 24, left: 24 }
+                : holoCardFx.position === 'bottom-left'
+                  ? { bottom: 24, left: 24 }
+                  : holoCardFx.position === 'bottom-right'
+                    ? { bottom: 24, right: 24 }
+                    : { top: 24, right: 24 })
+            }}
+          >
+            <HoloCard
+              image={holoCardFx.imageSrc}
+              backImage={(holoCardFx.backImage || '').trim() || undefined}
+              alt={holoCardFx.alt}
+              preset={holoCardFx.preset}
+              foilColor={holoCardFx.foilColor}
+              intensity={holoCardFx.intensity}
+              scale={holoCardFx.scale}
+              edgeSparkle={holoCardFx.edgeSparkle}
+              frame={holoCardFx.frame}
+              glare={holoCardFx.glare}
+              width={holoCardFx.width}
+              radius={holoCardFx.radius}
+              tiltMax={holoCardFx.tiltMax}
+              hoverScale={holoCardFx.hoverScale}
+              idle={holoCardFx.idle}
+              shadow={holoCardFx.shadow}
+            />
+          </div>
+        </div>
+      )}
+      {/* Cubes: a full-page grid of cursor-tilting cubes. Fixed and
+          pointer-transparent; faces default to the page background for the
+          cut-out look, edges to ink/white, and page clicks are forwarded to
+          the component's ring ripple (see the forwarding effect above). */}
+      {cubesFx && (
+        <div ref={cubesWrapRef} style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <Cubes
+            gridSize={cubesFx.gridSize}
+            gap={cubesFx.gap}
+            faceColor={cubesFx.faceColor || String(theme?.colors?.background || '#0a0a0a')}
+            edgeColor={cubesFx.edgeColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            edgeWidth={cubesFx.edgeWidth}
+            edgeStyle={cubesFx.edgeStyle}
+            faceOpacity={cubesFx.faceOpacity}
+            shading={cubesFx.shading}
+            maxAngle={cubesFx.maxAngle}
+            radius={cubesFx.radius}
+            speed={cubesFx.speed}
+            bounce={cubesFx.bounce}
+            brush={cubesFx.brush}
+            perspective={cubesFx.perspective}
+            autoAnimate={cubesFx.autoAnimate}
+            rippleOnClick={cubesFx.rippleOnClick}
+            rippleColor={cubesFx.rippleColor || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            rippleSpeed={cubesFx.rippleSpeed}
+            intro={cubesFx.intro}
+          />
+        </div>
+      )}
+      {/* MetaBalls: a gooey metaball field covering the whole page. Fixed and
+          pointer-transparent — the component tracks the pointer and clicks via
+          window listeners, so its cursor blob works across the entire page.
+          Always rendered transparent; the upstream black-background mode
+          would cover the portfolio. */}
+      {metaBallsFx && (
+        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 3 }}>
+          <MetaBalls
+            color={metaBallsFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            cursorBallColor={metaBallsFx.cursorBallColor || metaBallsFx.color || (isLightColor(String(theme?.colors?.background || '')) ? '#18181b' : '#ffffff')}
+            variant={metaBallsFx.variant}
+            motion={metaBallsFx.motion}
+            speed={metaBallsFx.speed}
+            animationSize={metaBallsFx.animationSize}
+            ballCount={metaBallsFx.ballCount}
+            clumpFactor={metaBallsFx.clumpFactor}
+            gooeyness={metaBallsFx.gooeyness}
+            stickiness={metaBallsFx.stickiness}
+            stretch={metaBallsFx.stretch}
+            wobble={metaBallsFx.wobble}
+            cursorBallSize={metaBallsFx.cursorBallSize}
+            hoverSmoothness={metaBallsFx.hoverSmoothness}
+            clickBurst={metaBallsFx.clickBurst}
+            lineWidth={metaBallsFx.lineWidth}
+            rings={metaBallsFx.rings}
+            intro={metaBallsFx.intro}
+            enableTransparency
+          />
+        </div>
+      )}
+      {/* Cursor Grid: a pointer-reactive grid painted over the whole page.
+          The WebGL canvas is pointer-events-none and the component listens on
+          window, so this fixed overlay watches the cursor from underneath the
+          content without ever blocking a click. */}
+      {isPreview && effects?.cursorGrid?.enabled && (
+        <CursorGrid
+          color={effects.cursorGrid.color || undefined}
+          gridColor={effects.cursorGrid.gridColor || undefined}
+          gridStyle={effects.cursorGrid.gridStyle}
+          highlight={effects.cursorGrid.highlight}
+          falloff={effects.cursorGrid.falloff}
+          cellSize={effects.cursorGrid.cellSize}
+          radius={effects.cursorGrid.radius}
+          lineWidth={effects.cursorGrid.lineWidth}
+          cellGap={effects.cursorGrid.cellGap}
+          cellRadius={effects.cursorGrid.cellRadius}
+          holdTime={effects.cursorGrid.holdTime}
+          fadeDuration={effects.cursorGrid.fadeDuration}
+          pulseSpeed={effects.cursorGrid.pulseSpeed}
+          maxOpacity={effects.cursorGrid.maxOpacity}
+          fillOpacity={effects.cursorGrid.fillOpacity}
+          gridOpacity={effects.cursorGrid.gridOpacity}
+          spotlight={effects.cursorGrid.spotlight}
+          ambient={effects.cursorGrid.ambient}
+          edgeFade={effects.cursorGrid.edgeFade}
+          clickPulse={effects.cursorGrid.clickPulse}
+          intro={effects.cursorGrid.intro}
+          lightMode={isLightColor(String(theme?.colors?.background || ''))}
+          style={{ position: 'fixed', inset: 0, zIndex: 5, pointerEvents: 'none' }}
+        />
+      )}
+      {/* Halftone press stage: one canvas repositions over the avatar or
+          gallery photo the cursor is on (photos are marked with
+          data-halftone-src via halftonePhotoAttrs). */}
+      {halftonePhotoActive && (
+        <HalftoneStage
+          effect={halftonePress!}
+          fallbackInk={halftoneInk}
+          fallbackPaper={halftonePaper}
+          containerRef={containerRef}
         />
       )}
 
+      {heroSection?.heroGlowCursor && <div aria-hidden="true" className="pointer-events-none fixed inset-0" style={{ zIndex: 5 }}><VisualEffect effect="glowCursor" color={heroSection.heroGlowCursorColor || String(theme.colors.accent || '#5f8bff')} light={isLightColor(String(theme.colors.background || ''))} /></div>}
+
       {/* A hero video, if any, is painted once inside the page wrapper below */}
       {/* Overlay is now applied to the wrapper div for consistent coverage */}
-      <div style={{ 
+      <div ref={backgroundRef} style={{
         minHeight: '100vh',
         position: 'relative',
+        paddingBottom: PAGE_BOTTOM_SPACE,
         // Keeps the switching-background reel (zIndex: -1) inside this wrapper's
         // stacking context: it paints above the wrapper's own background but
         // below every section that scrolls over it.
         isolation: 'isolate' as const,
-        ...(isSequenceBackground ? {} : heroSection?.backgroundType === 'gradient' || heroSection?.backgroundType === 'color' ? { background: heroSection.backgroundValue } : {}),
-        ...(isSequenceBackground || heroSection?.backgroundType === 'video' ? {} : heroSection?.backgroundType === 'image' && !heroSection.parallaxEnabled ? { backgroundImage: `url(${heroSection.backgroundValue})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } : {}),
-        ...(isSequenceBackground || !heroSection?.backgroundOverlayOpacity || (heroSection.backgroundType !== 'image' && heroSection.backgroundType !== 'video') ? {} : { boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${heroSection.backgroundOverlayOpacity / 100})` })
+        ...(colorShiftActive || isSequenceBackground || !heroBgOnPage ? {} : heroSection?.backgroundType === 'gradient' || heroSection?.backgroundType === 'color' ? { background: heroSection.backgroundValue } : {}),
+        ...(colorShiftActive || isSequenceBackground || !heroBgOnPage || heroSection?.backgroundType === 'video' ? {} : heroSection?.backgroundType === 'image' && !heroSection.parallaxEnabled && !scrollExpandActive ? { backgroundImage: `url(${heroSection.backgroundValue})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } : {}),
+        ...(colorShiftActive || isSequenceBackground || !heroBgOnPage || scrollExpandActive || !heroSection?.backgroundOverlayOpacity || (heroSection.backgroundType !== 'image' && heroSection.backgroundType !== 'video') ? {} : { boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${heroSection.backgroundOverlayOpacity / 100})` })
       }}>
+        {effects?.modelBackground?.enabled && effects.modelBackground.url && <div aria-hidden="true" className="pointer-events-none" style={{ position: 'sticky', top: 0, height: '100vh', marginBottom: '-100vh', zIndex: -1 }}><ModelBackground url={effects.modelBackground.url} autoRotate={effects.modelBackground.autoRotate} /></div>}
+        {heroSection?.ditherVeilBackground?.enabled && heroSection.ditherVeilBackground.src && <RippleBackground><VisualEffect effect="ditherVeil" src={heroSection.ditherVeilBackground.src} page /></RippleBackground>}
+        {heroSection?.heroCrystalizedBall && <div aria-hidden="true" className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}><VisualEffect effect="crystalizedBall" color={String(theme.colors.accent || '#8b5cf6')} light={isLightColor(String(theme.colors.background || ''))} /></div>}
+        {heroSection?.maskedHeadingBackground?.enabled && heroSection.maskedHeadingBackground.src && (
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 flex items-center justify-center px-8" style={{ zIndex: -1 }}>
+            <MaskedHeading text={heroSection.maskedHeadingBackground.text || 'Your story'} src={heroSection.maskedHeadingBackground.src} mediaType={heroSection.maskedHeadingBackground.mediaType || 'image'} reveal="fade" trigger="mount" style={{ opacity: 0.5 }} />
+          </div>
+        )}
+        {heroSection?.particleTextBackground?.enabled && (
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0" style={{ zIndex: -1, color: theme.colors.text, opacity: 0.45 }}>
+            <ParticleText text={heroSection.particleTextBackground.text || 'Your story'} highlightColor={theme.colors.accent || '#8b5cf6'} pointerRepel={0} clickBurst={false} />
+          </div>
+        )}
+        {colorShiftActive && effects?.mouseColorShift && (
+          <MouseColorShift containerRef={containerRef} startColor={effects.mouseColorShift.startColor} endColor={effects.mouseColorShift.endColor} intensity={effects.mouseColorShift.intensity} />
+        )}
         {isSequenceBackground && (
           <PageBackgroundBackdrop
             scenes={pageBgScenes}
@@ -304,8 +1211,171 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
             containerRef={containerRef}
           />
         )}
-        {!isSequenceBackground && heroSection?.backgroundType === 'video' && heroSection.backgroundValue && <video src={heroSection.backgroundValue} autoPlay muted loop playsInline className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ zIndex: 0 }} />}
-        <PageFreeFormCanvas sections={sectionsToShow} theme={theme} renderSection={section => <SectionRenderer section={section} theme={theme} onEditProject={onEditProject} onSelectCategory={(sectionId: string, categoryName: string) => setActiveCategory({ sectionId, categoryName })} />} />
+        {!colorShiftActive && !isSequenceBackground && heroBgOnPage && heroSection?.backgroundType === 'video' && heroSection.backgroundValue && <video src={heroSection.backgroundValue} autoPlay muted loop playsInline className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ zIndex: 0 }} />}
+        {!colorShiftActive && !isSequenceBackground && effects?.ghostFibers?.enabled && <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}><GhostFibers glowColor={effects.ghostFibers.color} lightMode={isLightColor(String(theme?.colors?.background || ''))} /></div>}
+        {!colorShiftActive && !isSequenceBackground && effects?.sideRays?.enabled && <HeroSideRays containerRef={containerRef} color1={effects.sideRays.color1} color2={effects.sideRays.color2} light={isLightColor(String(theme?.colors?.background || ''))} />}
+        {!colorShiftActive && !isSequenceBackground && effects?.lightRays?.enabled && <HeroLightRays containerRef={containerRef} color={effects.lightRays.color} origin={effects.lightRays.origin} light={isLightColor(String(theme?.colors?.background || ''))} />}
+        {!colorShiftActive && !isSequenceBackground && effects?.galaxy?.enabled && <HeroGalaxy containerRef={containerRef} color={effects.galaxy.color} light={isLightColor(String(theme?.colors?.background || ''))} />}
+        {!colorShiftActive && !isSequenceBackground && effects?.hyperspeed?.enabled && <HeroHyperspeed containerRef={containerRef} color={effects.hyperspeed.color} light={isLightColor(String(theme?.colors?.background || ''))} />}
+        {!colorShiftActive && !isSequenceBackground && effects?.vortex?.enabled && <HeroVortex containerRef={containerRef} speed={effects.vortex.speed} colors={{ primary: theme.colors.primary || '#896abd', accent: theme.colors.accent || '#a855f7', secondary: theme.colors.secondary || '#cbb4f5', text: theme.colors.text || '#ffffff' }} />}
+        {!colorShiftActive && !isSequenceBackground && effects?.wavyBackground?.enabled && <HeroWavyBackground containerRef={containerRef} speed={effects.wavyBackground.speed} colors={{ primary: theme.colors.primary || '#896abd', accent: theme.colors.accent || '#a855f7', secondary: theme.colors.secondary || '#cbb4f5', text: theme.colors.text || '#ffffff' }} />}
+        {!colorShiftActive && !isSequenceBackground && effects?.noiseBackground?.enabled && <HeroNoiseBackground containerRef={containerRef} speed={effects.noiseBackground.speed} grain={effects.noiseBackground.grain} colors={{ primary: theme.colors.primary || '#896abd', accent: theme.colors.accent || '#a855f7', secondary: theme.colors.secondary || '#cbb4f5', text: theme.colors.text || '#ffffff' }} />}
+        {/* Line Spiral: a WebGL2 tunnel of winding glowing lines as a living hero
+            background, painted in the same negative-z slot the background reel and the
+            ripple canvas use inside the isolated wrapper - above the hero background,
+            below every section, and only visible where sections stay transparent. */}
+        {!colorShiftActive && heroSection?.heroLineSpiral && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroLineSpiral theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Neon Glyphs: tilted planes of glowing, scrambling glyphs as a living hero
+            background - the sibling of the Line Spiral for the same negative-z slot, so it
+            stays hidden while the spiral is on. */}
+        {!colorShiftActive && heroSection?.heroNeonGlyphs && !heroSection.heroLineSpiral && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroNeonGlyphs theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Holo Mosaic: a wall of holographic tiles diffracting a drifting light into spectral
+            bands - the third sibling for the same negative-z slot, so it stays hidden while
+            the spiral or the glyph planes are on. */}
+        {!colorShiftActive && heroSection?.heroHoloMosaic && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroHoloMosaic theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Gradient ASCII: a field of characters sampling a drifting gradient of light - the
+            fourth sibling for the same negative-z slot, so it stays hidden while any of the
+            other hero backgrounds is on. */}
+        {!colorShiftActive && heroSection?.heroGradientAscii && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroGradientAscii theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Flux Lines: a fluid field of glowing palette-blended lines - the fifth sibling for
+            the same negative-z slot, so it stays hidden while any of the other hero
+            backgrounds is on. */}
+        {!colorShiftActive && heroSection?.heroFluxLines && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroFluxLines theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Aero Shards: flowing ribbons of glassy WebGPU shards catching light - the sixth
+            sibling for the same negative-z slot, so it stays hidden while any of the other
+            hero backgrounds is on. */}
+        {!colorShiftActive && heroSection?.heroAeroShards && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroAeroShards theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {!colorShiftActive && heroSection?.heroSilk && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards && !isSequenceBackground && (
+          <HeroSilk containerRef={containerRef} color={String(theme?.colors?.primary || '#7B7481')} light={isLightColor(String(theme?.colors?.background || ''))} />
+        )}
+        {/* Lightfall: a tunnel of light streaks plunging from a glowing sky - the eighth
+            sibling for the same negative-z slot, so it stays hidden while any of the other
+            hero backgrounds is on. */}
+        {heroSection?.heroLightfall && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards && !heroSection.heroSilk && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroLightfall theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Antigravity: a magnetic ring of orbiting particles in the site
+            palette gathers around the cursor, behind every section (same
+            negative-z slot the other hero backgrounds use). Only visible where
+            sections stay transparent. */}
+        {heroSection?.heroAntigravity && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards && !heroSection.heroSilk && !heroSection.heroLightfall && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroAntigravity theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {/* Aurora: curtains of northern-light glow in the site palette drift
+            along the hero's top edge, behind every section (same negative-z
+            slot the other hero backgrounds use). Only visible where sections
+            stay transparent. */}
+        {heroSection?.heroAurora && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards && !heroSection.heroSilk && !heroSection.heroLightfall && !heroSection.heroAntigravity && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroAurora theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {heroSection?.heroParticles && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards && !heroSection.heroSilk && !heroSection.heroLightfall && !heroSection.heroAntigravity && !heroSection.heroAurora && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroParticles theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {heroSection?.heroLightning && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards && !heroSection.heroSilk && !heroSection.heroLightfall && !heroSection.heroAntigravity && !heroSection.heroAurora && !heroSection.heroParticles && !isSequenceBackground && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HeroLightning theme={theme} light={isLightColor(String(theme?.colors?.background || ''))} />
+          </div>
+        )}
+        {strandsFx && strandsFx.scope !== 'section' && (
+          <RippleBackground><LightOrbLayer effect={strandsFx} light={isLightColor(String(theme?.colors?.background || ''))} /></RippleBackground>
+        )}
+        {/* Ripple Distortion: viewport-sized WebGL canvas painting the hero
+            image with pointer-driven ripples, behind every section (same
+            negative-z slot the background reel uses inside the isolated
+            wrapper). Only visible where sections stay transparent. */}
+        {rippleActive && effects?.rippleDistortion && heroSection && (
+          <RippleBackground>
+            <RippleDistortion
+              backgroundRef={backgroundRef}
+              src={heroSection.backgroundValue}
+              strength={Math.max(0, Math.min(100, effects.rippleDistortion.strength)) / 100}
+              swirl={effects.rippleDistortion.swirl}
+              rings={effects.rippleDistortion.rings}
+              grayscale={false}
+              tint={effects.rippleDistortion.tint}
+              tintAmount={0}
+              trigger={effects.rippleDistortion.trigger}
+              quality={effects.rippleDistortion.quality}
+            />
+            {heroSection.backgroundType === 'image' && heroSection.backgroundOverlayOpacity ? (
+              <div className="absolute inset-0" style={{ boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${(heroSection.backgroundOverlayOpacity ?? 0) / 100})` }} />
+            ) : null}
+          </RippleBackground>
+        )}
+        {/* Scroll Expand: the hero image as a small rounded frame that expands
+            to full bleed with the container's scroll. Rendered in the same
+            negative-z slot as the background reel, so sections keep scrolling
+            over it; the tall invisible track unpin the sticky stage after its
+            hold. Driven by the preview scroll container, not the window. */}
+        {scrollExpandActive && effects?.scrollExpand && heroSection && (
+          <ScrollExpand
+            src={heroSection.backgroundValue}
+            alt={heroSection.title || ''}
+            startWidth={Math.max(20, Math.min(90, effects.scrollExpand.startWidth))}
+            startHeight={Math.max(30, Math.min(95, effects.scrollExpand.startHeight))}
+            mediaZoom={Math.max(1, Math.min(2, effects.scrollExpand.mediaZoom))}
+            scrollDistance={Math.max(0.4, Math.min(3, effects.scrollExpand.scrollDistance))}
+            holdDistance={Math.max(0, Math.min(1, effects.scrollExpand.holdDistance))}
+            smoothing={Math.max(0, Math.min(0.4, effects.scrollExpand.smoothing))}
+            overlayScrim={heroSection.backgroundOverlayOpacity ? Math.max(0, Math.min(100, heroSection.backgroundOverlayOpacity)) / 100 : 0.45}
+            scrollSourceRef={containerRef}
+            className="pointer-events-none"
+            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', zIndex: -1 }}
+          />
+        )}
+        {/* Halftone Reveal (background target): the hero image printed as a
+            coarse press screen that the cursor wipes away. Occupies the same
+            negative-z slot inside the isolated wrapper as the ripple canvas,
+            so sections keep scrolling over it; the plain CSS background stays
+            painted underneath as the no-WebGL / loading fallback. */}
+        {halftoneBgActive && heroSection && (
+          <div className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+            <HalftoneReveal
+              effect={halftonePress!}
+              src={String(heroSection.backgroundValue)}
+              fallbackInk={halftoneInk}
+              fallbackPaper={halftonePaper}
+              scrim={heroSection.backgroundOverlayOpacity ? (
+                <div className="absolute inset-0" style={{ boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${(heroSection.backgroundOverlayOpacity ?? 0) / 100})` }} />
+              ) : null}
+            />
+          </div>
+        )}
+        {previewMode
+          ? <StaticPageCanvas sections={pageSections} theme={theme} renderSection={renderPageSection} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} />
+          : <PageFreeFormCanvas sections={pageSections} theme={theme} renderSection={renderPageSection} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} />}
         {isSequenceBackground && pageBgAdvance === 'scroll' && !previewMode && (
           <BackgroundSwitchMarkers
             scenes={pageBgScenes}
@@ -324,7 +1394,32 @@ export function PortfolioPreview({ viewMode, activeSection, onEditProject }: Pre
   );
 }
 
-export function SectionRenderer({ section, theme, onEditProject, useLandingBackground = false, onSelectCategory }: any) {
+// F11/F19: a placeholder FAQ item is one still showing the default question with no answer.
+function isPlaceholderFaqItem(item: { question?: string; answer?: string }): boolean {
+  return (item.question ?? '').trim() === 'New Question' && !(item.answer ?? '').trim();
+}
+
+// F11: visitors never see an empty category (or one whose items are all placeholders).
+// The editor still shows these sections with their empty-state hints.
+function hasVisitorContent(section: any): boolean {
+  switch (section.type) {
+    case 'services': return (section.services ?? []).length > 0;
+    case 'process': return (section.steps ?? []).length > 0;
+    case 'stats': return (section.stats ?? []).length > 0;
+    case 'navbar': return !!section.logoText || (section.links ?? []).length > 0;
+    case 'awards': return (section.awards ?? []).length > 0;
+    case 'press': return (section.items ?? []).length > 0;
+    case 'certifications': return (section.certifications ?? []).length > 0;
+    case 'blog': return (section.posts ?? []).length > 0;
+    case 'faq': return (section.items ?? []).some((item: any) => !isPlaceholderFaqItem(item));
+    default: return true;
+  }
+}
+
+// The inner renderer: every section type resolves to its preview component.
+function SectionRendererContent({ section, theme, onEditProject, useLandingBackground = false, onSelectCategory, squishyName = null, cipherName = null, ghostName = null }: any) {
+  const visitorView = usePortfolioStore((s) => s.previewMode);
+  if (visitorView && !hasVisitorContent(section)) return null;
   // Hero, About, Experience, Education, Awards, Certifications, and Skills expose their individual fields in free-form mode.
   // Other categories use the same snap canvas for their complete category block.
   if (section.freeFormEnabled && section.type !== 'hero' && section.type !== 'about' && section.type !== 'experience' && section.type !== 'education' && section.type !== 'awards' && section.type !== 'certifications' && section.type !== 'skills') {
@@ -334,7 +1429,7 @@ export function SectionRenderer({ section, theme, onEditProject, useLandingBackg
   }
 
   switch (section.type) {
-    case 'hero': return <HeroPreview section={section} theme={theme} useLandingBackground={useLandingBackground} />;
+    case 'hero': return <HeroPreview section={section} theme={theme} useLandingBackground={useLandingBackground} squishyName={squishyName} cipherName={cipherName} ghostName={ghostName} />;
     case 'about': return <AboutPreview section={section} theme={theme} />;
     case 'projects': return <ProjectsPreview section={section} theme={theme} onEditProject={onEditProject} onSelectCategory={onSelectCategory ? (catName: string | null) => onSelectCategory(section.id, catName) : undefined} />;
     case 'skills': return <SkillsPreview section={section} theme={theme} />;
@@ -348,6 +1443,7 @@ export function SectionRenderer({ section, theme, onEditProject, useLandingBackg
     case 'services': return <ServicesPreview section={section} theme={theme} />;
     case 'process': return <ProcessPreview section={section} theme={theme} />;
     case 'stats': return <StatsPreview section={section} theme={theme} />;
+    case 'navbar': return <NavBarPreview section={section} theme={theme} />;
     case 'awards': return <AwardsPreview section={section} theme={theme} />;
     case 'press': return <PressPreview section={section} theme={theme} />;
     case 'certifications': return <CertificationsPreview section={section} theme={theme} />;
@@ -358,6 +1454,16 @@ export function SectionRenderer({ section, theme, onEditProject, useLandingBackg
   }
 }
 
+// Fade Content (React-Bits): section-level entrances. When the effect is on,
+// every rendered section is wrapped and fades into view on scroll (or on
+// mount). The navbar keeps its normal behavior, and free-form categories skip
+// the wrapper so field dragging is never disturbed. The builder preview
+// scrolls inside the [data-preview-scroll] container, which is passed as the
+// ScrollTrigger scroller; on pages without one the component falls back to the
+// window. The static export re-creates this engine in lib/export.ts.
+export function SectionRenderer(props: any) {
+  return <SectionRendererContent {...props} />;
+}
 
 function GenericFreeFormCategory({ section, theme, onEditProject }: { section: PortfolioSection; theme: any; onEditProject?: (project: Project) => void }) {
   const { updateSection, selectElement } = usePortfolioStore();
@@ -388,7 +1494,7 @@ function GenericFreeFormCategory({ section, theme, onEditProject }: { section: P
       } as Partial<PortfolioSection>)}
       onBatchPositionChange={(updates) => {
         const newPositions = { ...positions };
-        for (const [key, pos] of Object.entries(updates)) newPositions[key] = pos;
+        for (const [key, pos] of Object.entries(updates)) newPositions[entryPositionKey(section, key)] = pos;
         updateSection(section.id, { elementPositions: newPositions } as Partial<PortfolioSection>);
       }}
       backgroundStyle={{ backgroundColor: 'transparent' }}
@@ -441,6 +1547,7 @@ function defaultTileCols(sectionType: string, slotKey: string): number {
   // by far the widest tile while leaving a horizontal travel band, so its
   // left/center/right edges can reach the x-magnets (full-width tiles are
   // x-locked and would never paint a vertical snap guide).
+  if (sectionType === 'footer') return PAGE_COLS;
   if (sectionType === 'hero') return slotKey === 'avatar' ? 480 : ['pdf', 'galleryImages', 'galleryVideos'].includes(slotKey) ? 1728 : 960;
   if (sectionType === 'skills') return slotKey === 'title' ? 1280 : 960;
   if (slotKey === 'title') return 1280;
@@ -456,6 +1563,18 @@ function defaultTileCols(sectionType: string, slotKey: string): number {
  * the scoped .ff-tile CSS, so this function is the single source of truth
  * for the card color — every element keeps ITS OWN color, with identical
  * card shape + padding. */
+/** The hero's own background, painted only behind the hero (backgroundScope === 'section'). */
+function heroOwnBackground(hero: HeroSection): React.CSSProperties {
+  if (hero.backgroundType === 'gradient' || hero.backgroundType === 'color') return { background: hero.backgroundValue };
+  if (hero.backgroundType === 'image' && hero.backgroundValue) {
+    return {
+      backgroundImage: `url(${hero.backgroundValue})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat',
+      ...(hero.backgroundOverlayOpacity ? { boxShadow: `inset 0 0 0 10000px rgba(0,0,0,${hero.backgroundOverlayOpacity / 100})` } : {}),
+    };
+  }
+  return {};
+}
+
 function tileBackgroundFor(section: PortfolioSection, theme: any): React.CSSProperties {
   const own = getSectionBackgroundStyle((section as any).sectionBackground, theme);
   if (own && Object.keys(own).length > 0) return own;
@@ -528,6 +1647,8 @@ interface PageTile {
   content: React.ReactNode;
   estVh: number;
   defaultW: number;
+  /** Footer: always spans the full canvas width as a bar (its height hugs its content). */
+  fullWidth?: boolean;
   /** Purple card painted on the grid box itself (section background), so
    * every tile on the canvas shows the SAME surface + breathing room. */
   tileBg: React.CSSProperties;
@@ -537,6 +1658,8 @@ interface PageTile {
    * the element can be dragged. */
   autoW?: boolean;
   static?: boolean;
+  /** Timeline entries share one left edge when they have no saved position. */
+  alignGroup?: 'experience' | 'education';
 }
 
 // Snap-guide helpers for PageFreeFormCanvas: targets are pixel positions
@@ -544,14 +1667,25 @@ interface PageTile {
 type SnapTarget = { v: number; lo: number; hi: number; kind: 'element' | 'canvas' | 'guide' };
 type SnapLineHit = { axis: 'x' | 'y'; pos: number; start: number; end: number; kind: SnapTarget['kind'] };
 
-export function PageFreeFormCanvas({ sections, theme, renderSection }: {
-  sections: PortfolioSection[];
-  theme: any;
-  renderSection: (section: PortfolioSection) => React.ReactNode;
-}) {
-  const { updateSection, selectElement } = usePortfolioStore();
-  const visibleSections = sections.filter((s) => s.visible !== false);
+// ============ SHARED PAGE TILES ============
+// The per-section tiles of the page canvas are built here once, and used by both
+// the editor's drag grid (PageFreeFormCanvas) and the read-only renderer
+// (StaticPageCanvas) used for published sites and template previews. Both show the
+// same content at the same saved positions.
 
+/** Width of the page canvas in grid columns (about one CSS pixel at a 1920px canvas). */
+export const PAGE_COLS = 1920;
+/** Viewport height assumed before a tile is measured (server render and first paint). */
+const PAGE_FALLBACK_VIEWPORT_H = 800;
+const PAGE_PAD = 16;
+// Extra room under the lowest block on the static page, so the last section (e.g. a
+// hero PDF reader) can scroll clear of the bottom edge instead of sitting against it.
+const PAGE_BOTTOM_SPACE = 120;
+const PAGE_TILE_PAD: readonly [number, number] = [20, 16];
+const PAGE_SECTION_CONTENT_MAX = 1152;
+
+/** Builds every page tile (content plus default geometry) for the visible sections. */
+export function buildPageTiles(visibleSections: PortfolioSection[], theme: any, renderSection: (section: PortfolioSection) => React.ReactNode, squishyName: ElasticMeshEffect | null = null, cipherName: CipherRevealEffect | null = null, ghostName: GhostTypeEffect | null = null): PageTile[] {
   // Flatten sections into draggable slots with estimated natural heights (vh),
   // used for the default top-to-bottom stacking.
   type Slot = { section: PortfolioSection; key: string; estVh: number; defaultTopVh?: number };
@@ -669,7 +1803,7 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
         defaultPosition,
         content: (
           <div style={{ width: ['pdf', 'galleryImages', 'galleryVideos'].includes(slot.key) ? '100%' : 'fit-content', maxWidth: '100%', margin: '0 auto' }}>
-            <HeroPreview section={isolated} theme={theme} compact />
+            <HeroPreview section={isolated} theme={theme} compact squishyName={slot.key === 'name' ? squishyName : null} cipherName={slot.key === 'name' ? cipherName : null} ghostName={slot.key === 'name' ? ghostName : null} />
           </div>
         ),
       };
@@ -759,74 +1893,11 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
       defaultPosition,
       content: (
         <div style={{ width: '100%' }}>
-          {renderSection({ ...slot.section, freeFormEnabled: false, sectionBackground: undefined } as PortfolioSection)}
+            {renderSection({ ...slot.section, freeFormEnabled: false, sectionBackground: undefined } as PortfolioSection)}
         </div>
       ),
     };
   });
-
-  // ===== Grid engine (react-grid-layout, FREE mode) =====
-  // Tiles live on a 1920-column × 1px-row grid: one column ≈ one CSS pixel
-  // (~0.98px at a 1920px canvas), so dragging moves elements in 1px steps on
-  // BOTH axes instead of jumping whole fat columns. Layouts are stored in
-  // column units (pageLayout v4) and scale proportionally with canvas width,
-  // exactly like the old 48-col grid (v3) did. Compaction is off and overlap
-  // is allowed (freePageCompactor), so a tile lands EXACTLY where you drop it
-  // — anywhere on the page, including on top of other tiles. Nothing else
-  // moves.
-  const COLS = 1920;
-  const ROW_H = 1;                                   // 1px per row → pixel-free vertical placement
-  const MARGIN: readonly [number, number] = [0, 0];  // no gaps: the user controls spacing by placing tiles
-  const PAD = 16;
-  // Uniform purple-card padding painted on every tile box [horizontal,
-  // vertical]. The grid box = content + this padding, so every element on the
-  // canvas gets the identical breathing room regardless of section type.
-  const TILE_PAD: readonly [number, number] = [20, 16];
-  // Growth cap for whole-section tiles: the published design never lets
-  // section content get wider than max-w-6xl (1152px). Without this cap the
-  // max-content probe would stretch a 3-card grid into one giant line.
-  const SECTION_CONTENT_MAX = 1152;
-
-  const previewMode = usePortfolioStore((s) => s.previewMode);
-  const { width: canvasWidth, mounted, containerRef } = useContainerWidth();
-
-  // Click-to-select: react-grid-layout v2's drag engine retargets the mouseup
-  // away from the tile element, so a per-tile React onMouseUp never fires for
-  // plain clicks (dragging still works). Catch the click at the document level
-  // instead: mousedown records the real tile under the cursor, mouseup selects
-  // it only when the cursor barely moved — movement means it was a drag, which
-  // the grid already handles.
-  const clickSelSectionsRef = React.useRef(visibleSections);
-  clickSelSectionsRef.current = visibleSections;
-  React.useEffect(() => {
-    if (previewMode) return;
-    let hitTile: HTMLElement | null = null;
-    let downX = 0;
-    let downY = 0;
-    const onDown = (e: MouseEvent) => {
-      const el = e.target as Element | null;
-      hitTile = el && el.closest ? (el.closest('[data-tk]') as HTMLElement | null) : null;
-      if (hitTile && hitTile.hasAttribute('data-no-select')) hitTile = null;
-      downX = e.clientX;
-      downY = e.clientY;
-    };
-    const onUp = (e: MouseEvent) => {
-      const tile = hitTile;
-      hitTile = null;
-      if (!tile || Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) return;
-      const tk = tile.getAttribute('data-tk') || '';
-      const sep = tk.indexOf('||');
-      if (sep < 0) return;
-      const section = clickSelSectionsRef.current.find((s) => String(s.id) === tk.slice(0, sep));
-      if (section) selectElement(section.id, tk.slice(sep + 2));
-    };
-    document.addEventListener('mousedown', onDown, true);
-    document.addEventListener('mouseup', onUp, true);
-    return () => {
-      document.removeEventListener('mousedown', onDown, true);
-      document.removeEventListener('mouseup', onUp, true);
-    };
-  }, [previewMode, selectElement]);
 
   const tiles: PageTile[] = slots.map((slot, index) => ({
     key: elements[index].key,
@@ -835,46 +1906,136 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
     content: elements[index].content,
     estVh: slot.estVh,
     defaultW: defaultTileCols(slot.section.type, slot.key),
+    fullWidth: slot.section.type === 'footer',
     tileBg: tileBackgroundFor(slot.section, theme),
     autoW: (slot.section.type === 'hero' && !['pdf', 'galleryImages', 'galleryVideos'].includes(slot.key)) || slot.key === 'title',
     static: slot.key === 'pageHero',
+    alignGroup: slot.key.startsWith('item-') && (slot.section.type === 'experience' || slot.section.type === 'education') ? slot.section.type : undefined,
     // The hero background is NOT a grid tile: grid tiles can never overlap, so
     // a full-width static background tile (min 60vh tall) would push every
     // hero content tile below its full height — the "content starts halfway
     // down the page" bug. It renders as a backdrop layer behind the grid
     // instead (see heroBackdrop below), so it's filtered out of the tiles.
   })).filter((tile) => !tile.static);
+  return tiles;
+}
 
-  // Content-driven tile heights (px) via ResizeObserver per tile, plus the
-  // natural (shrink-to-fit) width of each tile's content — autoW tiles size
-  // their grid box to that width so they can be dragged near the page edges.
+/** Saved grid geometry (x, y, w in columns) of one tile, or undefined if it was never placed. */
+export function savedTileGeometry(section: PortfolioSection | undefined, tile: PageTile): { x: number; y: number; w: number } | undefined {
+  const COLS = PAGE_COLS;
+  const pl = (section as any)?.pageLayout as Record<string, unknown> | undefined;
+  const raw = pl?.[tile.slotKey] as { x: number; y: number; w: number } | undefined;
+  if (!raw) return undefined;
+  const ver = (pl?.v as number | undefined) ?? 1;
+  if (ver >= 4) return raw;
+  // v1: 12 cols, 8px rows + 10px gaps. v2: 24 cols, 1px rows. v3: 48 cols,
+  // 1px rows. All rescaled into the 1920-col (≈1px) grid; any full-width
+  // tile (which could never move sideways) adopts the new narrower default
+  // so it becomes draggable.
+  const scale = ver >= 3 ? 40 : ver >= 2 ? 80 : 160;
+  const oldFullWidth = raw.w * scale >= COLS;
+  const w = oldFullWidth ? tile.defaultW : Math.min(COLS, raw.w * scale);
+  const rawX = oldFullWidth ? Math.floor((COLS - w) / 2) : raw.x * scale;
+  return { x: Math.max(0, Math.min(rawX, COLS - w)), y: ver >= 2 ? raw.y : PAGE_PAD + raw.y * 18, w };
+}
+
+/**
+ * Turns saved geometry and measured tile sizes into grid placements. Tiles
+ * with a saved position keep it (pushed down only on collision); the others
+ * are appended below. Shared by the editor grid and the static renderer.
+ */
+export function layoutPageTiles({ tiles, canvasWidth, heightPx, naturalW, headingW, savedOf }: {
+  tiles: PageTile[];
+  canvasWidth: number;
+  heightPx: Record<string, number>;
+  naturalW: Record<string, number>;
+  headingW: Record<string, number>;
+  savedOf: (tile: PageTile) => { x: number; y: number; w: number } | undefined;
+}): GridLayoutDef {
+  const COLS = PAGE_COLS;
+  const PAD = PAGE_PAD;
+  const ROW_H = 1;
+  const MARGIN: readonly [number, number] = [0, 0];
+  const TILE_PAD = PAGE_TILE_PAD;
+  const SECTION_CONTENT_MAX = PAGE_SECTION_CONTENT_MAX;
+  const colStepPx = canvasWidth > 0 ? (canvasWidth - 2 * PAD - (COLS - 1) * MARGIN[0]) / COLS + MARGIN[0] : 1;
+  // Convert a measured content width (px) into grid columns.
+  const colsForPx = (px: number) => Math.max(2, Math.min(COLS, Math.ceil((px + MARGIN[0]) / colStepPx)));
+  const rowsFor = (tile: PageTile) => {
+    const px = heightPx[tile.key] ?? (tile.estVh / 100) * PAGE_FALLBACK_VIEWPORT_H;
+    return Math.max(4, Math.ceil((px + 2 * TILE_PAD[1] + MARGIN[1]) / (ROW_H + MARGIN[1])));
+  };
+  const built = tiles.map((tile) => {
+    // Every tile's grid box hugs its measured content: the intrinsic width plus
+    // the uniform card padding. Content that fits the published design's max
+    // width always gets exactly that width; only content that must wrap keeps
+    // the shrink-only rule inside the cap, respecting widths the user chose.
+    const nat = canvasWidth > 0 ? naturalW[tile.key] : undefined;
+    // The PDF reader always occupies the full canvas width.
+    const saved = savedOf(tile);
+    const isMedia = tile.fullWidth === true || ['pdf', 'galleryImages', 'galleryVideos'].includes(tile.slotKey);
+    const baseW = isMedia
+      ? Math.min(COLS, tile.defaultW)
+      : Math.max(1, Math.min(COLS, saved?.w ?? tile.defaultW));
+    const fitsW = nat !== undefined ? colsForPx(nat + 2 * TILE_PAD[0]) : 0;
+    const wRaw = isMedia
+      ? baseW
+      : nat === undefined
+      ? baseW
+      : tile.autoW || nat <= SECTION_CONTENT_MAX
+        ? Math.max(2, fitsW)
+        : Math.max(2, Math.min(baseW, colsForPx(SECTION_CONTENT_MAX + 2 * TILE_PAD[0])));
+    // Headings never wrap: never let the box drop below the widest one-line title.
+    const headNat = headingW[tile.key];
+    const w = headNat !== undefined
+      ? Math.min(COLS, Math.max(wRaw, colsForPx(headNat + 2 * TILE_PAD[0])))
+      : wRaw;
+    const h = rowsFor(tile);
+    // Growth of a tile keeps its centre where the user placed it.
+    const anchorX = saved
+      ? saved.x + Math.round((saved.w - w) / 2)
+      : Math.floor((COLS - w) / 2);
+    const x = Math.max(0, Math.min(anchorX, COLS - w));
+    return { item: { i: tile.key, x, y: 0, w, h, static: tile.static } as GridLayoutDef[number], placed: !!saved, savedY: saved?.y ?? 0 };
+  });
+  // Timeline entries (experience/education) without a saved position share one left edge:
+  // the block is centred by its widest entry, and each entry keeps its own width.
+  const groupOf = new Map(tiles.map((t) => [t.key, t.alignGroup]));
+  const groupWidth: Partial<Record<'experience' | 'education', number>> = {};
+  for (const entry of built) {
+    const group = groupOf.get(entry.item.i);
+    if (!group || entry.placed) continue;
+    groupWidth[group] = Math.max(groupWidth[group] ?? 0, entry.item.w);
+  }
+  for (const entry of built) {
+    const group = groupOf.get(entry.item.i);
+    if (!group || entry.placed) continue;
+    entry.item.x = Math.floor((COLS - (groupWidth[group] ?? 0)) / 2);
+  }
+  const placed = placePageGridRows(built);
+  // Footer: always the last element. It is pinned directly below every other tile, and
+  // it is static, so nothing can be dragged or placed beneath it.
+  const footerKeys = new Set(tiles.filter((t) => t.fullWidth).map((t) => t.key));
+  const body = placed.filter((it) => !footerKeys.has(it.i));
+  const footers = placed.filter((it) => footerKeys.has(it.i));
+  if (footers.length === 0) return placed;
+  const bodyBottom = body.reduce((m, it) => Math.max(m, it.y + it.h), 0);
+  return [...body, ...footers.map((it) => ({ ...it, y: bodyBottom, static: true }))];
+}
+
+/**
+ * Measures every tile after each commit: pixel height (drives h) and the
+ * intrinsic max-content width (drives w). Shared by the editor grid and the
+ * static renderer so both size tiles the same way.
+ */
+export function usePageTileMeasurements(rootRef: React.RefObject<HTMLElement | null>) {
   const [heightPx, setHeightPx] = React.useState<Record<string, number>>({});
   const [naturalW, setNaturalW] = React.useState<Record<string, number>>({});
-  // Widest ONE-LINE heading (h1/h2/h3) inside each tile — the floor that
-  // keeps section titles like "Awards & Recognition" on a single line even
-  // when the tile's overall content must wrap (capped whole-section tiles).
   const [headingW, setHeadingW] = React.useState<Record<string, number>>({});
-  // ---- Snap guides (smart alignment while dragging) ----
-  // react-grid-layout has NO built-in guides, so a custom LayoutConstraint
-  // performs the magnetic snapping INSIDE RGL's drag pipeline (it receives the
-  // proposed grid cell before the move is committed), while the magenta lines
-  // are painted imperatively into a fixed pool of divs below. No React state
-  // updates mid-drag: that would push a stale layout prop back into GridLayout
-  // and fight the active drag.
-  const showGuides = usePortfolioStore((s) => s.showGuides);
-  const builderGuides = usePortfolioStore((s) => s.builderGuides);
-  const snapTargetsRef = React.useRef<{ x: SnapTarget[]; y: SnapTarget[] }>({ x: [], y: [] });
-  const snapLinesRef = React.useRef<SnapLineHit[]>([]);
-  const guidesLayerRef = React.useRef<HTMLDivElement>(null);
   // Measure every tile after each commit: pixel height (drives h) and the
-  // INTRINSIC max-content width (drives w). The probe flips the wrapper to
-  // width:max-content, reads it, and restores it within the same JS task, so
-  // the number never depends on the current box width — no freeze needed,
-  // no shrink spiral possible, and editing a tile's text re-measures it
-  // automatically. Every tile then shrinks to its true card width + the same
-  // uniform card padding, so left/right spacing is consistent everywhere.
+  // intrinsic max-content width (drives w). Same measurements as the static renderer.
   React.useEffect(() => {
-    const rootEl = containerRef.current;
+    const rootEl = rootRef.current;
     if (!rootEl) return;
     let probing = false;
     let pending = false;
@@ -920,36 +2081,267 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
     }
     return () => { dead = true; ro.disconnect(); };
   });
+  return { heightPx, naturalW, headingW };
+}
 
-  const rowsFor = (tile: PageTile) => {
-    const px = heightPx[tile.key]
-      ?? (tile.estVh / 100) * (typeof window !== 'undefined' ? window.innerHeight : 800);
-    return Math.max(4, Math.ceil((px + 2 * TILE_PAD[1] + MARGIN[1]) / (ROW_H + MARGIN[1])));
-  };
+/**
+ * Read-only page canvas: the published site and template previews. Tiles are
+ * placed at their saved positions with plain CSS (no drag engine, rulers or
+ * guides). Below 600px wide, which the container query checks, the tiles stack
+ * in the same order the editor uses on mobile.
+ */
+export function StaticPageCanvas({ sections, theme, renderSection, squishyName = null, cipherName = null, ghostName = null }: {
+  sections: PortfolioSection[];
+  theme: any;
+  renderSection: (section: PortfolioSection) => React.ReactNode;
+  squishyName?: ElasticMeshEffect | null;
+  cipherName?: CipherRevealEffect | null;
+  ghostName?: GhostTypeEffect | null;
+}) {
+  const viewMode = usePortfolioStore((state) => state.viewMode);
+  const glassSurface = usePortfolioStore((state) => state.portfolio.effects?.glassSurface);
+  const magicBento = usePortfolioStore((state) => state.portfolio.effects?.magicBento);
+  const borderGlow = usePortfolioStore((state) => state.portfolio.effects?.borderGlow);
+  const animatedContent = usePortfolioStore((state) => state.portfolio.effects?.animatedContent);
+  const electricText = usePortfolioStore((state) => state.portfolio.effects?.electricText);
+  const paperCrumpleText = usePortfolioStore((state) => state.portfolio.effects?.paperCrumpleText);
+  const fadeContent = usePortfolioStore((state) => state.portfolio.effects?.fadeContent);
+  const colorShiftActive = usePortfolioStore((state) => !!state.portfolio.effects?.mouseColorShift?.enabled);
+  const strandsSettings = usePortfolioStore((state) => state.portfolio.effects?.strands);
+  const strandsFx = strandsSettings?.enabled ? { ...DEFAULT_STRANDS, ...strandsSettings } : null;
+  const visibleSections = sections.filter((s) => s.visible !== false);
+  const tiles = buildPageTiles(visibleSections, theme, renderSection, squishyName, cipherName, ghostName);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const { heightPx, naturalW, headingW } = usePageTileMeasurements(rootRef);
+  const [canvasWidth, setCanvasWidth] = React.useState(0);
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const update = () => setCanvasWidth(el.getBoundingClientRect().width);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
-  const savedOf = (tile: PageTile): { x: number; y: number; w: number } | undefined => {
-    const section = visibleSections.find((s) => s.id === tile.sectionId);
-    const pl = (section as any)?.pageLayout as Record<string, unknown> | undefined;
-    const raw = pl?.[tile.slotKey] as { x: number; y: number; w: number } | undefined;
-    if (!raw) return undefined;
-    const ver = (pl?.v as number | undefined) ?? 1;
-    if (ver >= 4) return raw;
-    // v1: 12 cols, 8px rows + 10px gaps. v2: 24 cols, 1px rows. v3: 48 cols,
-    // 1px rows. All rescaled into the 1920-col (≈1px) grid; any full-width
-    // tile (which could never move sideways) adopts the new narrower default
-    // so it becomes draggable.
-    const scale = ver >= 3 ? 40 : ver >= 2 ? 80 : 160;
-    const oldFullWidth = raw.w * scale >= COLS;
-    const w = oldFullWidth ? tile.defaultW : Math.min(COLS, raw.w * scale);
-    const rawX = oldFullWidth ? Math.floor((COLS - w) / 2) : raw.x * scale;
-    return { x: Math.max(0, Math.min(rawX, COLS - w)), y: ver >= 2 ? raw.y : PAD + raw.y * 18, w };
-  };
+  const savedOf = (tile: PageTile) => savedTileGeometry(visibleSections.find((s) => s.id === tile.sectionId), tile);
+  const layout = layoutPageTiles({ tiles, canvasWidth, heightPx, naturalW, headingW, savedOf });
+  const placed = new Map(layout.map((item) => [item.i, item]));
+  // Type-based anchors (e.g. #contact) resolve through [data-section-type].
+  const sectionTypeById = new Map(visibleSections.map((s) => [s.id, s.type]));
+  const mobileOrder = new Map(orderMobileTiles(tiles, savedOf).map((tile, index) => [tile.key, index]));
+  const canvasHeight = layout.reduce((bottom, item) => Math.max(bottom, item.y + item.h), 0) + 2 * PAGE_PAD + PAGE_BOTTOM_SPACE;
 
-  // Convert a measured content width (px) into grid columns: k cols span
-  // k*colW + (k-1)*margin px. autoW boxes shrink to their content so the
-  // element can be dragged until its own edge touches the page edge.
+  // Hero background shapes sit behind the hero's content, as in the editor.
+  const hero = visibleSections.find((s) => s.type === 'hero') as HeroSection | undefined;
+  const heroItems = hero ? layout.filter((item) => tiles.find((t) => t.key === item.i)?.sectionId === hero.id) : [];
+  const showHeroBackdrop = !!hero && (hero.backgroundShapes?.length ?? 0) > 0 && (!!hero.backgroundValue || hero.backgroundType === 'color');
+  const heroTop = heroItems.length ? PAGE_PAD + Math.min(...heroItems.map((item) => item.y)) : PAGE_PAD;
+  const heroBottom = heroItems.length ? PAGE_PAD + Math.max(...heroItems.map((item) => item.y + item.h)) : PAGE_PAD;
+  const heroHeight = Math.max(Math.round(0.6 * PAGE_FALLBACK_VIEWPORT_H), heroBottom - heroTop);
+
+  return (
+    <div ref={rootRef} className="pb-static-root" data-device={viewMode}>
+      <div className="pb-static-canvas" style={{ position: 'relative', minHeight: '100vh', height: canvasHeight }}>
+        {!colorShiftActive && hero && hero.backgroundScope === 'section' && (
+          <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: heroTop, height: heroHeight, pointerEvents: 'none', zIndex: 0, ...heroOwnBackground(hero) }} />
+        )}
+        {showHeroBackdrop && hero && (
+          <div aria-hidden className="pb-static-backdrop" style={{ position: 'absolute', left: 0, right: 0, top: heroTop, height: heroHeight, pointerEvents: 'none', zIndex: 0 }}>
+            <div className="relative h-full">
+              <HeroPreview section={{
+                ...hero,
+                showAvatar: false, showName: false, showTitle: false,
+                showSubtitle: false, showBio: false, ctaButtons: [],
+                showPdf: false,
+                galleryImages: [], galleryVideos: [],
+                backgroundType: 'none', backgroundValue: '', backgroundOverlayOpacity: 0,
+              } as unknown as HeroSection} theme={theme} compact decorative />
+            </div>
+          </div>
+        )}
+        {hero && strandsFx && strandsFx.scope === 'section' && <HeroSectionOrb effect={strandsFx} light={isLightColor(String(theme?.colors?.background || ''))} />}
+        {tiles.map((tile) => {
+          const item = placed.get(tile.key);
+          if (!item) return null;
+          const field = tile.key.split(PAGE_KEY_SEP)[1] as 'name' | 'title' | 'subtitle' | 'bio';
+          const textBorder = electricText?.enabled && tile.sectionId === hero?.id && electricText.fields.includes(field);
+          const paperContent = paperCrumpleText?.enabled && hero && tile.sectionId === hero.id && paperCrumpleText.fields.includes(field) ? <PaperCrumpleText text={hero[field]} fallback={tile.content} /> : tile.content;
+          const borderedContent = textBorder ? <ElectricBorder color={electricText.color} borderRadius={12} theme={isLightColor(String(theme.colors.background || '')) ? 'light' : 'dark'}>{paperContent}</ElectricBorder> : paperContent;
+          const glowingContent = borderGlow?.enabled ? <BorderGlow backgroundColor="transparent" borderRadius={12}><div style={{ padding: 12 }}>{borderedContent}</div></BorderGlow> : borderedContent;
+          const decoratedContent = magicBento?.enabled ? <MagicBento items={[{ content: glowingContent }]} columns={1} rowHeight={0} intro={false} glowColor={magicBento.glowColor} theme={isLightColor(String(theme.colors.background || '')) ? 'light' : 'dark'} /> : glowingContent;
+          const content = glassSurface?.enabled ? <GlassSurface width="100%" height="auto" borderRadius={12} refraction={false} backgroundOpacity={glassSurface.backgroundOpacity} style={{ display: 'block' }}><div style={{ width: '100%', padding: 12 }}>{decoratedContent}</div></GlassSurface> : decoratedContent;
+          return (
+            <div key={tile.key} data-tk={tile.key} data-section-type={sectionTypeById.get(tile.sectionId)} className="ff-tile pb-static-tile"
+              style={{
+                ...tile.tileBg,
+                position: 'absolute',
+                zIndex: 1,
+                left: `calc(${PAGE_PAD}px + (100% - ${2 * PAGE_PAD}px) * ${item.x / PAGE_COLS})`,
+                top: PAGE_PAD + item.y,
+                width: `calc((100% - ${2 * PAGE_PAD}px) * ${item.w / PAGE_COLS})`,
+                padding: `${PAGE_TILE_PAD[1]}px ${PAGE_TILE_PAD[0]}px`,
+                borderRadius: theme.borderRadius ?? 8,
+                order: mobileOrder.get(tile.key),
+              }}>
+              {animatedContent?.enabled ? <AnimatedContent container="[data-preview-scroll]" distance={animatedContent.distance} duration={animatedContent.duration} direction={animatedContent.direction}>{fadeContent?.enabled ? <FadeContent container="[data-preview-scroll]" effect={fadeContent.effect} duration={fadeContent.duration}>{content}</FadeContent> : content}</AnimatedContent> : fadeContent?.enabled ? <FadeContent container="[data-preview-scroll]" effect={fadeContent.effect} duration={fadeContent.duration}>{content}</FadeContent> : content}
+            </div>
+          );
+        })}
+      </div>
+      <style>{PAGE_TILE_CSS}</style>
+    </div>
+  );
+}
+
+const PAGE_TILE_CSS = `
+  .pb-static-root { container-type: inline-size; width: 100%; }
+  .pb-static-root .ff-tile section { padding: 0 !important; min-height: 0 !important; background: transparent !important; }
+  .pb-static-root .ff-tile section div { min-height: 0 !important; }
+  .pb-static-root .ff-tile section > div[class*="max-w-"], .pb-static-root .ff-tile section > div > div[class*="max-w-"] { max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .pb-static-root .ff-tile h1, .pb-static-root .ff-tile h2 { white-space: nowrap; }
+  .pb-static-root .ff-tile .ff-cta-row { flex-wrap: nowrap !important; }
+  .pb-static-root .ff-tile .ff-cta-row > a { flex-shrink: 0; }
+  @container (max-width: 599px) {
+    .pb-static-canvas { height: auto !important; min-height: 0 !important; display: flex; flex-direction: column; padding: 16px; }
+    .pb-static-canvas > .pb-static-backdrop { display: none; }
+    .pb-static-canvas > .pb-static-tile { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; min-width: 0; overflow-wrap: anywhere; }
+    .pb-static-canvas .ff-tile h1, .pb-static-canvas .ff-tile h2 { white-space: normal; }
+    .pb-static-canvas .ff-tile :not(h1):not(h2)[style*="--desktop-text-size"] { font-size: min(var(--desktop-text-size), max(1rem, calc(var(--desktop-text-size) * .8)), 2rem) !important; }
+    .pb-static-canvas .ff-tile h1 { font-size: min(var(--desktop-text-size, 3rem), max(1rem, calc(var(--desktop-text-size, 3rem) * .75)), 2.5rem) !important; line-height: 1.2; }
+    .pb-static-canvas .ff-tile h2 { font-size: min(var(--desktop-text-size, 1.5rem), max(1rem, calc(var(--desktop-text-size, 1.5rem) * .8)), 2rem) !important; line-height: 1.25; }
+    .pb-static-canvas .ff-tile [data-hero-pdf] { width: 100% !important; max-width: 100%; }
+    .pb-static-canvas .ff-tile [data-hero-pdf-card] { margin-top: 0 !important; transform: none !important; }
+    .pb-static-canvas .ff-tile .ff-cta-row { flex-wrap: wrap !important; }
+    .pb-static-canvas .ff-tile .ff-cta-row > a { max-width: 100%; white-space: normal; }
+    .pb-static-canvas .ff-tile img, .pb-static-canvas .ff-tile video, .pb-static-canvas .ff-tile iframe { max-width: 100%; }
+    .pb-static-canvas .ff-tile div { max-width: 100%; min-width: 0; }
+    .pb-static-canvas .ff-tile .grid { grid-template-columns: minmax(0, 1fr) !important; }
+    .pb-static-canvas .ff-tile .gallery-image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .pb-static-canvas .ff-tile .gallery-image-grid[data-single-column="true"] { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas { height: auto !important; min-height: 0 !important; display: flex; flex-direction: column; padding: 16px; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas > .pb-static-backdrop { display: none; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas > .pb-static-tile { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; min-width: 0; overflow-wrap: anywhere; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile h1, .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile h2 { white-space: normal; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile :not(h1):not(h2)[style*="--desktop-text-size"] { font-size: min(var(--desktop-text-size), max(1rem, calc(var(--desktop-text-size) * .8)), 2rem) !important; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile h1 { font-size: min(var(--desktop-text-size, 3rem), max(1rem, calc(var(--desktop-text-size, 3rem) * .75)), 2.5rem) !important; line-height: 1.2; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile h2 { font-size: min(var(--desktop-text-size, 1.5rem), max(1rem, calc(var(--desktop-text-size, 1.5rem) * .8)), 2rem) !important; line-height: 1.25; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile [data-hero-pdf] { width: 100% !important; max-width: 100%; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile [data-hero-pdf-card] { margin-top: 0 !important; transform: none !important; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile .ff-cta-row { flex-wrap: wrap !important; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile .ff-cta-row > a { max-width: 100%; white-space: normal; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile img, .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile video, .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile iframe { max-width: 100%; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile div { max-width: 100%; min-width: 0; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile .grid { grid-template-columns: minmax(0, 1fr) !important; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile .gallery-image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .pb-static-root[data-device="tablet"] .pb-static-canvas .ff-tile .gallery-image-grid[data-single-column="true"] { grid-template-columns: minmax(0, 1fr) !important; }
+  /* tablet frame is a fixed 768px, so it always gets the single-column reflow */
+`;
+
+export function PageFreeFormCanvas({ sections, theme, renderSection, squishyName = null, cipherName = null, ghostName = null }: {
+  sections: PortfolioSection[];
+  theme: any;
+  renderSection: (section: PortfolioSection) => React.ReactNode;
+  squishyName?: ElasticMeshEffect | null;
+  cipherName?: CipherRevealEffect | null;
+  ghostName?: GhostTypeEffect | null;
+}) {
+  const { updateSection, selectElement } = usePortfolioStore();
+  const strandsSettings = usePortfolioStore((state) => state.portfolio.effects?.strands);
+  const strandsFx = strandsSettings?.enabled ? { ...DEFAULT_STRANDS, ...strandsSettings } : null;
+  const visibleSections = sections.filter((s) => s.visible !== false);
+
+  // ===== Grid engine (react-grid-layout, FREE mode) =====
+  // Tiles live on a 1920-column × 1px-row grid: one column ≈ one CSS pixel
+  // (~0.98px at a 1920px canvas), so dragging moves elements in 1px steps on
+  // BOTH axes instead of jumping whole fat columns. Layouts are stored in
+  // column units (pageLayout v4) and scale proportionally with canvas width,
+  // exactly like the old 48-col grid (v3) did. Compaction is off and overlap
+  // is allowed (freePageCompactor), so a tile lands EXACTLY where you drop it
+  // — anywhere on the page, including on top of other tiles. Nothing else
+  // moves.
+  const COLS = 1920;
+  const ROW_H = 1;                                   // 1px per row → pixel-free vertical placement
+  const MARGIN: readonly [number, number] = [0, 0];  // no gaps: the user controls spacing by placing tiles
+  const PAD = 16;
+  // Uniform purple-card padding painted on every tile box [horizontal,
+  // vertical]. The grid box = content + this padding, so every element on the
+  // canvas gets the identical breathing room regardless of section type.
+  const TILE_PAD: readonly [number, number] = [20, 16];
+  // Growth cap for whole-section tiles: the published design never lets
+  // section content get wider than max-w-6xl (1152px). Without this cap the
+  // max-content probe would stretch a 3-card grid into one giant line.
+  const SECTION_CONTENT_MAX = 1152;
+
+  const previewMode = usePortfolioStore((s) => s.previewMode);
+  const colorShiftActive = usePortfolioStore((s) => !!s.portfolio.effects?.mouseColorShift?.enabled);
+  const { width: canvasWidth, mounted, containerRef } = useContainerWidth();
+  const mobileLayout = mounted && canvasWidth > 0 && canvasWidth < 600;
+
+  // Click-to-select: react-grid-layout v2's drag engine retargets the mouseup
+  // away from the tile element, so a per-tile React onMouseUp never fires for
+  // plain clicks (dragging still works). Catch the click at the document level
+  // instead: mousedown records the real tile under the cursor, mouseup selects
+  // it only when the cursor barely moved — movement means it was a drag, which
+  // the grid already handles.
+  const clickSelSectionsRef = React.useRef(visibleSections);
+  clickSelSectionsRef.current = visibleSections;
+  React.useEffect(() => {
+    if (previewMode) return;
+    let hitTile: HTMLElement | null = null;
+    let downX = 0;
+    let downY = 0;
+    const onDown = (e: MouseEvent) => {
+      const el = e.target as Element | null;
+      hitTile = el && el.closest ? (el.closest('[data-tk]') as HTMLElement | null) : null;
+      if (hitTile && hitTile.hasAttribute('data-no-select')) hitTile = null;
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+    const onUp = (e: MouseEvent) => {
+      const tile = hitTile;
+      hitTile = null;
+      if (!tile || Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) return;
+      const tk = tile.getAttribute('data-tk') || '';
+      const sep = tk.indexOf('||');
+      if (sep < 0) return;
+      const section = clickSelSectionsRef.current.find((s) => String(s.id) === tk.slice(0, sep));
+      if (section) selectElement(section.id, tk.slice(sep + 2));
+    };
+    document.addEventListener('mousedown', onDown, true);
+    document.addEventListener('mouseup', onUp, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown, true);
+      document.removeEventListener('mouseup', onUp, true);
+    };
+  }, [previewMode, selectElement]);
+
+  const tiles = buildPageTiles(visibleSections, theme, renderSection, squishyName, cipherName, ghostName);
+
+  // Content-driven tile heights (px) via ResizeObserver per tile, plus the
+  // natural (shrink-to-fit) width of each tile's content — autoW tiles size
+  // their grid box to that width so they can be dragged near the page edges.
+  const { heightPx, naturalW, headingW } = usePageTileMeasurements(containerRef);
+  // ---- Snap guides (smart alignment while dragging) ----
+  // react-grid-layout has NO built-in guides, so a custom LayoutConstraint
+  // performs the magnetic snapping INSIDE RGL's drag pipeline (it receives the
+  // proposed grid cell before the move is committed), while the magenta lines
+  // are painted imperatively into a fixed pool of divs below. No React state
+  // updates mid-drag: that would push a stale layout prop back into GridLayout
+  // and fight the active drag.
+  const showGuides = usePortfolioStore((s) => s.showGuides);
+  const builderGuides = usePortfolioStore((s) => s.builderGuides);
+  // The "Snap Guides" switch in the editor stores its flag on the hero section.
+  // When it is off, the page canvas neither snaps nor paints guide lines.
+  const snapOn = usePortfolioStore((s) => s.portfolio.sections.find((x) => x.type === 'hero')?.snapEnabled !== false);
+  const snapTargetsRef = React.useRef<{ x: SnapTarget[]; y: SnapTarget[] }>({ x: [], y: [] });
+  const snapLinesRef = React.useRef<SnapLineHit[]>([]);
+  const guidesLayerRef = React.useRef<HTMLDivElement>(null);
+
+  const savedOf = (tile: PageTile) => savedTileGeometry(visibleSections.find((s) => s.id === tile.sectionId), tile);
+
   const colStepPx = canvasWidth > 0 ? (canvasWidth - 2 * PAD - (COLS - 1) * MARGIN[0]) / COLS + MARGIN[0] : 1;
-  const colsForPx = (px: number) => Math.max(2, Math.min(COLS, Math.ceil((px + MARGIN[0]) / colStepPx)));
 
   // Paint magenta snap lines into the fixed pool of divs (see guidesLayer
   // below). axis 'x' = vertical line at left=pos; axis 'y' = horizontal line
@@ -981,6 +2373,7 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
   // visible — the guides from the store (converted from the ruler's document-%
   // space, same math the old useFreeFormDrag hook used).
   const collectSnapTargets = (dragKey: string) => {
+    if (!snapOn) { snapTargetsRef.current = { x: [], y: [] }; return; }
     const root = containerRef.current;
     if (!root) return;
     const rect = root.getBoundingClientRect();
@@ -1019,12 +2412,17 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
   // so it also clamps x/y to the grid. Both axes are ~1px (1920 cols, 1px
   // rows), so every snap lands dead-on the guide line — the correction is a
   // pixel at most, never a visible jump.
+  const footerKeyList = tiles.filter((t) => t.fullWidth).map((t) => t.key);
   const smartSnapConstraint = {
     name: 'smart-snap',
     constrainPosition(item: { w: number; h: number }, xIn: number, yIn: number) {
       const lines: SnapLineHit[] = [];
       let x = Math.max(0, Math.min(COLS - item.w, Math.round(xIn)));
       let y = Math.max(0, Math.round(yIn));
+      // Nothing may go below the footer: a dragged tile stops at the footer's top edge.
+      const footerTop = layout.filter((it) => footerKeyList.includes(it.i)).reduce((m, it) => Math.min(m, it.y), Infinity);
+      if (Number.isFinite(footerTop)) y = Math.max(0, Math.min(y, footerTop - item.h));
+      if (!snapOn) { snapLinesRef.current = []; return { x, y }; }
       const rw = item.w * colStepPx - MARGIN[0];
       const rh = item.h; // ROW_H=1 + MARGIN[1]=0 → 1 grid row = 1px
       const canvasH = containerRef.current?.getBoundingClientRect().height ?? 0;
@@ -1079,63 +2477,13 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
           lines.push({ axis: 'y', pos: b.t.v, start: Math.min(leftNow, b.t.lo), end: Math.max(leftNow + rw, b.t.hi), kind: b.t.kind });
         }
       }
+      if (Number.isFinite(footerTop)) y = Math.max(0, Math.min(y, footerTop - item.h));
       snapLinesRef.current = lines;
       return { x, y };
     },
   };
 
-  // Build the layout from saved positions and measured tile heights. Colliding
-  // tiles move down, and new tiles start below the saved layout.
-  const layout: GridLayoutDef = (() => {
-    const built = tiles.map((tile) => {
-      const saved = savedOf(tile);
-      // Every tile's grid box HUGS its measured content: the intrinsic
-      // max-content width (+ the uniform card padding) IS the box width.
-      // Content whose ONE-LINE width fits the published design's max
-      // (max-w-6xl = 1152px) — titles, labels, cards, short rows — always
-      // gets exactly that width, so a title like "What I do" can never be
-      // squeezed into wrapping by a stale saved width, a re-render, or a
-      // canvas resize. Only content that genuinely needs to wrap (paragraphs,
-      // multi-card grids whose max-content exceeds the cap) keeps the old
-      // shrink-only rule inside the cap, respecting widths the user chose.
-      // Near the page edges RGL clamps x so the box stays on canvas.
-      const nat = canvasWidth > 0 ? naturalW[tile.key] : undefined;
-      // The PDF reader always occupies the full canvas width — its content is
-      // %-based (hug-measurement collapses it) and it must stay far wider than
-      // the 1152px text cap to be readable. Stale saved widths are ignored.
-      const isMedia = ['pdf', 'galleryImages', 'galleryVideos'].includes(tile.slotKey);
-      const baseW = isMedia
-        ? Math.min(COLS, tile.defaultW)
-        : Math.max(1, Math.min(COLS, saved?.w ?? tile.defaultW));
-      const fitsW = nat !== undefined ? colsForPx(nat + 2 * TILE_PAD[0]) : 0;
-      const wRaw = isMedia
-        ? baseW
-        : nat === undefined
-        ? baseW
-        : tile.autoW || nat <= SECTION_CONTENT_MAX
-          ? Math.max(2, fitsW)
-          : Math.max(2, Math.min(baseW, colsForPx(SECTION_CONTENT_MAX + 2 * TILE_PAD[0])));
-      // Headings never wrap: never let the box drop below the widest
-      // one-line title inside the tile (only if the canvas can actually
-      // hold it — near the borders / tiny canvases still wrap, as intended).
-      const headNat = headingW[tile.key];
-      const w = headNat !== undefined
-        ? Math.min(COLS, Math.max(wRaw, colsForPx(headNat + 2 * TILE_PAD[0])))
-        : wRaw;
-      const h = rowsFor(tile);
-      // Content-driven width growth (e.g. adding a 3rd CTA button) must keep
-      // the tile's CENTER where the user placed it. Pinning the left edge
-      // would expand the box only rightward and shove the button row out of
-      // alignment with the neighbouring name/title tiles. saved.w == w for
-      // everything but a resize, so placements are untouched otherwise.
-      const anchorX = saved
-        ? saved.x + Math.round((saved.w - w) / 2)
-        : Math.floor((COLS - w) / 2);
-      const x = Math.max(0, Math.min(anchorX, COLS - w));
-      return { item: { i: tile.key, x, y: 0, w, h, static: tile.static } as GridLayoutDef[number], placed: !!saved, savedY: saved?.y ?? 0 };
-    });
-    return placePageGridRows(built);
-  })();
+  const layout = layoutPageTiles({ tiles, canvasWidth, heightPx, naturalW, headingW, savedOf });
 
   // Hero background = absolutely-positioned backdrop BEHIND the grid (grid
   // tiles can't overlap, so it can't be a tile itself). It spans the vertical
@@ -1163,6 +2511,7 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
     const layerStyle: React.CSSProperties = {
       position: 'absolute', left: 0, right: 0, top: topPx, height: heightPx,
       pointerEvents: 'none', zIndex: 0,
+      ...(!colorShiftActive && hero.backgroundScope === 'section' ? heroOwnBackground(hero) : {}),
     };
     const hasFlowExtras = (hero.backgroundShapes?.length ?? 0) > 0;
     return (
@@ -1205,10 +2554,23 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
     }
   };
 
+  const sectionTypeById = new Map(visibleSections.map((s) => [s.id, s.type]));
+
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%', minHeight: '100vh' }}>
-      {heroBackdrop}
-      {mounted && canvasWidth > 0 && (
+      {!mobileLayout && heroBackdrop}
+      {strandsFx && strandsFx.scope === 'section' && <HeroSectionOrb effect={strandsFx} light={isLightColor(String(theme?.colors?.background || ''))} />}
+      {mobileLayout ? (
+        <div className="ff-mobile-page" style={{ position: 'relative', zIndex: 1, padding: '16px' }}>
+          {orderMobileTiles(tiles, savedOf).map(tile => (
+            <div key={tile.key} data-tk={tile.key} data-section-type={sectionTypeById.get(tile.sectionId)} className="ff-tile"
+              style={{ ...tile.tileBg, padding: `${TILE_PAD[1]}px ${TILE_PAD[0]}px`, borderRadius: theme.borderRadius ?? 8 }}
+              onClick={() => { if (!previewMode && tile.slotKey !== 'pdf') selectElement(tile.sectionId, tile.slotKey); }}>
+              {tile.content}
+            </div>
+          ))}
+        </div>
+      ) : mounted && canvasWidth > 0 && (
         <div style={{ position: 'relative', zIndex: 1 }}>
         <GridLayout
           width={canvasWidth}
@@ -1244,6 +2606,7 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
             <div
               key={tile.key}
               data-tk={tile.key}
+              data-section-type={sectionTypeById.get(tile.sectionId)}
               data-no-select={tile.slotKey === 'pdf' ? '' : undefined}
               className={cn('ff-tile', !previewMode && tile.slotKey !== 'pdf' && 'cursor-move')}
               style={{ ...tile.tileBg, padding: `${TILE_PAD[1]}px ${TILE_PAD[0]}px`, borderRadius: theme.borderRadius ?? 8 }}
@@ -1276,10 +2639,28 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
         .ff-tile h1, .ff-tile h2 { white-space: nowrap; }
         .ff-tile .ff-cta-row { flex-wrap: nowrap !important; }
         .ff-tile .ff-cta-row > a { flex-shrink: 0; }
+        .ff-mobile-page .ff-tile { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+        .ff-mobile-page .ff-tile h1, .ff-mobile-page .ff-tile h2 { white-space: normal; }
+        .ff-mobile-page .ff-tile :not(h1):not(h2)[style*="--desktop-text-size"] { font-size: min(var(--desktop-text-size), max(1rem, calc(var(--desktop-text-size) * .8)), 2rem) !important; }
+        .ff-mobile-page .ff-tile h1 { font-size: min(var(--desktop-text-size, 3rem), max(1rem, calc(var(--desktop-text-size, 3rem) * .75)), 2.5rem) !important; line-height: 1.2; }
+        .ff-mobile-page .ff-tile h2 { font-size: min(var(--desktop-text-size, 1.5rem), max(1rem, calc(var(--desktop-text-size, 1.5rem) * .8)), 2rem) !important; line-height: 1.25; }
+        .ff-mobile-page [data-hero-pdf] { width: 100% !important; max-width: 100%; }
+        .ff-mobile-page [data-hero-pdf-card] { margin-top: 0 !important; transform: none !important; }
+        .ff-mobile-page .ff-tile .ff-cta-row { flex-wrap: wrap !important; }
+        .ff-mobile-page .ff-tile .ff-cta-row > a { max-width: 100%; white-space: normal; }
+        .ff-mobile-page .ff-tile img, .ff-mobile-page .ff-tile video, .ff-mobile-page .ff-tile iframe { max-width: 100%; }
+        .ff-mobile-page .ff-tile div { max-width: 100%; min-width: 0; }
+        .ff-mobile-page .ff-tile .grid { grid-template-columns: minmax(0, 1fr) !important; }
+        .ff-mobile-page .ff-tile .gallery-image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .ff-mobile-page .ff-tile .gallery-image-grid[data-single-column="true"] { grid-template-columns: minmax(0, 1fr) !important; }
         /* During a tile drag every iframe (PDF viewers, embeds) disappears:
            they re-rasterize expensively under movement and swallow the release
            mouseup, which strands the drag placeholder on the canvas. */
         .ff-canvas-dragging iframe { visibility: hidden; }
+        /* react-grid-layout's drop placeholder paints a red 20% box over the
+           dragged element's slot (it reads as purple on the gradients). The
+           element itself already shows the drag, so hide the placeholder. */
+        .react-grid-layout .react-grid-placeholder { opacity: 0 !important; background: transparent !important; }
       `}</style>
       {/* Snap guide lines — hidden except while dragging (paintGuides writes
           their style directly, no React state, so the grid never re-renders
@@ -1294,10 +2675,11 @@ export function PageFreeFormCanvas({ sections, theme, renderSection }: {
 }
 
 // ============ HERO ============
-export function HeroPreview({ section, theme, useLandingBackground = false, compact = false, decorative = false }: { section: HeroSection; theme: any; useLandingBackground?: boolean; compact?: boolean; decorative?: boolean }) {
+export function HeroPreview({ section, theme, useLandingBackground = false, compact = false, decorative = false, squishyName = null, cipherName = null, ghostName = null }: { section: HeroSection; theme: any; useLandingBackground?: boolean; compact?: boolean; decorative?: boolean; squishyName?: ElasticMeshEffect | null; cipherName?: CipherRevealEffect | null; ghostName?: GhostTypeEffect | null }) {
   const orderedGalleryImages = useGalleryOrder(section.galleryImages, section.galleryGridCols || 2);
   const { updateSection, selectElement } = usePortfolioStore();
   const previewMode = usePortfolioStore((s) => s.previewMode);
+  const hoverVideoEnabled = usePortfolioStore((s) => s.portfolio.effects?.hoverVideoPlayer?.enabled === true);
   const sectionRef = React.useRef<HTMLElement>(null);
   const elementRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
   const canvasRef = React.useRef<HTMLDivElement>(null);
@@ -1308,7 +2690,8 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
 
   // With a switching page background the reel paints the whole page behind every
   // section, so the hero surface itself has to stay clear of its own background.
-  const pageReelActive = getPageBackgroundMode(section) === 'sequence';
+  const colorShiftActive = usePortfolioStore((s) => !!s.portfolio.effects?.mouseColorShift?.enabled);
+  const pageReelActive = colorShiftActive || getPageBackgroundMode(section) === 'sequence';
 
   const bgStyle = pageReelActive ? {} : section.backgroundType === 'gradient' || section.backgroundType === 'color'
     ? { background: section.backgroundValue }
@@ -1326,7 +2709,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
     ? { position: 'absolute' as const, inset: 0, backgroundColor: `rgba(0,0,0,${section.backgroundOverlayOpacity / 100})`, pointerEvents: 'none' as const }
     : {};
 
-  const avatarSizeClasses = { small: 'w-20 h-20', medium: 'w-32 h-32', large: 'w-48 h-48' };
+  const avatarSizeClasses = { small: 'w-20 h-20', medium: 'w-32 h-32', large: 'w-36 h-36 @min-[768px]:w-48 @min-[768px]:h-48' };
 
   // Get avatar shape class
   const getAvatarShapeClass = () => {
@@ -1757,7 +3140,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const [fullscreenImage, setFullscreenImage] = React.useState<string | null>(null);
+  const [fullscreenImage, setFullscreenImage] = React.useState<{ url: string; caption?: string } | null>(null);
   const [fullscreenVideo, setFullscreenVideo] = React.useState<GalleryVideo | null>(null);
 
   // Close fullscreen image/video on Escape key
@@ -1858,22 +3241,34 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
 
         <div className="relative z-10 flex flex-col items-center gap-4 max-w-[100%] w-full">
           {section.showAvatar !== false && section.avatar && (
-            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg', getAvatarShapeClass())} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            <OrbitStage effect={orbitFor('avatar')} urls={(section.galleryImages || []).map(img => img.url)}>
+            <ElectricFrame effect={electricBorderFor('avatar')}>
+            <PixelSwapPhoto effect={pixelSwapFor('avatar')} firstSrc={section.avatar} swapSrc={section.avatarSwapImage} alt={section.name} aspectRatio="1 / 1" rootClassName={getAvatarShapeClass()} rootStyle={getAvatarSize().style}>
+            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg', getAvatarShapeClass())} dataAttributes={halftonePhotoAttrs('avatar', section.avatar)} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            </PixelSwapPhoto>
+            </ElectricFrame>
+            </OrbitStage>
           )}
-          {section.showName !== false && (
-            <h1 className="text-4xl md:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.name} textStyles={section.textStyles?.name} /></h1>
-          )}
+          {section.showName !== false && (squishyName && section.name ? (
+            <SquishyName name={section.name} config={squishyName} theme={theme} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : cipherName && section.name ? (
+            <ScrambleName name={section.name} config={cipherName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : ghostName && section.name ? (
+            <GhostName name={section.name} config={ghostName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : (
+            <h1 className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.name} textStyles={section.textStyles?.name} /></h1>
+          ))}
           {section.showTitle !== false && (
             section.typingWords && section.typingWords.length > 0 ? (
-              <h2 className="text-xl md:text-2xl font-medium" style={getTextStyle(section.textStyles, 'title', { color: '#000000' })}>
+              <h2 className="text-xl @min-[768px]:text-2xl font-medium" style={getTextStyle(section.textStyles, 'title', { color: theme.colors.text })}>
                 <TypingAnimation words={section.typingWords} typeSpeed={100} deleteSpeed={50} delayBetween={2000} />
               </h2>
             ) : (
-              <h2 className="text-xl md:text-2xl font-medium" style={getTextStyle(section.textStyles, 'title', { color: '#000000' })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
+              <h2 className="text-xl @min-[768px]:text-2xl font-medium" style={getTextStyle(section.textStyles, 'title', { color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
             )
           )}
           {section.showSubtitle !== false && (
-            <p className="text-lg" style={getTextStyle(section.textStyles, 'subtitle', { color: '#000000' })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>
+            <p className="text-lg" style={getTextStyle(section.textStyles, 'subtitle', { color: theme.colors.text })}>{section.subtitleTypingWords && section.subtitleTypingWords.length > 0 ? <TypingAnimation words={section.subtitleTypingWords} typeSpeed={100} deleteSpeed={50} delayBetween={2000} /> : <AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} />}</p>
           )}
           {section.showBio !== false && (
             <p className="text-base" style={getTextStyle(section.textStyles, 'bio', { color: theme.colors.text })}><AnimatedText text={section.bio} textStyles={section.textStyles?.bio} /></p>
@@ -1881,14 +3276,12 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           {section.ctaButtons && section.ctaButtons.length > 0 && (
             <div className="ff-cta-row flex flex-wrap justify-center gap-4 mt-4">
               {section.ctaButtons.map((btn) => (
-                <a key={btn.id} href={btn.link}
+                <a key={btn.id} href={safeHref(btn.link)}
                   className={cn('inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all hover:opacity-90',
                     btn.variant === 'primary' && 'text-white',
                     btn.variant === 'outline' && 'border-2',
                     btn.variant === 'secondary' && 'text-white')}
-                  style={btn.variant === 'primary' ? { backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }
-                    : btn.variant === 'outline' ? { borderColor: theme.colors.primary, color: theme.colors.primary, borderRadius: theme.borderRadius }
-                    : { backgroundColor: theme.colors.secondary, borderRadius: theme.borderRadius }}
+                  style={buttonShapeStyle(theme, btn.variant)}
                   onClick={(e) => scrollToAnchor(e, btn.link)}>
                   {btn.label}
                   <ArrowRight className="w-4 h-4" />
@@ -1897,11 +3290,78 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
             </div>
           )}
           {/* PDF Reader — after CTA, before gallery, clearly within the hero section */}
-          <HeroPdfReader section={section} onMove={previewMode ? undefined : offset => updateSection(section.id, { pdf: { ...section.pdf!, offset } })} />
+          <HeroPdfReader section={section} titleColor={theme.colors.text} onMove={previewMode ? undefined : offset => updateSection(section.id, { pdf: { ...section.pdf!, offset } })} />
           {section.galleryImages && section.galleryImages.length > 0 && (
             <div className="w-full mt-4 flex justify-center">
+              {extraGalleryFor(orderedGalleryImages.length) ? <ExtraGallery images={orderedGalleryImages} onSelect={(url, caption) => setFullscreenImage({ url, caption })} /> : carouselFor(orderedGalleryImages.length) ? (
+                <CircularStage
+                  effect={carouselFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  background={String(theme?.colors?.background || '')}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : flexFor(orderedGalleryImages.length) ? (
+                <FlexStage
+                  effect={flexFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : spiralFor(orderedGalleryImages.length) ? (
+                <SpiralStage
+                  effect={spiralFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : depthFor(orderedGalleryImages.length) ? (
+                <DepthStage
+                  effect={depthFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : accordionFor(orderedGalleryImages.length) ? (
+                <AccordionStage
+                  effect={accordionFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : scrollStackFor(orderedGalleryImages.length) ? (
+                <StackStage
+                  effect={scrollStackFor(orderedGalleryImages.length)!}
+                  images={orderedGalleryImages}
+                  onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                />
+              ) : orbitFor('gallery') ? (
+                <OrbitStage effect={orbitFor('gallery')} urls={orderedGalleryImages.map(img => img.url)} target="gallery" />
+              ) : (
+              <GalleryParticleIntro images={orderedGalleryImages} enabled={!!section.galleryParticleIntro} columns={section.galleryGridCols || 2}>
+              {section.galleryBrowseLightbox ? (
+                <GalleryVerticalDeck items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryCoverflow ? (
+                <GalleryCoverflow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.gallerySlideshow ? (
+                <GallerySlideshow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryExpandCards ? (
+                <GalleryExpandCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryStaggerReveal ? (
+                <GalleryStaggerReveal items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryTiltedCards ? (
+                <GalleryTiltedCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryFlyingPosters ? (
+                <GalleryFlyingPosters items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryCardSwap ? (
+                <GalleryCardSwap items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryElasticScrubber ? (
+                <GalleryElasticScrubber items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryInfiniteMenu ? (
+                <GalleryInfiniteMenu items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryBounceCards ? (
+                <GalleryBounceCards items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryFlipCards ? (
+                <GalleryFlipCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : (
               <div
-                className="grid gap-6"
+                className="gallery-image-grid grid gap-6"
+                data-single-column={(section.galleryGridCols || 2) === 1}
                 style={{
                   gridTemplateColumns: `repeat(${section.galleryGridCols || 2}, minmax(0, 1fr))`,
                   maxWidth: '1136px',
@@ -1913,23 +3373,30 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
                   return (
                     <div
                       key={img.id}
-                      className="relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg"
-                      onClick={() => setFullscreenImage(img.url)}
+                      data-double-tap className={cn('relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg', galleryTargetLockable(section) && 'cursor-target')}
+                      data-cursor-label={galleryTargetLockable(section) ? (img.caption || 'View photo') : undefined}
+                      ref={galleryTileRef(!!section.galleryTileHover, !!section.galleryBlurIn && usePortfolioStore.getState().portfolio.motion?.enabled !== false)}
+                      onClick={() => setFullscreenImage({ url: img.url, caption: img.caption })}
                     >
+                      <ElectricFrame effect={electricBorderFor('gallery')}>
+                      <PixelSwapPhoto gallery effect={pixelSwapFor('gallery')} firstSrc={img.url} swapSrc={img.swapImage} alt={img.caption || 'Gallery'} aspectRatio={img.naturalWidth && img.naturalHeight ? `${img.naturalWidth} / ${img.naturalHeight}` : undefined}>
                       <OptimizedImage
                         src={img.url}
+                        dataAttributes={halftonePhotoAttrs('gallery', img.url)}
                         alt={img.caption || 'Gallery'}
                         className="block w-full h-auto"
                       />
-                      {img.caption && (
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                          {img.caption}
-                        </div>
-                      )}
+                      </PixelSwapPhoto>
+                      </ElectricFrame>
+                      <PhotoLikeBar />
+                      <GalleryTileCaptionHover img={img} showDescription={showImageDescription(section, img)} />
                     </div>
                   );
                 })}
               </div>
+              )}
+              </GalleryParticleIntro>
+              )}
             </div>
           )}
           {section.galleryVideos && section.galleryVideos.length > 0 && (
@@ -1944,9 +3411,9 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
               >
                 {section.galleryVideos.map((video) => (
                   <div key={video.id} className="relative group rounded-lg overflow-hidden bg-gray-900 aspect-video">
-                    {video.type === 'youtube' ? (
+                    {hoverVideoEnabled && video.type === 'uploaded' ? <HoverVideoPlayer videoSrc={safeEmbedUrl(video.url)} muted enableControls className="h-full w-full" /> : video.type === 'youtube' ? (
                       <iframe
-                        src={video.url}
+                        src={safeEmbedUrl(video.url)}
                         className="w-full h-full"
                         allowFullScreen
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -1954,7 +3421,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
                       />
                     ) : video.type === 'vimeo' ? (
                       <iframe
-                        src={video.url}
+                        src={safeEmbedUrl(video.url)}
                         className="w-full h-full"
                         allowFullScreen
                         allow="autoplay; fullscreen; picture-in-picture"
@@ -1962,7 +3429,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
                       />
                     ) : (
                       <video className="w-full h-full object-cover" controls>
-                        <source src={video.url} type="video/mp4" />
+                        <source src={safeEmbedUrl(video.url)} type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
                     )}
@@ -1980,32 +3447,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           </div>
         )}
 
-        {fullscreenImage && (
-          <div
-            className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
-            onClick={() => setFullscreenImage(null)}
-          >
-            <div className="relative max-w-4xl max-h-screen">
-              <OptimizedImage
-                src={fullscreenImage}
-                alt="Fullscreen"
-                className="max-w-full max-h-screen object-contain"
-                width={1200}
-                height={800}
-              />
-              <button
-                className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors"
-                onClick={() => setFullscreenImage(null)}
-                title="Close"
-              >
-                <X className="w-8 h-8" />
-              </button>
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-sm">
-                Click anywhere to close
-              </div>
-            </div>
-          </div>
-        )}
+        <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} items={orderedGalleryImages} onNavigate={section.galleryBrowseLightbox || section.galleryCoverflow ? (item) => setFullscreenImage({ url: item.url, caption: item.caption }) : undefined} axis={section.galleryCoverflow && !section.galleryBrowseLightbox ? 'horizontal' : 'vertical'} />
       </section>
     );
   }
@@ -2169,7 +3611,13 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
             }}
             title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           >
-            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg pointer-events-none', getAvatarShapeClass())} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            <OrbitStage effect={orbitFor('avatar')} urls={(section.galleryImages || []).map(img => img.url)}>
+            <ElectricFrame effect={electricBorderFor('avatar')}>
+            <PixelSwapPhoto effect={pixelSwapFor('avatar')} firstSrc={section.avatar} swapSrc={section.avatarSwapImage} alt={section.name} aspectRatio="1 / 1" rootClassName={getAvatarShapeClass()} rootStyle={getAvatarSize().style}>
+            <OptimizedImage src={section.avatar} alt={section.name} className={cn('object-cover border-4 border-white shadow-lg pointer-events-none', getAvatarShapeClass())} dataAttributes={halftonePhotoAttrs('avatar', section.avatar)} style={getAvatarSize().style} width={getAvatarSize().width} height={getAvatarSize().height} />
+            </PixelSwapPhoto>
+            </ElectricFrame>
+            </OrbitStage>
           </div>
         )}
 
@@ -2182,7 +3630,15 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
             onTouchStart={(e) => handleTouchStart(e, 'name')}
             title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           >
-            <h1 className="text-4xl md:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.name} textStyles={section.textStyles?.name} /></h1>
+            {squishyName && section.name ? (
+            <SquishyName name={section.name} config={squishyName} theme={theme} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : cipherName && section.name ? (
+            <ScrambleName name={section.name} config={cipherName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : ghostName && section.name ? (
+            <GhostName name={section.name} config={ghostName} className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })} />
+          ) : (
+            <h1 className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold whitespace-nowrap" style={getTextStyle(section.textStyles, 'name', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.name} textStyles={section.textStyles?.name} /></h1>
+          )}
           </div>
         )}
 
@@ -2195,11 +3651,11 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
             title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           >
             {section.typingWords && section.typingWords.length > 0 ? (
-              <h2 className="text-xl md:text-2xl font-medium whitespace-nowrap" style={getTextStyle(section.textStyles, 'title', { color: '#000000' })}>
+              <h2 className="text-xl @min-[768px]:text-2xl font-medium whitespace-nowrap" style={getTextStyle(section.textStyles, 'title', { color: theme.colors.text })}>
                 <TypingAnimation words={section.typingWords} typeSpeed={100} deleteSpeed={50} delayBetween={2000} />
               </h2>
             ) : (
-              <h2 className="text-xl md:text-2xl font-medium whitespace-nowrap" style={getTextStyle(section.textStyles, 'title', { color: '#000000' })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
+              <h2 className="text-xl @min-[768px]:text-2xl font-medium whitespace-nowrap" style={getTextStyle(section.textStyles, 'title', { color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
             )}
           </div>
         )}
@@ -2212,7 +3668,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
             onTouchStart={(e) => handleTouchStart(e, 'subtitle')}
             title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           >
-            <p className="text-lg whitespace-nowrap" style={getTextStyle(section.textStyles, 'subtitle', { color: '#000000' })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>
+            <p className="text-lg max-w-full break-words" style={getTextStyle(section.textStyles, 'subtitle', { color: theme.colors.text })}>{section.subtitleTypingWords && section.subtitleTypingWords.length > 0 ? <TypingAnimation words={section.subtitleTypingWords} typeSpeed={100} deleteSpeed={50} delayBetween={2000} /> : <AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} />}</p>
           </div>
         )}
 
@@ -2230,21 +3686,19 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
 
         {/* CTA Buttons */}
         {section.ctaButtons && section.ctaButtons.length > 0 && (
-          <div className={cn(ctaPos ? 'absolute transform -translate-x-1/2 -translate-y-1/2' : '', 'ff-cta-row flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 items-center', !previewMode && 'cursor-move', dragging === 'ctaButtons' && 'z-20')}
+          <div className={cn(ctaPos ? 'absolute transform -translate-x-1/2 -translate-y-1/2' : '', 'ff-cta-row flex flex-col @min-[640px]:flex-row flex-wrap justify-center gap-3 @min-[640px]:gap-4 items-center', !previewMode && 'cursor-move', dragging === 'ctaButtons' && 'z-20')}
             style={ctaPos ? { left: `${ctaPos.x}%`, top: `${ctaPos.y}%`, zIndex: 10, pointerEvents: 'auto' } : { zIndex: 10, pointerEvents: 'auto' }}
             onMouseDown={(e) => handleMouseDown(e, 'ctaButtons')}
             onTouchStart={(e) => handleTouchStart(e, 'ctaButtons')}
             title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           >
             {section.ctaButtons.map((btn) => (
-              <a key={btn.id} href={btn.link}
-                className={cn('inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition-all hover:opacity-90 whitespace-nowrap text-sm sm:text-base',
+              <a key={btn.id} href={safeHref(btn.link)}
+                className={cn('inline-flex items-center gap-2 px-4 @min-[640px]:px-6 py-2.5 @min-[640px]:py-3 rounded-lg font-medium transition-all hover:opacity-90 whitespace-nowrap text-sm @min-[640px]:text-base',
                   btn.variant === 'primary' && 'text-white',
                   btn.variant === 'outline' && 'border-2',
                   btn.variant === 'secondary' && 'text-white')}
-                style={btn.variant === 'primary' ? { backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }
-                  : btn.variant === 'outline' ? { borderColor: theme.colors.primary, color: theme.colors.primary, borderRadius: theme.borderRadius }
-                  : { backgroundColor: theme.colors.secondary, borderRadius: theme.borderRadius }}
+                style={buttonShapeStyle(theme, btn.variant)}
                 onClick={(e) => scrollToAnchor(e, btn.link)}>
                 {btn.label}
                 <ArrowRight className="w-4 h-4" />
@@ -2262,7 +3716,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
       </div>{/* End of fixed-height free-form canvas */}
 
       {/* PDF Reader — between canvas and gallery, clearly within the hero section */}
-      {!(!compact && !section.showPdf) && <HeroPdfReader section={section} onMove={previewMode || compact ? undefined : offset => updateSection(section.id, { pdf: { ...section.pdf!, offset } })} tileMoveHint={!previewMode} />}
+      {!(!compact && !section.showPdf) && <HeroPdfReader section={section} titleColor={theme.colors.text} onMove={previewMode || compact ? undefined : offset => updateSection(section.id, { pdf: { ...section.pdf!, offset } })} tileMoveHint={!previewMode} />}
 
       {/* Gallery and Videos flow below the canvas in normal document flow */}
       <div
@@ -2308,8 +3762,75 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           title={!previewMode ? 'Drag to move • Ctrl+Click to edit' : undefined}
           onClick={!previewMode ? (e) => { e.stopPropagation(); if (e.ctrlKey || e.metaKey) { selectElement(section.id, 'galleryImages'); } } : undefined}
         >
+          {extraGalleryFor(orderedGalleryImages.length) ? <ExtraGallery images={orderedGalleryImages} onSelect={(url, caption) => setFullscreenImage({ url, caption })} /> : carouselFor(orderedGalleryImages.length) ? (
+            <CircularStage
+              effect={carouselFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              background={String(theme?.colors?.background || '')}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : flexFor(orderedGalleryImages.length) ? (
+            <FlexStage
+              effect={flexFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : spiralFor(orderedGalleryImages.length) ? (
+            <SpiralStage
+              effect={spiralFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : depthFor(orderedGalleryImages.length) ? (
+            <DepthStage
+              effect={depthFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : accordionFor(orderedGalleryImages.length) ? (
+            <AccordionStage
+              effect={accordionFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : scrollStackFor(orderedGalleryImages.length) ? (
+            <StackStage
+              effect={scrollStackFor(orderedGalleryImages.length)!}
+              images={orderedGalleryImages}
+              onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+            />
+          ) : orbitFor('gallery') ? (
+            <OrbitStage effect={orbitFor('gallery')} urls={orderedGalleryImages.map(img => img.url)} target="gallery" />
+          ) : (
+          <GalleryParticleIntro images={orderedGalleryImages} enabled={!!section.galleryParticleIntro} columns={section.galleryGridCols || 2}>
+          {section.galleryBrowseLightbox ? (
+            <GalleryVerticalDeck items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+          ) : section.galleryCoverflow ? (
+            <GalleryCoverflow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+          ) : section.gallerySlideshow ? (
+            <GallerySlideshow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryExpandCards ? (
+                <GalleryExpandCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryStaggerReveal ? (
+                <GalleryStaggerReveal items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+          ) : section.galleryTiltedCards ? (
+                <GalleryTiltedCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryFlyingPosters ? (
+                <GalleryFlyingPosters items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+              ) : section.galleryCardSwap ? (
+                <GalleryCardSwap items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryElasticScrubber ? (
+                <GalleryElasticScrubber items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryInfiniteMenu ? (
+                <GalleryInfiniteMenu items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryBounceCards ? (
+                <GalleryBounceCards items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : section.galleryFlipCards ? (
+                <GalleryFlipCards items={orderedGalleryImages} columns={section.galleryGridCols || 2} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} />
+          ) : (
           <div
-            className="grid gap-6"
+            className="gallery-image-grid grid gap-6"
+            data-single-column={(section.galleryGridCols || 2) === 1}
             style={{
               width: '100%',
               maxWidth: 'none',
@@ -2320,23 +3841,30 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
               return (
                 <div
                   key={img.id}
-                  className="relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg"
-                  onClick={(e) => { e.stopPropagation(); setFullscreenImage(img.url); }}
+                  data-double-tap className={cn('relative self-start group overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-gray-200 rounded-lg', galleryTargetLockable(section) && 'cursor-target')}
+                  data-cursor-label={galleryTargetLockable(section) ? (img.caption || 'View photo') : undefined}
+                  ref={galleryTileRef(!!section.galleryTileHover, !!section.galleryBlurIn && usePortfolioStore.getState().portfolio.motion?.enabled !== false)}
+                  onClick={(e) => { e.stopPropagation(); setFullscreenImage({ url: img.url, caption: img.caption }); }}
                 >
-                  <OptimizedImage
+                  <ElectricFrame effect={electricBorderFor('gallery')}>
+                  <PixelSwapPhoto gallery effect={pixelSwapFor('gallery')} firstSrc={img.url} swapSrc={img.swapImage} alt={img.caption || 'Gallery'} aspectRatio={img.naturalWidth && img.naturalHeight ? `${img.naturalWidth} / ${img.naturalHeight}` : undefined}>
+                    <OptimizedImage
                     src={img.url}
+                    dataAttributes={halftonePhotoAttrs('gallery', img.url)}
                     alt={img.caption || 'Gallery'}
                     className="block w-full h-auto"
                   />
-                  {img.caption && (
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                      {img.caption}
-                    </div>
-                  )}
+                  </PixelSwapPhoto>
+                  </ElectricFrame>
+                  <PhotoLikeBar />
+                  <GalleryTileCaptionHover img={img} showDescription={showImageDescription(section, img)} />
                 </div>
               );
             })}
           </div>
+          )}
+          </GalleryParticleIntro>
+          )}
         </div>
       );
       })()}
@@ -2382,17 +3910,17 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
         >
           <div className="grid gap-6" style={{ width: '100%', gridTemplateColumns: `repeat(${section.galleryVideoGridCols || 1}, minmax(0, 1fr))` }}>
             {section.galleryVideos.map((video) => (
-              <div key={video.id} className="relative group rounded-lg overflow-hidden bg-gray-900 cursor-pointer" style={{ aspectRatio: '16 / 9', width: '100%', minHeight: '200px' }} onClick={(e) => { if (previewMode) { e.stopPropagation(); setFullscreenVideo(video); } }}>
+              <div key={video.id} className="relative group rounded-lg overflow-hidden bg-gray-900 cursor-pointer" style={{ aspectRatio: '16 / 9', width: '100%', minHeight: '200px' }} onClick={(e) => { if (previewMode && !(hoverVideoEnabled && video.type === 'uploaded')) { e.stopPropagation(); setFullscreenVideo(video); } }}>
 
-                {video.type === 'youtube' ? (
-                  <iframe src={video.url} className="w-full h-full" style={{ pointerEvents: previewMode ? 'auto' : 'none' }} allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title={video.caption || 'Video'} />
+                {previewMode && hoverVideoEnabled && video.type === 'uploaded' ? <HoverVideoPlayer videoSrc={safeEmbedUrl(video.url)} muted enableControls className="h-full w-full" /> : video.type === 'youtube' ? (
+                  <iframe src={safeEmbedUrl(video.url)} className="w-full h-full" style={{ pointerEvents: previewMode ? 'auto' : 'none' }} allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title={video.caption || 'Video'} />
                 ) : video.type === 'vimeo' ? (
-                  <iframe src={video.url} className="w-full h-full" style={{ pointerEvents: previewMode ? 'auto' : 'none' }} allowFullScreen allow="autoplay; fullscreen; picture-in-picture" title={video.caption || 'Video'} />
+                  <iframe src={safeEmbedUrl(video.url)} className="w-full h-full" style={{ pointerEvents: previewMode ? 'auto' : 'none' }} allowFullScreen allow="autoplay; fullscreen; picture-in-picture" title={video.caption || 'Video'} />
                 ) : (
-                  <video className="w-full h-full object-cover" style={{ pointerEvents: previewMode ? 'auto' : 'none' }} controls><source src={video.url} type="video/mp4" />Your browser does not support the video tag.</video>
+                  <video className="w-full h-full object-cover" style={{ pointerEvents: previewMode ? 'auto' : 'none' }} controls><source src={safeEmbedUrl(video.url)} type="video/mp4" />Your browser does not support the video tag.</video>
                 )}
                 {!previewMode && <div className="absolute inset-0" style={{ cursor: 'move' }} />}
-                {previewMode && (
+                {previewMode && !(hoverVideoEnabled && video.type === 'uploaded') && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
                     <div className="w-12 h-12 rounded-full bg-white/80 flex items-center justify-center">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="black"><path d="M8 5v14l11-7z" /></svg>
@@ -2407,24 +3935,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
 
       </div>{/* End of gallery/videos flow container */}
 
-      {fullscreenImage && (
-        <div
-          className="fixed inset-0 bg-black z-[9999] flex items-center justify-center p-4"
-          onClick={(e) => { e.stopPropagation(); setFullscreenImage(null); }}
-          style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-        >
-          <div className="relative max-w-4xl max-h-screen" onClick={(e) => e.stopPropagation()}>
-            <OptimizedImage src={fullscreenImage} alt="Fullscreen" className="max-w-full max-h-[90vh] object-contain" width={1200} height={800} />
-            <button
-              className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors z-10 bg-black/50 rounded-full p-2"
-              onClick={(e) => { e.stopPropagation(); setFullscreenImage(null); }}
-              title="Close"
-            >
-              <X className="w-8 h-8" />
-            </button>
-          </div>
-        </div>
-      )}
+      <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} items={orderedGalleryImages} onNavigate={section.galleryBrowseLightbox || section.galleryCoverflow ? (item) => setFullscreenImage({ url: item.url, caption: item.caption }) : undefined} axis={section.galleryCoverflow && !section.galleryBrowseLightbox ? 'horizontal' : 'vertical'} />
 
       {fullscreenVideo && (
         <div
@@ -2435,11 +3946,11 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
           <div className="relative w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <div className="relative" style={{ paddingBottom: '56.25%', height: 0 }}>
               {fullscreenVideo.type === 'youtube' ? (
-                <iframe src={fullscreenVideo.url} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title={fullscreenVideo.caption || 'Video'} />
+                <iframe src={safeEmbedUrl(fullscreenVideo.url)} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title={fullscreenVideo.caption || 'Video'} />
               ) : fullscreenVideo.type === 'vimeo' ? (
-                <iframe src={fullscreenVideo.url} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="autoplay; fullscreen; picture-in-picture" title={fullscreenVideo.caption || 'Video'} />
+                <iframe src={safeEmbedUrl(fullscreenVideo.url)} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="autoplay; fullscreen; picture-in-picture" title={fullscreenVideo.caption || 'Video'} />
               ) : (
-                <video className="absolute top-0 left-0 w-full h-full" controls autoPlay><source src={fullscreenVideo.url} type="video/mp4" />Your browser does not support the video tag.</video>
+                <video className="absolute top-0 left-0 w-full h-full" controls autoPlay><source src={safeEmbedUrl(fullscreenVideo.url)} type="video/mp4" />Your browser does not support the video tag.</video>
               )}
             </div>
             <button
@@ -2461,6 +3972,7 @@ export function HeroPreview({ section, theme, useLandingBackground = false, comp
 
 // ============ ABOUT ============
 function AboutPreview({ section, theme }: { section: AboutSection; theme: any }) {
+  const [fullscreenImage, setFullscreenImage] = React.useState<{ url: string; caption?: string } | null>(null);
   const [galleryColumns, setGalleryColumns] = React.useState(2);
   React.useEffect(() => {
     const query = window.matchMedia('(min-width: 768px)');
@@ -2475,7 +3987,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
   const imageShapeClass = section.imageShape === 'circle' ? 'rounded-full' : section.imageShape === 'square' ? 'rounded-none' : 'rounded-lg';
   const imageLayout = section.imageLayout || 'left';
   const imageSize = section.imageSize || 'medium';
-  const imageWidthClass = imageSize === 'small' ? 'md:w-1/4' : imageSize === 'large' ? 'md:w-1/2' : 'md:w-1/3';
+  const imageWidthClass = imageSize === 'small' ? '@min-[768px]:w-1/4' : imageSize === 'large' ? '@min-[768px]:w-1/2' : '@min-[768px]:w-1/3';
   const imageBorderClass = section.imageBorder ? `border-4 border-solid` : '';
   const imageShadowClass = section.imageShadow !== false ? 'shadow-lg' : '';
 
@@ -2569,7 +4081,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         position: effectivePositions.tagline,
 
         defaultPosition: defaultPositions.tagline,
-        content: <p className="text-lg italic text-center whitespace-nowrap" style={getTextStyle(section.textStyles, 'tagline', { color: '#000000' })}><AnimatedText text={section.tagline ?? ""} textStyles={section.textStyles?.tagline} /></p>,
+        content: <p className="text-lg italic text-center whitespace-nowrap" style={getTextStyle(section.textStyles, 'tagline', { color: theme.colors.text })}><AnimatedText text={section.tagline ?? ""} textStyles={section.textStyles?.tagline} /></p>,
 
       },
       {
@@ -2596,7 +4108,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         defaultPosition: defaultPositions.image,
         zIndex: 10,
 
-        content: section.imageUrl ? <div style={{ width: `${section.imageWidth || 896}px` }}><OptimizedImage src={section.imageUrl} alt="About" className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)} width={section.imageWidth || 896} height={section.imageHeight || 300} style={{ maxHeight: `${section.imageHeight || 300}px` }} /></div> : null,
+        content: section.imageUrl ? (section.lanyardImage ? <PortfolioLanyard imageUrl={section.imageUrl} width={section.imageWidth || 896} height={section.imageHeight || 300} strapColor={theme.colors.primary} /> : section.profileCardImage ? <PortfolioProfileCard imageUrl={section.imageUrl} name={section.title} subtitle={section.tagline} status={section.availabilityStatus} statusColor={theme.colors.primary} contactText={section.showCTA !== false ? section.ctaButtonText : undefined} onContactClick={() => scrollToAnchor({ preventDefault() {} }, section.ctaButtonLink)} cardTheme={isLightColor(theme.colors.background?.trim() ?? '') ? 'light' : 'dark'} maxWidth={section.imageWidth} /> : section.paperCrumpleImage ? <PortfolioPaperCrumple imageUrl={section.imageUrl} width={section.imageWidth || 896} height={section.imageHeight || 300} /> : <div style={{ width: `${section.imageWidth || 896}px` }}><OptimizedImage src={section.imageUrl} alt="About" className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)} width={section.imageWidth || 896} height={section.imageHeight || 300} style={{ maxHeight: `${section.imageHeight || 300}px` }} /></div>) : null,
       },
 
 
@@ -2609,7 +4121,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         position: effectivePositions.quote,
         defaultPosition: defaultPositions.quote,
 
-        content: <blockquote className="px-6 py-4 border-l-4 italic text-xl max-w-md" style={getTextStyle(section.textStyles, 'personalQuote', { borderColor: theme.colors.primary, color: theme.colors.text, backgroundColor: `${theme.colors.primary}10` })}>"<AnimatedText text={section.personalQuote ?? ""} textStyles={section.textStyles?.personalQuote} /></blockquote>,
+        content: <blockquote className="px-6 py-4 border-l-4 italic text-xl max-w-md" style={getTextStyle(section.textStyles, 'personalQuote', { borderColor: theme.colors.primary, color: theme.colors.text, backgroundColor: `${theme.colors.primary}10` })}>&quot;<AnimatedText text={section.personalQuote ?? ""} textStyles={section.textStyles?.personalQuote} /></blockquote>,
       },
       {
         key: 'quickFacts',
@@ -2617,7 +4129,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         position: effectivePositions.quickFacts,
         defaultPosition: defaultPositions.quickFacts,
 
-        content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{(section.quickFacts || []).map(fact => <div key={fact.id} className="text-center p-3 rounded-lg" style={{ backgroundColor: `${theme.colors.primary}08` }}><div className="text-2xl font-bold" style={{ color: theme.colors.primary }}>{fact.value}</div><div className="text-xs mt-1" style={{ color: theme.colors.textSecondary }}>{fact.label}</div></div>)}</div>,
+        content: <div className="flex flex-wrap justify-center gap-8">{(section.quickFacts || []).map(fact => <BlurInFact key={fact.id}><QuickFactCard fact={fact} theme={theme} /></BlurInFact>)}</div>,
       },
       {
         key: 'video',
@@ -2625,7 +4137,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
         position: effectivePositions.video,
         defaultPosition: defaultPositions.video,
 
-        content: videoEmbedUrl ? <div className="rounded-lg overflow-hidden" style={{ width: '640px', height: '360px' }}><iframe src={videoEmbedUrl} className="w-full h-full" style={{ border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div> : null,
+        content: videoEmbedUrl ? <div className="rounded-lg overflow-hidden" style={{ width: '640px', height: '360px' }}><iframe src={safeEmbedUrl(videoEmbedUrl)} className="w-full h-full" style={{ border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div> : null,
       },
       {
         key: 'cta',
@@ -2638,19 +4150,19 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
             {section.showResume !== false && section.resumeUrl && (
               (section.resumeDisplayMode || 'embed') === 'embed' ? (
                 <iframe
-                  src={section.resumeUrl}
+                  src={safeEmbedUrl(section.resumeUrl)}
                   style={{ width: '100%', height: `${(section.resumeHeight || 600) * 1.5}px`, borderColor: `${theme.colors.primary}30`, borderRadius: theme.borderRadius, pointerEvents: previewMode ? 'auto' : 'none' }}
                   className="rounded-lg border"
                   title="Resume / CV"
                 />
               ) : (
-                <a href={section.resumeUrl} download className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white font-medium" style={{ backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }}>
+                <a href={safeHref(section.resumeUrl)} download className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white font-medium" style={{ backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }}>
                   <Download className="w-4 h-4" /> Resume
                 </a>
               )
             )}
             {section.showCTA !== false && section.ctaButtonText && section.ctaButtonLink && (
-              <a href={section.ctaButtonLink} onClick={(e) => scrollToAnchor(e, section.ctaButtonLink)} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium" style={{ border: `2px solid ${theme.colors.primary}`, color: theme.colors.primary, borderRadius: theme.borderRadius }}>{section.ctaButtonText}</a>
+              <a href={safeHref(section.ctaButtonLink)} onClick={(e) => scrollToAnchor(e, section.ctaButtonLink)} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium" style={{ border: `2px solid ${theme.colors.primary}`, color: theme.colors.primary, borderRadius: theme.borderRadius }}>{section.ctaButtonText}</a>
             )}
           </div>
         ),
@@ -2659,12 +4171,12 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
 
 
     const handlePositionChange = (key: string, pos: ElementPosition) => {
-      const newPositions = { ...positions, [key]: pos };
+      const newPositions = { ...positions, [entryPositionKey(section, key)]: pos };
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
     const handleBatchPositionChange = (updates: Record<string, ElementPosition>) => {
       const newPositions = { ...positions };
-      for (const [key, pos] of Object.entries(updates)) newPositions[key] = pos;
+      for (const [key, pos] of Object.entries(updates)) newPositions[entryPositionKey(section, key)] = pos;
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
 
@@ -2701,7 +4213,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
 
           {/* Tagline */}
           {section.showTagline !== false && section.tagline && (
-            <p className="text-lg text-center mb-8 italic" style={getTextStyle(section.textStyles, 'tagline', { color: '#000000' })}>
+            <p className="text-lg text-center mb-8 italic" style={getTextStyle(section.textStyles, 'tagline', { color: theme.colors.text })}>
               {section.tagline}
             </p>
 
@@ -2730,7 +4242,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
                   className="my-6 px-6 py-4 border-l-4 italic text-xl"
                   style={getTextStyle(section.textStyles, 'personalQuote', { borderColor: theme.colors.primary, color: theme.colors.text, backgroundColor: `${theme.colors.primary}10` })}
                 >
-                  "<AnimatedText text={section.personalQuote} textStyles={section.textStyles?.personalQuote} />
+                  &quot;<AnimatedText text={section.personalQuote} textStyles={section.textStyles?.personalQuote} />
                 </blockquote>
               )}
 
@@ -2738,13 +4250,35 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
               {section.showImage !== false && section.imageUrl && (
 
                 <div className="mt-8" style={{ width: `min(${section.imageWidth || 896}px, 100%)`, marginLeft: 'auto', marginRight: 'auto' }}>
-                  <OptimizedImage
-                    src={section.imageUrl}
-                    alt="About"
-                    className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)}
-                    width={section.imageWidth || 896} height={section.imageHeight || 300}
-                    style={{ maxHeight: `${section.imageHeight || 300}px` }}
-                  />
+                  {section.lanyardImage ? (
+                    <PortfolioLanyard imageUrl={section.imageUrl} width={section.imageWidth || 896} height={section.imageHeight || 300} strapColor={theme.colors.primary} />
+                  ) : section.profileCardImage ? (
+                    <PortfolioProfileCard
+                      imageUrl={section.imageUrl}
+                      name={section.title}
+                      subtitle={section.tagline}
+                      status={section.availabilityStatus}
+                      statusColor={theme.colors.primary}
+                      contactText={section.showCTA !== false ? section.ctaButtonText : undefined}
+                      onContactClick={() => scrollToAnchor({ preventDefault() {} }, section.ctaButtonLink)}
+                      cardTheme={isLightColor(theme.colors.background?.trim() ?? '') ? 'light' : 'dark'}
+                      maxWidth={section.imageWidth}
+                    />
+                  ) : section.paperCrumpleImage ? (
+                    <PortfolioPaperCrumple
+                      imageUrl={section.imageUrl}
+                      width={section.imageWidth || 896}
+                      height={section.imageHeight || 300}
+                    />
+                  ) : (
+                    <OptimizedImage
+                      src={section.imageUrl}
+                      alt="About"
+                      className={cn('w-full object-cover', imageShapeClass, imageBorderClass, imageShadowClass)}
+                      width={section.imageWidth || 896} height={section.imageHeight || 300}
+                      style={{ maxHeight: `${section.imageHeight || 300}px` }}
+                    />
+                  )}
                 </div>
               )}
 
@@ -2765,12 +4299,9 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
               {/* Quick facts */}
 
               {section.showQuickFacts !== false && (section.quickFacts || []).length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6">
+                <div className="flex flex-wrap justify-center gap-8 my-6">
                   {(section.quickFacts || []).map(fact => (
-                    <div key={fact.id} className="text-center p-3 rounded-lg" style={{ backgroundColor: `${theme.colors.primary}08` }}>
-                      <div className="text-2xl font-bold" style={{ color: theme.colors.primary }}>{fact.value}</div>
-                      <div className="text-xs mt-1" style={{ color: theme.colors.textSecondary }}>{fact.label}</div>
-                    </div>
+                    <BlurInFact key={fact.id}><QuickFactCard fact={fact} theme={theme} /></BlurInFact>
                   ))}
                 </div>
               )}
@@ -2825,7 +4356,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
               {section.showCTA !== false && section.ctaButtonText && section.ctaButtonLink && (
                 <div className="mt-6">
                   <a
-                    href={section.ctaButtonLink}
+                    href={safeHref(section.ctaButtonLink)}
                     onClick={(e) => scrollToAnchor(e, section.ctaButtonLink)}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all hover:opacity-90"
                     style={getTextStyle(section.textStyles, 'ctaButtonText', { border: `2px solid ${theme.colors.primary}`, color: theme.colors.primary, borderRadius: theme.borderRadius })}
@@ -2843,7 +4374,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
             (section.resumeDisplayMode || 'embed') === 'embed' ? (
               <div className="mt-8" style={{ width: 'min(916px, 100%)', marginLeft: 'auto', marginRight: 'auto' }}>
                 <iframe
-                  src={section.resumeUrl}
+                  src={safeEmbedUrl(section.resumeUrl)}
                   className="w-full rounded-lg border"
                   style={{ height: `${(section.resumeHeight || 600) * 1.5}px`, borderColor: `${theme.colors.primary}30`, borderRadius: theme.borderRadius }}
                   title="Resume / CV"
@@ -2852,7 +4383,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
             ) : (
               <div className="mt-8">
                 <a
-                  href={section.resumeUrl}
+                  href={safeHref(section.resumeUrl)}
                   download
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white font-medium transition-all hover:opacity-90"
                   style={{ backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }}
@@ -2867,15 +4398,75 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
           {section.showGallery !== false && section.galleryImages && section.galleryImages.length > 0 && (() => {
             return (
               <div className="mt-8">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                {extraGalleryFor(orderedGalleryImages.length) ? <ExtraGallery images={orderedGalleryImages} onSelect={(url, caption) => setFullscreenImage({ url, caption })} /> : carouselFor(orderedGalleryImages.length) ? (
+                  <CircularStage
+                    effect={carouselFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    background={String(theme?.colors?.background || '')}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : flexFor(orderedGalleryImages.length) ? (
+                  <FlexStage
+                    effect={flexFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : spiralFor(orderedGalleryImages.length) ? (
+                  <SpiralStage
+                    effect={spiralFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : depthFor(orderedGalleryImages.length) ? (
+                  <DepthStage
+                    effect={depthFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : accordionFor(orderedGalleryImages.length) ? (
+                  <AccordionStage
+                    effect={accordionFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : scrollStackFor(orderedGalleryImages.length) ? (
+                  <StackStage
+                    effect={scrollStackFor(orderedGalleryImages.length)!}
+                    images={orderedGalleryImages}
+                    onSelect={(url, caption) => setFullscreenImage({ url, caption })}
+                  />
+                ) : orbitFor('gallery') ? (
+                  <OrbitStage effect={orbitFor('gallery')} urls={orderedGalleryImages.map(img => img.url)} target="gallery" />
+                ) : (
+                <>
+                {section.galleryBrowseLightbox ? (
+                <GalleryVerticalDeck items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryCoverflow ? (
+                  <GalleryCoverflow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+                ) : section.gallerySlideshow ? (
+                  <GallerySlideshow items={orderedGalleryImages} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryExpandCards ? (
+                <GalleryExpandCards items={orderedGalleryImages} columns={3} showDescriptions={(item) => showImageDescription(section, item)} />
+              ) : section.galleryStaggerReveal ? (
+                <GalleryStaggerReveal items={orderedGalleryImages} columns={3} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+                ) : section.galleryTiltedCards ? (
+                <GalleryTiltedCards items={orderedGalleryImages} columns={3} onOpen={(item) => setFullscreenImage({ url: item.url, caption: item.caption })} showDescriptions={(item) => showImageDescription(section, item)} />
+                ) : (
+                <div className="grid grid-cols-2 @min-[768px]:grid-cols-3 gap-6">
                   {orderedGalleryImages.map((img) => (
-                    <div key={img.id} className="relative self-start group overflow-hidden rounded-lg shadow-md border border-gray-200">
+                    <div key={img.id} className={cn('relative self-start group overflow-hidden rounded-lg shadow-md border border-gray-200 cursor-pointer', galleryTargetLockable(section) && 'cursor-target')} data-cursor-label={galleryTargetLockable(section) ? (img.caption || 'View photo') : undefined} onClick={() => setFullscreenImage({ url: img.url, caption: img.caption })}>
+                      <ElectricFrame effect={electricBorderFor('gallery')}>
+                      <PixelSwapPhoto gallery effect={pixelSwapFor('gallery')} firstSrc={img.url} swapSrc={img.swapImage} alt={img.caption || 'Gallery'} aspectRatio={img.naturalWidth && img.naturalHeight ? `${img.naturalWidth} / ${img.naturalHeight}` : undefined}>
                       <OptimizedImage
                         src={img.url}
+                        dataAttributes={halftonePhotoAttrs('gallery', img.url)}
                         alt={img.caption || 'Gallery'}
                         className="block w-full h-auto"
                       />
-                      {img.caption && (
+                      </PixelSwapPhoto>
+                      </ElectricFrame>
+                      {showImageDescription(section, img) && <GalleryTileCaption img={img} />}
+                      {img.caption && !showImageDescription(section, img) && (
                         <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-20">
                           {img.caption}
                         </div>
@@ -2883,6 +4474,10 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
                     </div>
                   ))}
                 </div>
+                )}
+                </>
+                )}
+                <GalleryLightbox src={fullscreenImage?.url ?? null} caption={fullscreenImage?.caption} onClose={() => setFullscreenImage(null)} items={orderedGalleryImages} onNavigate={section.galleryBrowseLightbox || section.galleryCoverflow ? (item) => setFullscreenImage({ url: item.url, caption: item.caption }) : undefined} axis={section.galleryCoverflow && !section.galleryBrowseLightbox ? 'horizontal' : 'vertical'} />
               </div>
             );
           })()}
@@ -2893,7 +4488,7 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
             <div className="mt-8 max-w-2xl mx-auto rounded-lg overflow-hidden">
               <div className="relative" style={{ paddingBottom: '56.25%', height: 0 }}>
                 <iframe
-                  src={videoEmbedUrl}
+                  src={safeEmbedUrl(videoEmbedUrl)}
                   className="absolute top-0 left-0 w-full h-full"
                   style={{ border: 0 }}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -2906,12 +4501,12 @@ function AboutPreview({ section, theme }: { section: AboutSection; theme: any })
           {/* Debug: show when video URL is set but video doesn't render */}
           {section.videoUrl && !videoEmbedUrl && (
             <div className="mt-8 p-4 bg-yellow-50 border border-yellow-300 rounded-lg text-sm text-yellow-800">
-              ⚠️ Video URL is set but could not be parsed. URL: "{section.videoUrl}"
+              ⚠️ Video URL is set but could not be parsed. URL: &quot;{section.videoUrl}&quot;
             </div>
           )}
           {section.videoUrl && videoEmbedUrl && section.showVideo === false && (
             <div className="mt-8 p-4 bg-orange-50 border border-orange-300 rounded-lg text-sm text-orange-800">
-              ⚠️ Video is hidden. Enable the "Show" toggle in the Video Introduction section of the editor.
+              ⚠️ Video is hidden. Enable the &quot;Show&quot; toggle in the Video Introduction section of the editor.
             </div>
           )}
 
@@ -2969,17 +4564,22 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
   }, [hasMore]);
 
   const aspectStyle = section.aspectRatio === '1:1' ? '1 / 1' : section.aspectRatio === '4:3' ? '4 / 3' : section.aspectRatio === '16:9' ? '16 / 9' : '4 / 3';
-  const gridCols = section.columnCount || 3;
+  // Mosaic: three columns, and every fourth project is a wide tile spanning two columns.
+  const gridCols = section.mosaic ? 3 : (section.columnCount || 3);
 
-  const renderProjectCard = (project: Project) => (
-    <div key={project.id} onClick={() => handleProjectClick(project)} className="cursor-pointer group">
-      <div className="relative overflow-hidden mb-3" style={{ borderRadius: theme.borderRadius, aspectRatio: aspectStyle }}>
+  const renderProjectCard = (project: Project, wide = false) => (
+    <div key={project.id} onClick={() => handleProjectClick(project)} className="cursor-pointer group" style={wide ? { gridColumn: 'span 2' } : undefined}>
+      <div data-double-tap className="relative overflow-hidden mb-3" style={{ borderRadius: theme.borderRadius, aspectRatio: wide ? '2 / 1' : aspectStyle }}>
         {project.imageUrl ? (
           <OptimizedImage src={project.imageUrl} alt={project.title} fill className="object-cover" />
         ) : (
-          <div className="w-full h-full bg-gray-200 flex items-center justify-center"><span className="text-gray-400">No image</span></div>
+          // Themed placeholder until a cover image is added: a soft two-tone block in the template colors.
+          <div className="w-full h-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${theme.colors.primary}33, ${theme.colors.secondary} 100%)` }}>
+            <span className="text-sm" style={{ color: theme.colors.textSecondary }}>Add a cover image</span>
+          </div>
         )}
       </div>
+      <PhotoLikeBar />
       <h3 className="font-medium text-sm" style={{ color: theme.colors.text }}>{project.title}</h3>
       {project.date && <p className="text-xs mt-0.5" style={{ color: theme.colors.textSecondary }}>{project.date}</p>}
     </div>
@@ -3026,7 +4626,7 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
               </span>
               {/* Category name and description on top */}
               <div className="relative" style={{ zIndex: 1 }}>
-                <h2 className="text-4xl font-bold mb-1" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}>{category.name}</h2>
+                <h2 className="text-3xl @min-[768px]:text-4xl font-bold mb-1" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}>{category.name}</h2>
                 {category.description && <p className="text-base" style={{ color: theme.colors.textSecondary }}>{category.description}</p>}
                 <p className="text-sm mt-1" style={{ color: theme.colors.textSecondary }}>
                   {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}
@@ -3040,13 +4640,13 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
             <div className="text-center py-12 text-gray-500"><p>No projects in this category yet.</p></div>
           ) : (
             <div className="grid grid-cols-1 gap-6" style={{ gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))` }}>
-              {visibleProjects.map(renderProjectCard)}
+              {visibleProjects.map((project) => renderProjectCard(project))}
             </div>
           )}
           {hasMore && <div ref={loadMoreRef} className="py-8 flex justify-center">{Array.from({ length: Math.min(3, filteredProjects.length - visibleCount) }).map((_, i) => <ProjectCardSkeleton key={i} />)}</div>}
         </div>
 
-        <ProjectDetailModal
+        <ProjectLightbox
           project={selectedProject}
           isOpen={isModalOpen}
           onClose={() => { setIsModalOpen(false); setSelectedProject(null); }}
@@ -3074,34 +4674,32 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
                 <div
                   key={category.id}
                   onClick={() => setSelectedCategory(category.name)}
-                  className="cursor-pointer group flex flex-col md:flex-row items-stretch overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow"
+                  className="cursor-pointer group flex flex-col @min-[768px]:flex-row items-stretch overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow"
                   style={{ borderRadius: theme.borderRadius }}
                 >
                   {/* Left side: category name and description */}
                   <div
-                    className="flex flex-col justify-center p-6 md:w-1/2"
+                    className="flex flex-col justify-center p-6 @min-[768px]:w-1/2"
                     style={{ backgroundColor: `${theme.colors.primary}08` }}
                   >
-                    <h3 className="text-5xl font-bold text-center" style={{ color: theme.colors.text, fontFamily: "'Blush Asliring', cursive", marginBottom: '50px' }}>
+                    <h3 className="text-3xl @min-[768px]:text-5xl font-bold text-center mb-6 @min-[768px]:mb-[50px]" style={{ color: theme.colors.text, fontFamily: "'Blush Asliring', cursive" }}>
                       {category.name}
                     </h3>
                     {category.description && (
-                      <p className="text-sm mb-3" style={{ color: '#000000' }}>{category.description}</p>
+                      <p className="text-sm mb-3" style={{ color: theme.colors.text }}>{category.description}</p>
                     )}
                     <p className="text-xs" style={{ color: theme.colors.primary }}>
                       {projectCount} {projectCount === 1 ? 'project' : 'projects'}
                     </p>
                   </div>
                   {/* Right side: cover image */}
-                  <div className="relative overflow-hidden md:w-1/2" style={{ aspectRatio: aspectStyle }}>
+                  <div className="relative overflow-hidden @min-[768px]:w-1/2" style={{ aspectRatio: aspectStyle }}>
 
 
                     {category.imageUrl ? (
                       <OptimizedImage src={category.imageUrl} alt={category.name} fill className="object-cover transition-transform group-hover:scale-105" />
                     ) : (
-                      <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                        <span className="text-gray-400">No cover image</span>
-                      </div>
+                      <div className="w-full h-full" aria-hidden="true" style={{ background: `linear-gradient(135deg, ${theme.colors.textSecondary}22, ${theme.colors.textSecondary}11)` }} />
                     )}
                   </div>
 
@@ -3115,17 +4713,18 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
             <div className="flex gap-6 overflow-x-auto pb-4 snap-x">
               {section.projects.map((project) => (
                 <div key={project.id} className="flex-shrink-0 w-80 snap-center" onClick={() => handleProjectClick(project)}>
-                  <div className="relative overflow-hidden mb-3 cursor-pointer group" style={{ borderRadius: theme.borderRadius, aspectRatio: aspectStyle }}>
+                  <div data-double-tap className="relative overflow-hidden mb-3 cursor-pointer group" style={{ borderRadius: theme.borderRadius, aspectRatio: aspectStyle }}>
                     {project.imageUrl ? <OptimizedImage src={project.imageUrl} alt={project.title} fill className="object-cover" /> : <div className="w-full h-full bg-gray-200 flex items-center justify-center"><span className="text-gray-400">No image</span></div>}
                   </div>
+                  <PhotoLikeBar />
                   <h3 className="font-medium text-sm" style={{ color: theme.colors.text }}>{project.title}</h3>
                 </div>
               ))}
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-6" style={{ gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))` }}>
-                {visibleProjects.map(renderProjectCard)}
+              <div className="grid grid-cols-1 gap-6" style={{ gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`, minWidth: section.mosaic || section.fullWidth ? 960 : undefined }}>
+                {visibleProjects.map((project, index) => renderProjectCard(project, !!section.mosaic && index % 4 === 0))}
               </div>
               {hasMore && <div ref={loadMoreRef} className="py-8 flex justify-center">{Array.from({ length: Math.min(3, filteredProjects.length - visibleCount) }).map((_, i) => <ProjectCardSkeleton key={i} />)}</div>}
             </>
@@ -3133,7 +4732,7 @@ function ProjectsPreview({ section, theme, onEditProject, selectedCategory: exte
         )}
       </div>
 
-      <ProjectDetailModal
+      <ProjectLightbox
         project={selectedProject}
         isOpen={isModalOpen}
         onClose={() => { setIsModalOpen(false); setSelectedProject(null); }}
@@ -3191,6 +4790,47 @@ function getSkillIcon(iconId: string | undefined): React.ElementType {
 }
 
 // #rrggbb → true when the color is light enough that white text would vanish
+// Default ink for text: white on a dark hex background, black otherwise (gradients, images, light colours).
+function withDefaultInk<T extends { colors: { background: string; text: string; textSecondary: string } }>(theme: T): T {
+  const bg = theme.colors.background?.trim() ?? '';
+  const isDarkHex = /^#?[0-9a-fA-F]{6}$/.test(bg) && !isLightColor(bg);
+  const ink = isDarkHex ? '#ffffff' : '#000000';
+  return { ...theme, colors: { ...theme.colors, text: ink, textSecondary: ink } };
+}
+
+// Card surface: white on light sites, dark grey on dark sites, so text inside cards stays readable.
+// Free-form entry positions are saved under the entry's id, so reordering or deleting
+// entries can't move a saved position onto a different entry. Element keys (exp-<index>)
+// are still used for selection; this maps them to the id-based storage key.
+// Sections other than experience/education never emit exp-/edu- keys, so they pass through unchanged.
+function entryPositionKey(section: object, key: string): string {
+  const m = key.match(/^(exp|edu)-(\d+)$/);
+  if (!m) return key;
+  const s = section as { experiences?: { id?: string }[]; educations?: { id?: string }[] };
+  const list = (m[1] === 'exp' ? s.experiences : s.educations) ?? [];
+  const id = list[Number(m[2])]?.id;
+  return id ? `${m[1]}:${id}` : key;
+}
+
+function cardSurface(theme: { colors: { background: string } }): string {
+  const bg = theme.colors.background?.trim() ?? "";
+  const isDarkHex = /^#?[0-9a-fA-F]{6}$/.test(bg) && !isLightColor(bg);
+  return isDarkHex ? "#1f2937" : "#ffffff";
+}
+
+// Footer fill: the text colour on light text, a near-black fill when dark mode makes the text light.
+function footerBackground(theme: { colors: { text: string } }): string {
+  const t = theme.colors.text?.trim() ?? "";
+  const isLightHex = /^#?[0-9a-fA-F]{6}$/.test(t) && isLightColor(t);
+  return isLightHex ? "#0b0d10" : t;
+}
+
+// A logo is only rendered as an image when it looks like a URL; anything else
+// (for example a stray text entry) falls back to the item's name.
+function isImageSource(src?: string): src is string {
+  return !!src && /^(https?:\/\/|\/|data:image\/|blob:)/i.test(src.trim());
+}
+
 function isLightColor(hex: string): boolean {
   const m = /^#?([0-9a-fA-F]{6})$/.exec(hex.trim());
   if (!m) return false;
@@ -3205,7 +4845,8 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
   const displayStyle = section.displayStyle || 'bars';
   // Custom bar colors (theme fallback); clicking a bar opens focus mode on the color panel
   const barColor = section.barColor || theme.colors.primary;
-  const barTrackColor = section.barTrackColor || '#e5e7eb';
+  // Track contrasts with the page: dark ink on light pages, light ink on dark pages.
+  const barTrackColor = section.barTrackColor || (isLightColor(theme.colors.background) ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.25)');
   const barLabelColor = (level: number) => (level >= 50 && !isLightColor(barColor) ? '#ffffff' : theme.colors.text);
   const barClickable = !previewMode;
   const barClickProps = barClickable ? {
@@ -3219,10 +4860,10 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
   const renderCategoryContent = (category: string) => {
     const categorySkills = section.skills.filter((s) => s.category === category);
     return (
-      <div style={{ width: '600px' }}>
-        <h3 className="text-lg font-semibold mb-4" style={getTextStyle(section.textStyles, 'skillCategory', { color: theme.colors.primary })}>{category}</h3>
+      <div style={{ width: '600px', ...(displayStyle === 'circles' ? circleGroupStyle(theme.colors.background) : {}) }} className={cn(displayStyle === 'circles' && CIRCLE_GROUP_CLASS)}>
+        <h3 className={cn('text-lg font-semibold mb-4', displayStyle === 'circles' && 'text-center')} style={getTextStyle(section.textStyles, 'skillCategory', { color: theme.colors.text })}>{category}</h3>
         {displayStyle === 'bars' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @min-[768px]:grid-cols-2 gap-4">
             {categorySkills.map((skill) => {
               const Icon = getSkillIcon(skill.icon);
               return (
@@ -3243,17 +4884,12 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
           </div>
         )}
         {displayStyle === 'circles' && (
-          <div className="flex flex-wrap gap-6">
+          <div className="flex flex-wrap justify-center gap-6">
             {categorySkills.map((skill) => {
               const Icon = getSkillIcon(skill.icon);
               return (
                 <div key={skill.id} className="flex flex-col items-center">
-                  <div className={barCircleClass} {...barClickProps}>
-                    <svg className="w-20 h-20 transform -rotate-90"><circle cx="40" cy="40" r="36" fill="none" stroke={barTrackColor} strokeWidth="6" /><circle cx="40" cy="40" r="36" fill="none" stroke={barColor} strokeWidth="6" strokeDasharray={`${2 * Math.PI * 36 * (skill.level / 100)} ${2 * Math.PI * 36}`} strokeLinecap="round" /></svg>
-                    <Icon className="absolute inset-0 m-auto w-6 h-6" style={{ color: theme.colors.primary }} />
-                    <span className="absolute inset-0 flex items-center justify-center text-xs font-medium" style={{ color: theme.colors.textSecondary }}>{skill.level}%</span>
-                  </div>
-                  <span className="text-sm mt-2 text-center" style={getTextStyle(section.textStyles, 'skillName', { color: theme.colors.text })}>{skill.name}</span>
+                  <SkillRing id={skill.id} name={skill.name} level={skill.level} color={visibleColor(barColor, theme.colors.background)} trackColor={barTrackColor} labelStyle={getTextStyle(section.textStyles, 'skillName', { color: theme.colors.text })} clickable={barClickable} clickProps={barClickProps} />
                 </div>
               );
             })}
@@ -3273,7 +4909,7 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
           </div>
         )}
         {displayStyle === 'icons' && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 @min-[768px]:grid-cols-4 gap-4">
             {categorySkills.map((skill) => {
               const Icon = getSkillIcon(skill.icon);
               return (
@@ -3312,7 +4948,7 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
     };
     const handleBatchPositionChange = (updates: Record<string, ElementPosition>) => {
       const newPositions = { ...positions };
-      for (const [key, pos] of Object.entries(updates)) newPositions[key] = pos;
+      for (const [key, pos] of Object.entries(updates)) newPositions[entryPositionKey(section, key)] = pos;
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
     return (
@@ -3332,10 +4968,10 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
         <h2 className="text-3xl font-bold mb-8 text-center" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
       )}
       {categories.map((category) => (
-        <div key={category} className={tileMode ? undefined : 'mb-8'}>
-              <h3 className="text-lg font-semibold mb-4" style={getTextStyle(section.textStyles, 'skillCategory', { color: theme.colors.primary })}>{category}</h3>
+        <div key={category} className={cn(tileMode ? undefined : 'mb-8', displayStyle === 'circles' && CIRCLE_GROUP_CLASS)} style={displayStyle === 'circles' ? circleGroupStyle(theme.colors.background) : undefined}>
+              <h3 className={cn('text-lg font-semibold mb-4', displayStyle === 'circles' && 'text-center')} style={getTextStyle(section.textStyles, 'skillCategory', { color: theme.colors.text })}>{category}</h3>
               {displayStyle === 'bars' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 @min-[768px]:grid-cols-2 gap-4">
                   {section.skills.filter((s) => s.category === category).map((skill) => {
                     const Icon = getSkillIcon(skill.icon);
                     return (
@@ -3356,17 +4992,12 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
                 </div>
               )}
               {displayStyle === 'circles' && (
-                <div className="flex flex-wrap gap-6">
+                <div className="flex flex-wrap justify-center gap-6">
                   {section.skills.filter((s) => s.category === category).map((skill) => {
                     const Icon = getSkillIcon(skill.icon);
                     return (
                       <div key={skill.id} className="flex flex-col items-center">
-                        <div className={barCircleClass} {...barClickProps}>
-                          <svg className="w-20 h-20 transform -rotate-90"><circle cx="40" cy="40" r="36" fill="none" stroke={barTrackColor} strokeWidth="6" /><circle cx="40" cy="40" r="36" fill="none" stroke={barColor} strokeWidth="6" strokeDasharray={`${2 * Math.PI * 36 * (skill.level / 100)} ${2 * Math.PI * 36}`} strokeLinecap="round" /></svg>
-                          <Icon className="absolute inset-0 m-auto w-6 h-6" style={{ color: theme.colors.primary }} />
-                          <span className="absolute inset-0 flex items-center justify-center text-xs font-medium" style={{ color: theme.colors.textSecondary }}>{skill.level}%</span>
-                        </div>
-                        <span className="text-sm mt-2 text-center" style={getTextStyle(section.textStyles, 'skillName', { color: theme.colors.text })}>{skill.name}</span>
+                        <SkillRing id={skill.id} name={skill.name} level={skill.level} color={visibleColor(barColor, theme.colors.background)} trackColor={barTrackColor} labelStyle={getTextStyle(section.textStyles, 'skillName', { color: theme.colors.text })} clickable={barClickable} clickProps={barClickProps} />
                       </div>
                     );
                   })}
@@ -3386,7 +5017,7 @@ function SkillsPreview({ section, theme, tileMode = false }: { section: SkillsSe
                 </div>
               )}
               {displayStyle === 'icons' && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 @min-[768px]:grid-cols-4 gap-4">
                   {section.skills.filter((s) => s.category === category).map((skill) => {
                     const Icon = getSkillIcon(skill.icon);
                     return (
@@ -3460,17 +5091,17 @@ function ExperiencePreview({ section, theme }: { section: ExperienceSection; the
       elements.push({
         key: `exp-${i}`,
         visible: true,
-        position: positions[`exp-${i}`],
+        position: positions[entryPositionKey(section, `exp-${i}`)],
         defaultPosition: defaultPositions[`exp-${i}`],
         content: (
           <div className="relative pl-6 border-l-2" style={{ borderColor: theme.colors.primary, width: '500px' }}>
             <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
             {exp.companyLogo && <OptimizedImage src={exp.companyLogo} alt={exp.company} className="w-8 h-8 rounded mb-2" width={32} height={32} />}
             <div className="mb-1">
-            <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'experiencePosition', { color: '#1a1a1a' })}>{exp.position}</h3>
-              <p style={getTextStyle(section.textStyles, 'experienceCompany', { color: '#333333' })}>{exp.company}</p>
+            <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'experiencePosition', { color: theme.colors.text })}>{exp.position}</h3>
+              <p style={getTextStyle(section.textStyles, 'experienceCompany', { color: theme.colors.text })}>{exp.company}</p>
             </div>
-            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'experienceStartDate', { color: '#555555' })}>{exp.startDate} - <span style={getTextStyle(section.textStyles, 'experienceEndDate', { color: '#555555' })}>{exp.endDate || 'Present'}</span>{exp.location && ` • `}<span style={getTextStyle(section.textStyles, 'experienceLocation', { color: '#555555' })}>{exp.location}</span></p>
+            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'experienceStartDate', { color: theme.colors.textSecondary })}>{exp.startDate ? <>{exp.startDate} - <span style={getTextStyle(section.textStyles, 'experienceEndDate', { color: theme.colors.textSecondary })}>{exp.endDate || 'Present'}</span></> : null}{exp.location && ` • `}<span style={getTextStyle(section.textStyles, 'experienceLocation', { color: theme.colors.textSecondary })}>{exp.location}</span></p>
             <p style={getTextStyle(section.textStyles, 'experienceDescription', { color: theme.colors.text })}>{exp.description}</p>
             {exp.achievements && exp.achievements.length > 0 && (
               <ul className="mt-2 space-y-1">
@@ -3487,12 +5118,12 @@ function ExperiencePreview({ section, theme }: { section: ExperienceSection; the
     });
 
     const handlePositionChange = (key: string, pos: ElementPosition) => {
-      const newPositions = { ...positions, [key]: pos };
+      const newPositions = { ...positions, [entryPositionKey(section, key)]: pos };
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
     const handleBatchPositionChange = (updates: Record<string, ElementPosition>) => {
       const newPositions = { ...positions };
-      for (const [key, pos] of Object.entries(updates)) newPositions[key] = pos;
+      for (const [key, pos] of Object.entries(updates)) newPositions[entryPositionKey(section, key)] = pos;
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
 
@@ -3520,15 +5151,15 @@ function ExperiencePreview({ section, theme }: { section: ExperienceSection; the
           )}
           <div className="space-y-8">
             {section.experiences.map((exp, i) => (
-              <div key={exp.id} className={cn('relative pl-6 border-l-2', layout === 'alternate' && i % 2 === 1 && 'md:ml-auto md:pl-6 md:pr-6 md:border-l-0 md:border-r-2 md:text-right')} style={{ borderColor: theme.colors.primary }}>
+              <div key={exp.id} className={cn('relative pl-6 border-l-2', layout === 'alternate' && i % 2 === 1 && '@min-[768px]:ml-auto @min-[768px]:pl-6 @min-[768px]:pr-6 @min-[768px]:border-l-0 @min-[768px]:border-r-2 @min-[768px]:text-right')} style={{ borderColor: theme.colors.primary }}>
                 <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
                 {exp.companyLogo && <OptimizedImage src={exp.companyLogo} alt={exp.company} className="w-8 h-8 rounded mb-2" width={32} height={32} />}
 
                 <div className="mb-1">
-                  <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'experiencePosition', { color: '#1a1a1a' })}>{exp.position}</h3>
-                  <p style={getTextStyle(section.textStyles, 'experienceCompany', { color: '#333333' })}>{exp.company}</p>
+                  <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'experiencePosition', { color: theme.colors.text })}>{exp.position}</h3>
+                  <p style={getTextStyle(section.textStyles, 'experienceCompany', { color: theme.colors.text })}>{exp.company}</p>
                 </div>
-                <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'experienceStartDate', { color: '#555555' })}>{exp.startDate} - <span style={getTextStyle(section.textStyles, 'experienceEndDate', { color: '#555555' })}>{exp.endDate || 'Present'}</span>{exp.location && ` • `}<span style={getTextStyle(section.textStyles, 'experienceLocation', { color: '#555555' })}>{exp.location}</span></p>
+                <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'experienceStartDate', { color: theme.colors.textSecondary })}>{exp.startDate ? <>{exp.startDate} - <span style={getTextStyle(section.textStyles, 'experienceEndDate', { color: theme.colors.textSecondary })}>{exp.endDate || 'Present'}</span></> : null}{exp.location && ` • `}<span style={getTextStyle(section.textStyles, 'experienceLocation', { color: theme.colors.textSecondary })}>{exp.location}</span></p>
                 <p style={getTextStyle(section.textStyles, 'experienceDescription', { color: theme.colors.text })}>{exp.description}</p>
                 {exp.achievements && exp.achievements.length > 0 && (
                   <ul className="mt-2 space-y-1">
@@ -3582,17 +5213,17 @@ function EducationPreview({ section, theme }: { section: EducationSection; theme
       elements.push({
         key: `edu-${i}`,
         visible: true,
-        position: positions[`edu-${i}`],
+        position: positions[entryPositionKey(section, `edu-${i}`)],
         defaultPosition: defaultPositions[`edu-${i}`],
         content: (
           <div className="relative pl-6 border-l-2" style={{ borderColor: theme.colors.primary, width: '500px' }}>
             <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
             {edu.logo && <OptimizedImage src={edu.logo} alt={edu.institution} className="w-8 h-8 rounded mb-2" width={32} height={32} />}
             <div className="mb-1">
-              <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'educationDegree', { color: '#1a1a1a' })}>{edu.degree}{edu.field ? ' ' : ''}<span style={getTextStyle(section.textStyles, 'educationField', { color: '#1a1a1a' })}>{edu.field}</span></h3>
-              <p style={getTextStyle(section.textStyles, 'educationInstitution', { color: '#333333' })}>{edu.institution}</p>
+              <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'educationDegree', { color: theme.colors.text })}>{edu.degree}{edu.field ? ' ' : ''}<span style={getTextStyle(section.textStyles, 'educationField', { color: theme.colors.text })}>{edu.field}</span></h3>
+              <p style={getTextStyle(section.textStyles, 'educationInstitution', { color: theme.colors.text })}>{edu.institution}</p>
             </div>
-            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'educationStartDate', { color: '#555555' })}>{edu.startDate} - <span style={getTextStyle(section.textStyles, 'educationEndDate', { color: '#555555' })}>{edu.endDate}</span></p>
+            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'educationStartDate', { color: theme.colors.textSecondary })}>{edu.startDate ? <>{edu.startDate} - <span style={getTextStyle(section.textStyles, 'educationEndDate', { color: theme.colors.textSecondary })}>{edu.endDate}</span></> : null}</p>
             {edu.description && <p style={getTextStyle(section.textStyles, 'educationDescription', { color: theme.colors.text })}>{edu.description}</p>}
           </div>
         ),
@@ -3600,12 +5231,12 @@ function EducationPreview({ section, theme }: { section: EducationSection; theme
     });
 
     const handlePositionChange = (key: string, pos: ElementPosition) => {
-      const newPositions = { ...positions, [key]: pos };
+      const newPositions = { ...positions, [entryPositionKey(section, key)]: pos };
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
     const handleBatchPositionChange = (updates: Record<string, ElementPosition>) => {
       const newPositions = { ...positions };
-      for (const [key, pos] of Object.entries(updates)) newPositions[key] = pos;
+      for (const [key, pos] of Object.entries(updates)) newPositions[entryPositionKey(section, key)] = pos;
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
 
@@ -3636,10 +5267,10 @@ function EducationPreview({ section, theme }: { section: EducationSection; theme
                 <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
                 {edu.logo && <OptimizedImage src={edu.logo} alt={edu.institution} className="w-8 h-8 rounded mb-2" width={32} height={32} />}
                 <div className="mb-1">
-                  <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'educationDegree', { color: '#1a1a1a' })}>{edu.degree}{edu.field ? ' ' : ''}<span style={getTextStyle(section.textStyles, 'educationField', { color: '#1a1a1a' })}>{edu.field}</span></h3>
-                  <p style={getTextStyle(section.textStyles, 'educationInstitution', { color: '#333333' })}>{edu.institution}</p>
+                  <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'educationDegree', { color: theme.colors.text })}>{edu.degree}{edu.field ? ' ' : ''}<span style={getTextStyle(section.textStyles, 'educationField', { color: theme.colors.text })}>{edu.field}</span></h3>
+                  <p style={getTextStyle(section.textStyles, 'educationInstitution', { color: theme.colors.text })}>{edu.institution}</p>
                 </div>
-                <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'educationStartDate', { color: '#555555' })}>{edu.startDate} - <span style={getTextStyle(section.textStyles, 'educationEndDate', { color: '#555555' })}>{edu.endDate}</span></p>
+                <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'educationStartDate', { color: theme.colors.textSecondary })}>{edu.startDate ? <>{edu.startDate} - <span style={getTextStyle(section.textStyles, 'educationEndDate', { color: theme.colors.textSecondary })}>{edu.endDate}</span></> : null}</p>
                 {edu.description && <p style={getTextStyle(section.textStyles, 'educationDescription', { color: theme.colors.text })}>{edu.description}</p>}
               </div>
             ))}
@@ -3667,7 +5298,7 @@ function TestimonialsPreview({ section, theme }: { section: TestimonialsSection;
             {section.showTitle !== false && (
               <h2 className="text-3xl font-bold mb-8" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
             )}
-            <div className="p-8 rounded-lg shadow-lg" style={{ borderRadius: theme.borderRadius, backgroundColor: 'white' }}>
+            <div className="p-8 rounded-lg shadow-lg" style={{ borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}>
               {testimonial.rating && (
                 <div className="flex justify-center gap-1 mb-4">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -3675,7 +5306,7 @@ function TestimonialsPreview({ section, theme }: { section: TestimonialsSection;
                   ))}
                 </div>
               )}
-              <p className="italic text-lg mb-6" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>"{testimonial.content}"</p>
+              <p className="italic text-lg mb-6" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>&quot;{testimonial.content}&quot;</p>
               <div className="flex items-center justify-center gap-3">
                 {testimonial.avatar && <OptimizedImage src={testimonial.avatar} alt={testimonial.name} className="w-12 h-12 rounded-full object-cover" width={48} height={48} />}
 
@@ -3709,10 +5340,10 @@ function TestimonialsPreview({ section, theme }: { section: TestimonialsSection;
           {section.showTitle !== false && (
             <h2 className="text-3xl font-bold mb-8 text-center" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
-          <AnimatedStagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatedStagger className="grid grid-cols-1 @min-[768px]:grid-cols-2 @min-[1024px]:grid-cols-3 gap-6">
             {section.testimonials.map((t) => (
               <AnimatedItem key={t.id}>
-                <div className="p-6 rounded-lg shadow-lg h-full" style={{ borderRadius: theme.borderRadius, backgroundColor: 'white' }}>
+                <div className="p-6 rounded-lg shadow-lg h-full" style={{ borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}>
                   {t.rating && (
                     <div className="flex gap-1 mb-3">
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -3720,7 +5351,7 @@ function TestimonialsPreview({ section, theme }: { section: TestimonialsSection;
                       ))}
                     </div>
                   )}
-                  <p className="italic mb-4" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>"{t.content}"</p>
+                  <p className="italic mb-4" style={getTextStyle(section.textStyles, 'testimonialContent', { color: theme.colors.text })}>&quot;{t.content}&quot;</p>
                   <div className="flex items-center gap-3">
                     {t.avatar && <OptimizedImage src={t.avatar} alt={t.name} className="w-12 h-12 rounded-full object-cover" width={48} height={48} />}
 
@@ -3741,6 +5372,11 @@ function TestimonialsPreview({ section, theme }: { section: TestimonialsSection;
 
 // ============ CONTACT ============
 function ContactPreview({ section, theme }: { section: ContactSection; theme: any }) {
+  const haloEnabled = usePortfolioStore(state => state.portfolio.effects?.haloInput?.enabled === true);
+  const ContactInput = haloEnabled ? HaloInput : 'input';
+  const ContactTextarea = haloEnabled ? HaloTextarea : 'textarea';
+  const fieldStyle = haloEnabled ? { '--halo-color': theme.colors.primary, borderRadius: theme.borderRadius } as React.CSSProperties : { borderColor: theme.colors.primary, borderRadius: theme.borderRadius, backgroundColor: 'white' };
+  const fieldClass = haloEnabled ? '' : 'w-full p-3 border rounded-lg text-gray-900';
   const [formData, setFormData] = React.useState({ name: '', email: '', message: '' });
   const [status, setStatus] = React.useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [validationErrors, setValidationErrors] = React.useState<string[]>([]);
@@ -3777,7 +5413,7 @@ function ContactPreview({ section, theme }: { section: ContactSection; theme: an
             {section.showLocation !== false && section.location && <div className="flex items-center justify-center gap-2"><MapPin className="w-5 h-5" style={{ color: theme.colors.primary }} /><span style={getTextStyle(section.textStyles, 'location', { color: theme.colors.text })}>{section.location}</span></div>}
           </div>
           {section.showCalendly !== false && section.calendlyUrl && (
-            <a href={section.calendlyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white font-medium mb-6" style={{ backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }}>
+            <a href={safeHref(section.calendlyUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white font-medium mb-6" style={{ backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }}>
               <Calendar className="w-4 h-4" /> Schedule a Call
             </a>
           )}
@@ -3803,13 +5439,18 @@ function ContactPreview({ section, theme }: { section: ContactSection; theme: an
 
           {/* Social Links in Contact */}
           {section.showSocialLinks !== false && (section.socialLinks || []).length > 0 && (
+            section.socialGlassIcons ? (
+              <div className="mb-10 py-3">
+                <SocialGlassIcons links={section.socialLinks || []} accent={theme.colors.primary} />
+              </div>
+            ) : (
             <div className="flex justify-center gap-3 mb-8">
               {(section.socialLinks || []).map((link) => {
                 const Icon = getSocialIcon(link.platform);
                 return (
                   <a
                     key={link.id}
-                    href={link.url}
+                    href={safeHref(link.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 rounded-full transition-all hover:scale-110"
@@ -3820,13 +5461,14 @@ function ContactPreview({ section, theme }: { section: ContactSection; theme: an
                 );
               })}
             </div>
+            )
           )}
 
           {section.showForm && (
             <form onSubmit={handleSubmit} className="space-y-4 text-left">
-              <input type="text" placeholder="Your Name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required className="w-full p-3 border rounded-lg text-gray-900" style={{ borderColor: theme.colors.primary, borderRadius: theme.borderRadius, backgroundColor: 'white' }} />
-              <input type="email" placeholder="Your Email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required className="w-full p-3 border rounded-lg text-gray-900" style={{ borderColor: theme.colors.primary, borderRadius: theme.borderRadius, backgroundColor: 'white' }} />
-              <textarea placeholder="Your Message" rows={4} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} required className="w-full p-3 border rounded-lg text-gray-900" style={{ borderColor: theme.colors.primary, borderRadius: theme.borderRadius, backgroundColor: 'white' }} />
+              <ContactInput type="text" placeholder="Your Name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required className={fieldClass} style={fieldStyle} />
+              <ContactInput type="email" placeholder="Your Email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required className={fieldClass} style={fieldStyle} />
+              <ContactTextarea placeholder="Your Message" rows={4} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} required className={fieldClass} style={fieldStyle} />
               <button type="submit" disabled={status === 'sending'} className="w-full py-3 rounded-lg text-white font-medium disabled:opacity-50" style={{ backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }}>
                 {status === 'sending' ? 'Sending...' : 'Send Message'}
               </button>
@@ -3850,16 +5492,22 @@ function SocialPreview({ section, theme }: { section: SocialSection; theme: any 
           {section.showTitle !== false && (
             <h2 className="text-3xl font-bold mb-8" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
+          {section.socialGlassIcons ? (
+            <div className="py-3">
+              <SocialGlassIcons links={section.links} accent={theme.colors.primary} />
+            </div>
+          ) : (
           <div className="flex justify-center gap-4 flex-wrap">
             {section.links.map((link) => {
               const Icon = getSocialIcon(link.platform);
               return (
-                <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="p-4 rounded-full transition-all hover:scale-110" style={{ backgroundColor: theme.colors.primary, color: 'white' }}>
+                <a key={link.id} href={safeHref(link.url)} target="_blank" rel="noopener noreferrer" className="p-4 rounded-full transition-all hover:scale-110" style={{ backgroundColor: theme.colors.primary, color: 'white' }}>
                   <Icon className="w-6 h-6" />
                 </a>
               );
             })}
           </div>
+          )}
         </div>
       </section>
     </AnimatedSection>
@@ -3875,10 +5523,25 @@ function FooterPreview({ section, theme }: { section: FooterSection; theme: any 
   const contactSection = portfolio.sections.find(s => s.type === 'contact') as any;
   const navLinks = portfolio.sections.filter(s => s.visible !== false && s.type !== 'footer').map(s => ({ id: s.id, label: s.type === 'hero' ? (s as any).name || 'Home' : (s as any).title || s.type }));
 
+  // Optional reveal: the copyright line scrambles into place the first time the footer is seen.
+  const copyrightRef = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = copyrightRef.current;
+    if (!section.scrambleReveal || !el || typeof IntersectionObserver === 'undefined') return;
+    let stop: (() => void) | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      stop = scrambleText(el, { duration: 1 });
+    }, { threshold: 0.6 });
+    observer.observe(el);
+    return () => { observer.disconnect(); stop?.(); };
+  }, [section.scrambleReveal, copyright]);
+
   return (
-    <footer className="py-12 px-6" style={{ backgroundColor: theme.colors.text, color: '#fff' }}>
+    <footer className="py-8 px-6" style={{ backgroundColor: footerBackground(theme), color: '#fff' }}>
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        <div className="grid grid-cols-1 @min-[768px]:grid-cols-3 gap-8 mb-8">
           {section.showQuickLinks && (
             <div>
               <h4 className="text-sm font-semibold uppercase mb-4 opacity-70">Quick Links</h4>
@@ -3902,19 +5565,25 @@ function FooterPreview({ section, theme }: { section: FooterSection; theme: any 
           {section.showSocialIcons && socialSection?.links?.length > 0 && (
             <div>
               <h4 className="text-sm font-semibold uppercase mb-4 opacity-70">Follow Me</h4>
+              {section.socialGlassIcons ? (
+                <div className="py-3">
+                  <SocialGlassIcons links={socialSection.links} accent="#ffffff" />
+                </div>
+              ) : (
               <div className="flex gap-3">
                 {socialSection.links.map((link: any) => {
                   const Icon = getSocialIcon(link.platform);
-                  return <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"><Icon className="w-5 h-5" /></a>;
+                  return <a key={link.id} href={safeHref(link.url)} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"><Icon className="w-5 h-5" /></a>;
                 })}
               </div>
+              )}
             </div>
           )}
         </div>
         <div className="border-t border-white/10 pt-6 flex items-center justify-between">
-          <p className="text-sm opacity-60" style={getTextStyle(section.textStyles, 'copyright', { color: 'rgba(255,255,255,0.6)' })}>{copyright}</p>
+          <p className="text-sm opacity-60" style={getTextStyle(section.textStyles, 'copyright', { color: 'rgba(255,255,255,0.6)' })}><span ref={copyrightRef} key={copyright}>{copyright}</span></p>
           {section.showBackToTop && (
-            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
+            <button aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
               <ArrowUp className="w-4 h-4" />
             </button>
           )}
@@ -3932,13 +5601,13 @@ function CTABannerPreview({ section, theme }: { section: CTABannerSection; theme
       <section className="py-20 px-6 text-center" style={bgStyle}>
         <div className="max-w-2xl mx-auto">
           {section.showTitle !== false && (
-            <h2 className="text-3xl md:text-4xl font-bold mb-4" style={getTextStyle(section.textStyles, 'title', { color: '#fff' })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
+            <h2 className="text-3xl @min-[768px]:text-4xl font-bold mb-4" style={getTextStyle(section.textStyles, 'title', { color: '#fff' })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
           {section.showSubtitle !== false && (
             <p className="text-lg mb-8" style={getTextStyle(section.textStyles, 'subtitle', { color: 'rgba(255,255,255,0.9)' })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>
           )}
           {section.showButton !== false && (
-            <a href={section.buttonLink} onClick={(e) => scrollToAnchor(e, section.buttonLink)}
+            <a href={safeHref(section.buttonLink)} onClick={(e) => scrollToAnchor(e, section.buttonLink)}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-all hover:opacity-90"
               style={{ backgroundColor: theme.colors.primary, borderRadius: theme.borderRadius }}
             >
@@ -3963,12 +5632,12 @@ function ServicesPreview({ section, theme }: { section: ServicesSection; theme: 
             <h2 className="text-3xl font-bold mb-2 text-center" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
           {section.showSubtitle !== false && section.subtitle && <p className="text-center mb-10" style={getTextStyle(section.textStyles, 'subtitle', { color: theme.colors.textSecondary })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>}
-          <AnimatedStagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatedStagger className="grid grid-cols-1 @min-[768px]:grid-cols-2 @min-[1024px]:grid-cols-3 gap-6">
             {section.services.map((service) => {
               const Icon = iconMap[service.icon] || Star;
               return (
                 <AnimatedItem key={service.id}>
-                  <div className="p-6 rounded-lg border text-center h-full" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: 'white' }}>
+                  <div className="p-6 rounded-lg border text-center h-full" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}>
                     <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: `${theme.colors.primary}15` }}>
                       <Icon className="w-7 h-7" style={{ color: theme.colors.primary }} />
                     </div>
@@ -3989,10 +5658,34 @@ function ServicesPreview({ section, theme }: { section: ServicesSection; theme: 
 function ProcessPreview({ section, theme }: { section: ProcessSection; theme: any }) {
   const layout = section.layout || 'horizontal';
   const [activeStep, setActiveStep] = React.useState(0);
+  const processMotionOn = usePortfolioStore((s) => s.portfolio.motion)?.enabled !== false;
+  const stepsRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (activeStep >= section.steps.length) setActiveStep(Math.max(0, section.steps.length - 1));
   }, [activeStep, section.steps.length]);
+
+  // Steps cascade in (0.42s apart) every time the grid scrolls into view, and reset when it leaves,
+  // so the cascade replays on each scroll. Hidden steps start at opacity 0 (see the step style).
+  React.useEffect(() => {
+    const grid = stepsRef.current;
+    if (!grid) return;
+    const steps = Array.from(grid.children) as HTMLElement[];
+    if (!processMotionOn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      steps.forEach((step) => { step.style.opacity = '1'; step.style.transform = 'none'; });
+      return;
+    }
+    const delay = stagger(0.42);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        animate(steps, { opacity: 1, y: [50, 0] }, { delay });
+      } else {
+        animate(steps, { opacity: 0, y: 50 }, { duration: 0 });
+      }
+    }, { threshold: 0.2 });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [processMotionOn, section.steps.length, layout]);
 
   const accentColor = theme.colors.primary;
   const tileBackgroundColor = section.tileBackgroundColor || 'rgba(255, 255, 255, 0.55)';
@@ -4007,15 +5700,16 @@ function ProcessPreview({ section, theme }: { section: ProcessSection; theme: an
           )}
           {section.showSubtitle !== false && section.subtitle && <p className="text-center mb-10" style={getTextStyle(section.textStyles, 'subtitle', { color: theme.colors.textSecondary })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>}
           <div
-            className={cn('relative', layout === 'horizontal' ? 'grid grid-cols-1 gap-4 md:gap-5' : 'max-w-3xl mx-auto space-y-3 pl-12 md:space-y-4 md:pl-16')}
+            ref={stepsRef}
+            className={cn('relative', layout === 'horizontal' ? 'grid grid-cols-1 gap-4 @min-[768px]:gap-5' : 'max-w-3xl mx-auto space-y-3 pl-12 @min-[768px]:space-y-4 @min-[768px]:pl-16')}
             style={layout === 'horizontal' ? { gridTemplateColumns: `repeat(${Math.min(Math.max(section.steps.length, 1), 5)}, minmax(0, 1fr))` } : undefined}
           >
             {section.steps.map((step, i) => {
               const isActive = activeStep === i;
               return (
                 <button key={step.id} type="button" onClick={() => setActiveStep(i)}
-                  className={cn('group relative z-10 w-full text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-4', layout === 'horizontal' ? 'rounded-2xl p-5 md:p-6' : 'flex items-start gap-4 rounded-2xl p-4 md:gap-6 md:p-5', 'hover:-translate-y-1')}
-                  style={{ backgroundColor: tileBackgroundColor, border: `1px solid ${isActive ? `${accentColor}55` : tileBorderColor}`, boxShadow: isActive ? `0 18px 45px ${accentColor}18` : '0 5px 18px rgba(15, 23, 42, 0.04)', outlineColor: accentColor }}>
+                  className={cn('group relative z-10 w-full text-left transition-all duration-300', 'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-4', layout === 'horizontal' ? 'rounded-2xl p-5 @min-[768px]:p-6' : 'flex items-start gap-4 rounded-2xl p-4 @min-[768px]:gap-6 @min-[768px]:p-5', 'hover:-translate-y-1')}
+                  style={{ backgroundColor: tileBackgroundColor, border: `1px solid ${isActive ? `${accentColor}55` : tileBorderColor}`, boxShadow: isActive ? `0 18px 45px ${accentColor}18` : '0 5px 18px rgba(15, 23, 42, 0.04)', outlineColor: accentColor, opacity: 0, transform: 'translateY(50px)' }}>
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'stepTitle', { color: theme.colors.text })}>{step.title}</h3>
                     <span className="flex-shrink-0 text-xs font-semibold tracking-[0.18em]" style={{ color: accentColor }}>STEP 0{step.number}</span>
@@ -4031,6 +5725,36 @@ function ProcessPreview({ section, theme }: { section: ProcessSection; theme: an
   );
 }
 // ============ STATS ============
+function NavBarPreview({ section, theme }: { section: NavBarSection; theme: any }) {
+  const links = section.links ?? [];
+  return (
+    <header
+      className="w-full border-b"
+      style={{ backgroundColor: theme.colors.background, borderColor: `${theme.colors.textSecondary}33` }}
+    >
+      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
+        <span className="font-bold text-lg truncate" style={getTextStyle(section.textStyles, 'logo', { color: theme.colors.text })}>{section.logoText}</span>
+        <nav className="hidden @min-[768px]:flex items-center gap-6">
+          {links.map((link) => (
+            <a key={link.id} href={link.href} className="text-sm hover:opacity-70 transition-opacity" style={getTextStyle(section.textStyles, 'link', { color: theme.colors.textSecondary })}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        {section.ctaLabel && (
+          <a
+            href={section.ctaHref || '#'}
+            className="shrink-0 rounded-full px-4 py-2 text-sm font-medium text-white"
+            style={{ backgroundColor: theme.colors.accent }}
+          >
+            {section.ctaLabel}
+          </a>
+        )}
+      </div>
+    </header>
+  );
+}
+
 function StatsPreview({ section, theme }: { section: StatsSection; theme: any }) {
   return (
     <AnimatedSection>
@@ -4039,16 +5763,22 @@ function StatsPreview({ section, theme }: { section: StatsSection; theme: any })
           {section.showTitle !== false && (
             <h2 className="text-3xl font-bold mb-10 text-center text-white" style={getTextStyle(section.textStyles, 'title', { color: '#fff' })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {section.statsDials ? (
+            <StatsCometDials stats={section.stats} />
+          ) : section.statsGauges ? (
+            <StatsSloshGauges stats={section.stats} />
+          ) : (
+          <div className="grid grid-cols-2 @min-[768px]:grid-cols-4 gap-8">
             {section.stats.map((stat) => (
               <div key={stat.id} className="text-center">
-                <div className="text-4xl md:text-5xl font-bold text-white mb-2" style={getTextStyle(section.textStyles, 'statValue', { color: '#fff' })}>
+                <div className="text-3xl @min-[768px]:text-4xl @min-[768px]:text-5xl font-bold text-white mb-2" style={getTextStyle(section.textStyles, 'statValue', { color: '#fff' })}>
                   <AnimatedCounter value={stat.value} suffix={stat.suffix} />
                 </div>
                 <p className="text-sm text-white/80" style={getTextStyle(section.textStyles, 'statLabel', { color: 'rgba(255,255,255,0.8)' })}>{stat.label}</p>
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
     </AnimatedSection>
@@ -4095,10 +5825,10 @@ function AwardsPreview({ section, theme }: { section: AwardsSection; theme: any 
           <div className="relative pl-6 border-l-2" style={{ borderColor: theme.colors.primary, width: '500px' }}>
             <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
             <div className="mb-1">
-              <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'awardTitle', { color: '#1a1a1a' })}>{award.title}</h3>
-              <p style={getTextStyle(section.textStyles, 'awardOrganization', { color: '#333333' })}>{award.organization}</p>
+              <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'awardTitle', { color: theme.colors.text })}>{award.title}</h3>
+              <p style={getTextStyle(section.textStyles, 'awardOrganization', { color: theme.colors.text })}>{award.organization}</p>
             </div>
-            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'awardYear', { color: '#555555' })}>{award.year}</p>
+            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'awardYear', { color: theme.colors.textSecondary })}>{award.year}</p>
             {award.description && <p style={getTextStyle(section.textStyles, 'awardDescription', { color: theme.colors.text })}>{award.description}</p>}
           </div>
         ),
@@ -4106,12 +5836,12 @@ function AwardsPreview({ section, theme }: { section: AwardsSection; theme: any 
     });
 
     const handlePositionChange = (key: string, pos: ElementPosition) => {
-      const newPositions = { ...positions, [key]: pos };
+      const newPositions = { ...positions, [entryPositionKey(section, key)]: pos };
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
     const handleBatchPositionChange = (updates: Record<string, ElementPosition>) => {
       const newPositions = { ...positions };
-      for (const [key, pos] of Object.entries(updates)) newPositions[key] = pos;
+      for (const [key, pos] of Object.entries(updates)) newPositions[entryPositionKey(section, key)] = pos;
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
 
@@ -4142,10 +5872,10 @@ function AwardsPreview({ section, theme }: { section: AwardsSection; theme: any 
                 <div className="relative pl-6 border-l-2" style={{ borderColor: theme.colors.primary }}>
                   <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
                 <div className="mb-1">
-                    <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'awardTitle', { color: '#1a1a1a' })}>{award.title}</h3>
-                    <p style={getTextStyle(section.textStyles, 'awardOrganization', { color: '#333333' })}>{award.organization}</p>
+                    <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'awardTitle', { color: theme.colors.text })}>{award.title}</h3>
+                    <p style={getTextStyle(section.textStyles, 'awardOrganization', { color: theme.colors.text })}>{award.organization}</p>
                   </div>
-                  <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'awardYear', { color: '#555555' })}>{award.year}</p>
+                  <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'awardYear', { color: theme.colors.textSecondary })}>{award.year}</p>
                   {award.description && <p style={getTextStyle(section.textStyles, 'awardDescription', { color: theme.colors.text })}>{award.description}</p>}
                 </div>
               </AnimatedItem>
@@ -4159,6 +5889,7 @@ function AwardsPreview({ section, theme }: { section: AwardsSection; theme: any 
 
 // ============ PRESS ============
 function PressPreview({ section, theme }: { section: PressSection; theme: any }) {
+  const logoLoop = usePortfolioStore(state => state.portfolio.effects?.logoLoop);
   return (
     <AnimatedSection>
       <section className="py-16 px-6" style={getSectionBackgroundStyle(section.sectionBackground, theme)}>
@@ -4167,20 +5898,20 @@ function PressPreview({ section, theme }: { section: PressSection; theme: any })
             <h2 className="text-3xl font-bold mb-2" style={getTextStyle(section.textStyles, 'title', { fontFamily: theme.typography.headingFont, color: theme.colors.text })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
           {section.showSubtitle !== false && section.subtitle && <p className="mb-10" style={getTextStyle(section.textStyles, 'subtitle', { color: theme.colors.textSecondary })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>}
-          <div className="flex flex-wrap items-center justify-center gap-8">
+          {logoLoop?.enabled && section.items.length ? <LogoLoop logos={section.items.map(item => isImageSource(item.logo) ? { src: item.logo, alt: item.name, title: item.name, href: item.link ? safeHref(item.link) : undefined } : { node: <span style={{ color: theme.colors.text }}>{item.name}</span>, title: item.name, href: item.link ? safeHref(item.link) : undefined })} speed={logoLoop.speed} direction={logoLoop.direction} logoHeight={48} ariaLabel="Press logos" /> : <div className="flex flex-wrap items-center justify-center gap-8">
             {section.items.map((item) => (
               <div key={item.id}>
                 {item.link ? (
-                  <a href={item.link} target="_blank" rel="noopener noreferrer" className="block opacity-60 hover:opacity-100 transition-opacity">
-                    {item.logo ? <OptimizedImage src={item.logo} alt={item.name} className="h-12 w-auto" width={48} height={48} /> : <span className="text-xl font-bold" style={getTextStyle(section.textStyles, 'pressTitle', { color: theme.colors.text })}>{item.name}</span>}
+                  <a href={safeHref(item.link)} target="_blank" rel="noopener noreferrer" className="block opacity-60 hover:opacity-100 transition-opacity">
+                    {isImageSource(item.logo) ? <OptimizedImage src={item.logo} alt={item.name} className="h-12 w-auto" width={48} height={48} /> : <span className="text-xl font-bold" style={getTextStyle(section.textStyles, 'pressTitle', { color: theme.colors.text })}>{item.name}</span>}
                   </a>
                 ) : (
-                  item.logo ? <OptimizedImage src={item.logo} alt={item.name} className="h-12 w-auto opacity-60" width={48} height={48} /> : <span className="text-xl font-bold opacity-60" style={getTextStyle(section.textStyles, 'pressTitle', { color: theme.colors.text })}>{item.name}</span>
+                  isImageSource(item.logo) ? <OptimizedImage src={item.logo} alt={item.name} className="h-12 w-auto opacity-60" width={48} height={48} /> : <span className="text-xl font-bold opacity-60" style={getTextStyle(section.textStyles, 'pressTitle', { color: theme.colors.text })}>{item.name}</span>
                 )}
 
               </div>
             ))}
-          </div>
+          </div>}
         </div>
       </section>
     </AnimatedSection>
@@ -4227,23 +5958,23 @@ function CertificationsPreview({ section, theme }: { section: CertificationsSect
           <div className="relative pl-6 border-l-2" style={{ borderColor: theme.colors.primary, width: '500px' }}>
             <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
             <div className="mb-1">
-              <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'certName', { color: '#1a1a1a' })}>{cert.name}</h3>
-              <p style={getTextStyle(section.textStyles, 'certIssuer', { color: '#333333' })}>{cert.issuer}</p>
+              <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'certName', { color: theme.colors.text })}>{cert.name}</h3>
+              <p style={getTextStyle(section.textStyles, 'certIssuer', { color: theme.colors.text })}>{cert.issuer}</p>
             </div>
-            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'certDate', { color: '#555555' })}>{cert.date}</p>
-            {cert.url && <a href={cert.url} target="_blank" rel="noopener noreferrer" className="text-sm" style={{ color: theme.colors.primary }}>View certificate →</a>}
+            <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'certDate', { color: theme.colors.textSecondary })}>{cert.date}</p>
+            {cert.url && <a href={safeHref(cert.url)} target="_blank" rel="noopener noreferrer" className="text-sm" style={{ color: theme.colors.primary }}>View certificate →</a>}
           </div>
         ),
       });
     });
 
     const handlePositionChange = (key: string, pos: ElementPosition) => {
-      const newPositions = { ...positions, [key]: pos };
+      const newPositions = { ...positions, [entryPositionKey(section, key)]: pos };
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
     const handleBatchPositionChange = (updates: Record<string, ElementPosition>) => {
       const newPositions = { ...positions };
-      for (const [key, pos] of Object.entries(updates)) newPositions[key] = pos;
+      for (const [key, pos] of Object.entries(updates)) newPositions[entryPositionKey(section, key)] = pos;
       updateSection(section.id, { elementPositions: newPositions } as any);
     };
 
@@ -4273,11 +6004,11 @@ function CertificationsPreview({ section, theme }: { section: CertificationsSect
               <div key={cert.id} className="relative pl-6 border-l-2" style={{ borderColor: theme.colors.primary }}>
                 <div className="absolute -left-2 top-0 w-4 h-4 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
                 <div className="mb-1">
-                  <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'certName', { color: '#1a1a1a' })}>{cert.name}</h3>
-                  <p style={getTextStyle(section.textStyles, 'certIssuer', { color: '#333333' })}>{cert.issuer}</p>
+                  <h3 className="text-lg font-semibold" style={getTextStyle(section.textStyles, 'certName', { color: theme.colors.text })}>{cert.name}</h3>
+                  <p style={getTextStyle(section.textStyles, 'certIssuer', { color: theme.colors.text })}>{cert.issuer}</p>
                 </div>
-                <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'certDate', { color: '#555555' })}>{cert.date}</p>
-                {cert.url && <a href={cert.url} target="_blank" rel="noopener noreferrer" className="text-sm" style={{ color: theme.colors.primary }}>View certificate →</a>}
+                <p className="text-sm mb-2" style={getTextStyle(section.textStyles, 'certDate', { color: theme.colors.textSecondary })}>{cert.date}</p>
+                {cert.url && <a href={safeHref(cert.url)} target="_blank" rel="noopener noreferrer" className="text-sm" style={{ color: theme.colors.primary }}>View certificate →</a>}
               </div>
             ))}
           </div>
@@ -4303,9 +6034,9 @@ function BlogPreview({ section, theme }: { section: BlogSection; theme: any }) {
           ) : layout === 'list' ? (
             <div className="max-w-3xl mx-auto space-y-6">
               {section.posts.map((post) => (
-                <div key={post.id} className="flex flex-col md:flex-row gap-6 p-4 rounded-lg border" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: 'white' }}>
+                <div key={post.id} className="flex flex-col @min-[768px]:flex-row gap-6 p-4 rounded-lg border" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}>
                   {post.imageUrl && (
-                    <OptimizedImage src={post.imageUrl} alt={post.title} className="w-full md:w-48 h-32 object-cover rounded-lg flex-shrink-0" width={192} height={128} />
+                    <OptimizedImage src={post.imageUrl} alt={post.title} className="w-full @min-[768px]:w-48 h-32 object-cover rounded-lg flex-shrink-0" width={192} height={128} />
                   )}
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold mb-1" style={getTextStyle(section.textStyles, 'postTitle', { color: theme.colors.text })}>{post.title}</h3>
@@ -4322,7 +6053,7 @@ function BlogPreview({ section, theme }: { section: BlogSection; theme: any }) {
                       </div>
                     )}
                     {post.link && (
-                      <a href={post.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm mt-3" style={{ color: theme.colors.primary }}>
+                      <a href={safeHref(post.link)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm mt-3" style={{ color: theme.colors.primary }}>
                         Read more <ArrowRight className="w-3 h-3" />
                       </a>
                     )}
@@ -4331,10 +6062,10 @@ function BlogPreview({ section, theme }: { section: BlogSection; theme: any }) {
               ))}
             </div>
           ) : (
-            <AnimatedStagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <AnimatedStagger className="grid grid-cols-1 @min-[768px]:grid-cols-2 @min-[1024px]:grid-cols-3 gap-6">
               {section.posts.map((post) => (
                 <AnimatedItem key={post.id}>
-                  <div className="rounded-lg overflow-hidden border h-full flex flex-col" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: 'white' }}>
+                  <div className="rounded-lg overflow-hidden border h-full flex flex-col" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}>
                     {post.imageUrl && (
                       <OptimizedImage src={post.imageUrl} alt={post.title} className="w-full h-48 object-cover" width={400} height={192} />
                     )}
@@ -4353,7 +6084,7 @@ function BlogPreview({ section, theme }: { section: BlogSection; theme: any }) {
                         </div>
                       )}
                       {post.link && (
-                        <a href={post.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm mt-3" style={{ color: theme.colors.primary }}>
+                        <a href={safeHref(post.link)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm mt-3" style={{ color: theme.colors.primary }}>
                           Read more <ArrowRight className="w-3 h-3" />
                         </a>
                       )}
@@ -4371,6 +6102,8 @@ function BlogPreview({ section, theme }: { section: BlogSection; theme: any }) {
 
 // ============ FAQ ============
 function FAQPreview({ section, theme }: { section: FAQSection; theme: any }) {
+  const visitorView = usePortfolioStore((s) => s.previewMode);
+  if (visitorView) section = { ...section, items: section.items.filter((item) => !isPlaceholderFaqItem(item)) };
   const [openIndex, setOpenIndex] = React.useState<number | null>(0);
   const layout = section.layout || 'accordion';
   return (
@@ -4384,9 +6117,9 @@ function FAQPreview({ section, theme }: { section: FAQSection; theme: any }) {
           {section.items.length === 0 ? (
             <div className="text-center py-12 text-gray-500"><p>No FAQ items yet.</p></div>
           ) : layout === 'grid' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 @min-[768px]:grid-cols-2 gap-4">
               {section.items.map((item) => (
-                <div key={item.id} className="p-5 rounded-lg border" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: 'white' }}>
+                <div key={item.id} className="p-5 rounded-lg border" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}>
                   <div className="flex items-start gap-3 mb-2">
                     <HelpCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: theme.colors.primary }} />
                     <h3 className="font-semibold" style={getTextStyle(section.textStyles, 'question', { color: theme.colors.text })}>{item.question}</h3>
@@ -4398,7 +6131,7 @@ function FAQPreview({ section, theme }: { section: FAQSection; theme: any }) {
           ) : (
             <div className="space-y-3">
               {section.items.map((item, i) => (
-                <div key={item.id} className="rounded-lg border overflow-hidden" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: 'white' }}>
+                <div key={item.id} className="rounded-lg border overflow-hidden" style={{ borderColor: `${theme.colors.primary}20`, borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}>
                   <button
                     onClick={() => setOpenIndex(openIndex === i ? null : i)}
                     className="w-full flex items-center justify-between p-4 text-left"
@@ -4426,10 +6159,25 @@ function NewsletterPreview({ section, theme }: { section: NewsletterSection; the
   const [email, setEmail] = React.useState('');
   const [status, setStatus] = React.useState<'idle' | 'success' | 'error'>('idle');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    // If a provider URL is set, the form will submit to it; otherwise show success
+    // F16: a configured provider must receive the address. Without a URL the sign-up
+    // used to be reported as successful and then lost, so report the gap instead.
+    const providerActive = section.provider && section.provider !== 'none';
+    if (providerActive && !section.providerUrl) {
+      setStatus('error');
+      return;
+    }
+    if (providerActive && section.providerUrl) {
+      try {
+        // Cross-origin providers answer opaquely, so success means the request was sent.
+        await fetch(section.providerUrl, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ email }) });
+      } catch {
+        setStatus('error');
+        return;
+      }
+    }
     setStatus('success');
     setEmail('');
     setTimeout(() => setStatus('idle'), 3000);
@@ -4449,7 +6197,7 @@ function NewsletterPreview({ section, theme }: { section: NewsletterSection; the
             <h2 className="text-3xl font-bold mb-2" style={getTextStyle(section.textStyles, 'title', { color: '#fff' })}><AnimatedText text={section.title} textStyles={section.textStyles?.title} /></h2>
           )}
           {section.showSubtitle !== false && section.subtitle && <p className="mb-8" style={getTextStyle(section.textStyles, 'subtitle', { color: 'rgba(255,255,255,0.9)' })}><AnimatedText text={section.subtitle} textStyles={section.textStyles?.subtitle} /></p>}
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+          <form onSubmit={handleSubmit} className="flex flex-col @min-[640px]:flex-row gap-3 max-w-md mx-auto">
             <input
               type="email"
               placeholder={section.placeholder || 'Enter your email'}
@@ -4457,7 +6205,7 @@ function NewsletterPreview({ section, theme }: { section: NewsletterSection; the
               onChange={(e) => setEmail(e.target.value)}
               required
               className="flex-1 px-4 py-3 rounded-lg text-gray-900"
-              style={{ borderRadius: theme.borderRadius, backgroundColor: 'white' }}
+              style={{ borderRadius: theme.borderRadius, backgroundColor: cardSurface(theme) }}
             />
             <button
               type="submit"
@@ -4479,3 +6227,250 @@ function NewsletterPreview({ section, theme }: { section: NewsletterSection; the
   );
 }
 
+// Radial skill ring: draws itself in on load, tilts toward the pointer in 3D on hover,
+// and glows in the bar color. Motion is skipped for users who prefer reduced motion.
+function SkillRing({ id, name, level, color, trackColor, labelStyle, clickable, clickProps }: {
+  id: string;
+  name: string;
+  level: number;
+  color: string;
+  trackColor: string;
+  labelStyle: React.CSSProperties;
+  clickable: boolean;
+  clickProps: { onClick?: (e: React.MouseEvent) => void; title?: string };
+}) {
+  const [mounted, setMounted] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
+  const [tilt, setTilt] = React.useState({ x: 0, y: 0 });
+  const gradientId = `skill-ring-${React.useId().replace(/:/g, '')}`;
+  const radius = 36;
+  const circumference = 2 * Math.PI * radius;
+
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: -py * 28, y: px * 28 });
+  };
+
+  return (
+    <div
+      className={`relative w-28 h-28 @min-[768px]:w-40 @min-[768px]:h-40 motion-safe:transition-transform${clickable ? ' cursor-pointer' : ''}`}
+      style={{ perspective: 400 }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => { setHovered(false); setTilt({ x: 0, y: 0 }); }}
+      {...clickProps}
+    >
+      <div
+        className="absolute inset-0 rounded-full motion-safe:transition-transform motion-safe:duration-200 ease-out"
+        style={{
+          transformStyle: 'preserve-3d',
+          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(${hovered ? 1.08 : 1})`,
+          boxShadow: hovered ? `0 14px 30px -8px ${color}99` : '0 4px 10px -4px rgba(0,0,0,0.25)',
+        }}
+        data-skill={id}
+      >
+        <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 80 80">
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={color} />
+              <stop offset="100%" stopColor={color} stopOpacity={0.55} />
+            </linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r={radius} fill="none" stroke={trackColor} strokeWidth="6" />
+          <circle
+            cx="40"
+            cy="40"
+            r={radius}
+            fill="none"
+            stroke={`url(#${gradientId})`}
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={mounted ? circumference * (1 - level / 100) : circumference}
+            className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-[1200ms] ease-out"
+          />
+        </svg>
+        <span
+          className="absolute inset-0 m-auto flex h-fit w-[108px] items-center justify-center text-balance text-center text-base font-semibold leading-tight [overflow-wrap:anywhere]"
+          style={labelStyle}
+        >
+          {name}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// Container around one ring category: its heading and rings sit inside one box.
+const CIRCLE_GROUP_CLASS = 'rounded-2xl border p-6 shadow-lg backdrop-blur-sm';
+
+// Tint the skill group card against the page: light ink on dark pages, dark ink on light pages.
+function circleGroupStyle(background: string): React.CSSProperties {
+  return isLightColor(background)
+    ? { backgroundColor: 'rgba(15, 23, 42, 0.05)', borderColor: 'rgba(15, 23, 42, 0.14)' }
+    : { backgroundColor: 'rgba(255, 255, 255, 0.10)', borderColor: 'rgba(255, 255, 255, 0.25)' };
+}
+
+// --- Contrast helpers -------------------------------------------------------
+// Every element colour is checked against the colour it sits on. If the two are too close
+// (WCAG contrast below 3:1), the element switches to black or white, whichever reads better.
+function hexToRgb(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(hex.trim());
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function relativeLuminance(hex: string): number | null {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return null;
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a: string, b: string): number | null {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  if (la === null || lb === null) return null;
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function visibleColor(color: string, background: string): string {
+  const ratio = contrastRatio(color, background);
+  if (ratio === null || ratio >= 3) return color;
+  const bgLum = relativeLuminance(background) ?? 1;
+  return bgLum > 0.179 ? '#000000' : '#ffffff';
+}
+
+// --- Quick fact card ----------------------------------------------------------
+// Icon, number that counts up when scrolled into view, label below. The card tilts toward
+// the pointer in 3D on hover, like the skill rings. Its surface is chosen to stand out from the page.
+const QUICK_FACT_ICONS: { match: RegExp; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }> }[] = [
+  { match: /year|experience|since|history/i, icon: Hourglass },
+  { match: /project|portfolio|case stud|piece|work/i, icon: Briefcase },
+  { match: /client|customer|team|people|member|user|collab/i, icon: Users },
+  { match: /award|prize|recogni|winner|honou?r|medal/i, icon: Award },
+  { match: /location|based|city|address|remote|home/i, icon: MapPin },
+  { match: /follower|fan|like|love|loyal/i, icon: Heart },
+  { match: /review|rating|testimonial|feedback|star/i, icon: Star },
+  { match: /coffee|cup/i, icon: Coffee },
+  { match: /design|brand|logo|\bui\b|\bux\b|art/i, icon: Palette },
+  { match: /code|develop|software|app|website|site|engineer/i, icon: Code },
+  { match: /photo|image|shoot|camera/i, icon: Camera },
+  { match: /video|film|movie|youtube/i, icon: Video },
+  { match: /music|song|album|track|podcast/i, icon: Music },
+  { match: /book|article|blog|post|publication|paper|writ/i, icon: BookOpen },
+  { match: /learn|course|education|degree|certif|school|study/i, icon: GraduationCap },
+  { match: /language/i, icon: Languages },
+  { match: /travel|trip|flight|visit|countr|world/i, icon: Plane },
+  { match: /growth|increase|revenue|sales|percent|%/i, icon: TrendingUp },
+  { match: /mail|email|newsletter|subscri/i, icon: Mail },
+  { match: /phone|call|contact/i, icon: Phone },
+  { match: /hour|speed|fast|time|day|month/i, icon: Clock },
+  { match: /tool|stack|skill|tech/i, icon: Wrench },
+];
+
+function QuickFactCard({ fact, theme }: { fact: { id: string; label: string; value: string; icon?: string }; theme: any }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [shown, setShown] = React.useState(0);
+  const [inView, setInView] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
+  const [tilt, setTilt] = React.useState({ x: 0, y: 0 });
+
+  // Split a value such as "5+" or "$1.2k" into prefix, number and suffix; non-numeric values show as-is.
+  const parts = /^(\D*)(\d+(?:\.\d+)?)(.*)$/.exec(fact.value.trim());
+  const prefix = parts ? parts[1] : '';
+  const target = parts ? parseFloat(parts[2]) : 0;
+  const suffix = parts ? parts[3] : '';
+  const decimals = parts && parts[2].includes('.') ? 1 : 0;
+  const Icon = QUICK_FACT_ICONS.find((entry) => entry.match.test(fact.label))?.icon ?? Sparkles;
+
+  // Surface: white on a light page, near-black on a dark page, so the card always stands out.
+  const pageLum = relativeLuminance(theme.colors.background) ?? 1;
+  const surface = pageLum > 0.179 ? '#ffffff' : '#1f2937';
+  const accent = visibleColor(theme.colors.primary, surface);
+  const labelColor = visibleColor(theme.colors.text, surface);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || !parts) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setInView(true); observer.disconnect(); }
+    }, { threshold: 0.4 });
+    observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fact.value]);
+
+  React.useEffect(() => {
+    if (!inView || !parts) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { setShown(target); return; }
+    const controls = animate(0, target, {
+      duration: 1.2,
+      ease: 'circOut',
+      onUpdate: (latest) => setShown(latest),
+    });
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView, fact.value]);
+
+  const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: -py * 18, y: px * 18 });
+  };
+
+  const display = parts ? prefix + shown.toFixed(decimals) + suffix : fact.value;
+
+  return (
+    <div
+      ref={ref}
+      className="w-36 @min-[768px]:w-44"
+      style={{ perspective: 600 }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => { setHovered(false); setTilt({ x: 0, y: 0 }); }}
+    >
+      <div
+        className="flex h-full flex-col items-center rounded-2xl border p-5 text-center motion-safe:transition-transform motion-safe:duration-200 ease-out"
+        style={{
+          backgroundColor: surface,
+          borderColor: `${accent}66`,
+          transformStyle: 'preserve-3d',
+          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(${hovered ? 1.04 : 1})`,
+          boxShadow: hovered ? `0 16px 30px -10px ${accent}88` : '0 2px 8px -4px rgba(0,0,0,0.25)',
+        }}
+      >
+        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: `${accent}22` }}>
+          {fact.icon ? (
+            <span
+              aria-hidden="true"
+              className="inline-block h-5 w-5"
+              style={{ ...iconMaskStyle(fact.icon), background: accent }}
+            />
+          ) : (
+            <Icon className="h-5 w-5" style={{ color: accent }} />
+          )}
+        </span>
+        <span className="text-3xl @min-[768px]:text-4xl font-extrabold tabular-nums leading-none" style={{ color: accent }}>{display}</span>
+        <span className="mt-1.5 text-base font-semibold leading-snug" style={{ color: labelColor }}>{fact.label}</span>
+      </div>
+    </div>
+  );
+}

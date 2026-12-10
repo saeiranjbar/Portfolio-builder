@@ -41,15 +41,15 @@ function setup(session = { user: { email: 'owner@example.com' } }, environment =
   const sourceFor = base => fs.existsSync(`${base}.ts`) ? `${base}.ts` : `${base}.tsx`;
   function load(filename) {
     if (cache.has(filename)) return cache.get(filename).exports;
-    const module = { exports: {} };
-    cache.set(filename, module);
+    const testModule = { exports: {} };
+    cache.set(filename, testModule);
     // import.meta is valid only in ES modules; this CommonJS sandbox needs a placeholder (used only in client effects).
     const source = fs.readFileSync(filename, 'utf8').replace(/import\.meta\.url/g, '"file:///test/"');
     const compiled = ts.transpileModule(source, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     vm.runInNewContext(compiled, {
-      module, exports: module.exports, Response, fetch, console, URL, process: { env: environment },
+      module: testModule, exports: testModule.exports, Response, fetch, console, URL, process: { env: environment },
       require(name) {
         if (name === '@/lib/prisma') return { prisma: db };
         if (name === '@/lib/auth') return { authOptions: {} };
@@ -60,14 +60,14 @@ function setup(session = { user: { email: 'owner@example.com' } }, environment =
         return require(name);
       },
     }, { filename });
-    return module.exports;
+    return testModule.exports;
   }
   const storeModule = load(path.join(root, 'lib/store.ts'));
   const state = storeModule.usePortfolioStore.getState();
   record = { id, userId: 'owner', title: 'My website', updatedAt: new Date(),
     data: JSON.stringify({ ...state.portfolio, pages: state.pages, currentPageId: state.currentPageId }) };
   return {
-    db, revisions, record, storeModule,
+    db, revisions, record, storeModule, loadModule: load,
     api: load(path.join(root, 'app/api/publish/route.ts')),
     publishing: load(path.join(root, 'lib/publishing.ts')),
     sanitizer: load(path.join(root, 'lib/public-content.ts')),
@@ -170,6 +170,19 @@ test('published rich text removes script execution while retaining safe formatti
   assert.equal(clean.url, '');
   assert.equal(clean.link, '');
   assert.match(original.text, /onerror/);
+});
+
+test('editor media rendering sanitizes rich text and sandboxed embeds', () => {
+  const { loadModule } = setup();
+  const { MediaBlockRenderer } = loadModule(path.join(root, 'components/builder/MediaBlocks.tsx'));
+  const themeColors = { text: '#111111', background: '#ffffff', primary: '#000000' };
+  const render = block => renderToString(React.createElement(MediaBlockRenderer, { block, themeColors }));
+  const rich = render({ id: 'text', type: 'text', textContent: { text: '<strong>Safe</strong><img src="https://example.com/a.png" onerror="alert(1)"><script>alert(2)</script>' } });
+  assert.match(rich, /<strong>Safe<\/strong>/);
+  assert.doesNotMatch(rich, /onerror|alert|<script/);
+  const embed = render({ id: 'embed', type: 'embed', embedContent: { embedCode: '<iframe src="https://www.youtube.com/embed/example" onload="alert(3)"></iframe>' } });
+  assert.doesNotMatch(embed, /onload|alert/);
+  assert.match(embed, /sandbox="allow-scripts allow-presentation"/);
 });
 
 test('cloud publication validates the server URL and includes session cookies', async () => {

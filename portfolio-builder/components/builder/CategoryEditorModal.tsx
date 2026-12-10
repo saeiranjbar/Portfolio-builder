@@ -74,7 +74,7 @@ export function CategoryEditorModal({ isOpen, onClose, onSave, existingCategorie
       tags: [],
       category: categoryName,
     };
-    setProjects(prev => [...prev, newProject]);
+    setProjects(prev => [newProject, ...prev]);
     // Open the project editor modal for the new project
     setEditingProject(newProject);
     setIsProjectModalOpen(true);
@@ -111,7 +111,7 @@ export function CategoryEditorModal({ isOpen, onClose, onSave, existingCategorie
         caption: '',
       };
       updateProject(projectId, {
-        images: [...(project.images || []), newImage]
+        images: [newImage, ...(project.images || [])]
       });
     }
   };
@@ -244,7 +244,7 @@ export function CategoryEditorModal({ isOpen, onClose, onSave, existingCategorie
 
             {projects.length === 0 ? (
               <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-                <p>No projects yet. Click "Add Project" to add projects to this category.</p>
+                <p>No projects yet. Click &quot;Add Project&quot; to add projects to this category.</p>
               </div>
             ) : (
               <div className="space-y-4">

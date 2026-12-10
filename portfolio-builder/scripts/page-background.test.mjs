@@ -12,12 +12,12 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 // and needs no module stubs.
 function loadHelpers() {
   const filename = path.join(root, 'lib/page-background.ts');
-  const module = { exports: {} };
+  const testModule = { exports: {} };
   const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
   }).outputText;
-  vm.runInNewContext(compiled, { module, exports: module.exports, console }, { filename });
-  return module.exports;
+  vm.runInNewContext(compiled, { module: testModule, exports: testModule.exports, console }, { filename });
+  return testModule.exports;
 }
 
 const helpers = loadHelpers();

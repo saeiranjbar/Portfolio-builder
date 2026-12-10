@@ -12,7 +12,7 @@ import { GalleryUploader } from '../GalleryUploader';
 import { VideoUploader } from '../VideoUploader';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { AnchorLinkInput } from '../AnchorLinkInput';
-import { Move, User, Briefcase, FileText, AlignLeft, Image as ImageIcon, Images, Type, MousePointerClick, Plus, Trash2, Video as VideoIcon } from 'lucide-react';
+import { Move, User, Briefcase, FileText, AlignLeft, Image as ImageIcon, Images, MousePointerClick, Plus, Trash2, Video as VideoIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { HeroPdfEditor } from './HeroPdfEditor';
@@ -26,6 +26,7 @@ interface HeroEditorProps {
   section: HeroSection;
   onUpdate: (updates: Partial<HeroSection>) => void;
 }
+
 
 export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
   const { portfolio } = usePortfolioStore();
@@ -60,42 +61,18 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
         toggleChecked={section.showTitle}
         onToggleChange={(checked) => onUpdate({ showTitle: checked })}
       >
-        <Input
-          value={section.title}
-          onChange={(e) => onUpdate({ title: e.target.value })}
-          placeholder="Graphic Designer"
-        />
-        {section.showTitle && !isSimpleMode && (
-          <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
-        )}
-      </CollapsibleSection>
-
-      {/* Typing Animation */}
-      <CollapsibleSection
-        title="Typing Animation (Title Rotation)"
-        icon={Type}
-        description="Add rotating words that type and delete in the title position (e.g., Designer / Developer / Creator)"
-      >
         <div className="space-y-3">
-          <p className="text-xs text-gray-500">
-            Enter words separated by commas. When set, these will animate in the title position instead of the static title.
-          </p>
           <Input
-            value={(section.typingWords || []).join(', ')}
-            onChange={(e) => {
-              const words = e.target.value.split(',').map(w => w.trim()).filter(Boolean);
-              onUpdate({ typingWords: words });
-            }}
-            placeholder="Designer, Developer, Creator"
+            value={section.title}
+            onChange={(e) => onUpdate({ title: e.target.value })}
+            placeholder="Graphic Designer"
           />
-          {(section.typingWords || []).length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onUpdate({ typingWords: [] })}
-            >
-              Clear typing animation
-            </Button>
+          <p className="text-xs text-gray-500">
+            For a typing animation, turn on Typing Animation under Interactive Effects.
+          </p>
+
+          {section.showTitle && !isSimpleMode && (
+            <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
           )}
         </div>
       </CollapsibleSection>
@@ -108,14 +85,20 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
         toggleChecked={section.showSubtitle}
         onToggleChange={(checked) => onUpdate({ showSubtitle: checked })}
       >
-        <Input
-          value={section.subtitle}
-          onChange={(e) => onUpdate({ subtitle: e.target.value })}
-          placeholder="Creating Visual Stories"
-        />
-        {section.showSubtitle && !isSimpleMode && (
-          <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
-        )}
+        <div className="space-y-3">
+          <Input
+            value={section.subtitle}
+            onChange={(e) => onUpdate({ subtitle: e.target.value })}
+            placeholder="Creating Visual Stories"
+          />
+          <p className="text-xs text-gray-500">
+            For a typing animation, turn on Typing Animation under Interactive Effects.
+          </p>
+
+          {section.showSubtitle && !isSimpleMode && (
+            <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
+          )}
+        </div>
       </CollapsibleSection>
 
       {/* Bio */}
@@ -231,7 +214,7 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
                 link: '#',
                 variant: 'primary' as const,
               };
-              onUpdate({ ctaButtons: [...(section.ctaButtons || []), newBtn] });
+              onUpdate({ ctaButtons: [newBtn, ...(section.ctaButtons || [])] });
             }}
           >
             <Plus className="w-3.5 h-3.5" /> Add CTA Button
@@ -256,6 +239,13 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
           value={section.avatar}
           onChange={(url: string) => onUpdate({ avatar: url })}
         />
+        <div className="mt-3">
+          <p className="text-xs text-gray-500 mb-1">Alternate avatar (optional) — the Pixel Swap effect builds this in over the profile photo on hover/click</p>
+          <ImageUploader
+            value={section.avatarSwapImage || ''}
+            onChange={(url: string) => onUpdate({ avatarSwapImage: url || undefined })}
+          />
+        </div>
         {section.showAvatar && !isSimpleMode && (
           <div className="space-y-4">
             <p className="text-xs text-gray-500 italic">Drag in preview to reposition</p>
@@ -361,6 +351,49 @@ export function HeroEditor({ section, onUpdate }: HeroEditorProps) {
                   <span>3</span>
                   <span>4</span>
                 </div>
+              </div>
+
+              <div>
+                <Label>Scroll animation</Label>
+                <Button
+                  type="button"
+                  variant={section.galleryParticleIntro ? 'default' : 'outline'}
+                  size="sm"
+                  className="w-full mt-2"
+                  aria-pressed={!!section.galleryParticleIntro}
+                  onClick={() => onUpdate({ galleryParticleIntro: !section.galleryParticleIntro })}
+                >
+                  {section.galleryParticleIntro ? 'Particle intro: On' : 'Particle intro: Off'}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Photos form from particles each time the gallery scrolls into view.
+                </p>
+                <Button
+                  type="button"
+                  variant={section.galleryTileHover ? 'default' : 'outline'}
+                  size="sm"
+                  className="w-full mt-2"
+                  aria-pressed={!!section.galleryTileHover}
+                  onClick={() => onUpdate({ galleryTileHover: !section.galleryTileHover })}
+                >
+                  {section.galleryTileHover ? 'Tile hover zoom: On' : 'Tile hover zoom: Off'}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Tiles grow on hover and rise above their neighbours.
+                </p>
+                <Button
+                  type="button"
+                  variant={section.galleryBlurIn ? 'default' : 'outline'}
+                  size="sm"
+                  className="w-full mt-2"
+                  aria-pressed={!!section.galleryBlurIn}
+                  onClick={() => onUpdate({ galleryBlurIn: !section.galleryBlurIn })}
+                >
+                  {section.galleryBlurIn ? 'Blur-in on scroll: On' : 'Blur-in on scroll: Off'}
+                </Button>
+                <p className="text-xs text-gray-500 mt-1">
+                  Each photo comes into focus as it scrolls into view.
+                </p>
               </div>
             </div>
           )}

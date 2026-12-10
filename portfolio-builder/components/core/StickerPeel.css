@@ -1,0 +1,110 @@
+.sticker-peel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.sticker-peel.sp-intro .sticker-peel-art {
+  animation: sticker-peel-drop 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@keyframes sticker-peel-drop {
+  0% {
+    transform: translateY(-160px) rotate(-12deg);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.sticker-peel-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sticker-peel-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: auto;
+  -webkit-user-drag: none;
+}
+
+.sticker-peel-finish,
+.sticker-peel-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Gloss: a fixed diagonal highlight sweep. */
+.sticker-peel-art.is-gloss .sticker-peel-finish {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 32%,
+    rgba(255, 255, 255, 0.35) 46%,
+    rgba(255, 255, 255, 0.08) 56%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Matte: no reflective layer at all. */
+.sticker-peel-art.is-matte .sticker-peel-finish {
+  background: none;
+}
+
+/* Holo: a drifting rainbow film over the artwork. */
+.sticker-peel-art.is-holo .sticker-peel-finish {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 60, 170, 0.4),
+    rgba(60, 255, 210, 0.35),
+    rgba(130, 90, 255, 0.4),
+    rgba(255, 210, 60, 0.35),
+    rgba(255, 60, 170, 0.4)
+  );
+  background-size: 260% 260%;
+  mix-blend-mode: overlay;
+  animation: sticker-peel-holo 7s linear infinite;
+}
+
+@keyframes sticker-peel-holo {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 260% 0%;
+  }
+}
+
+.sticker-peel-flap {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-peel.sp-intro .sticker-peel-art {
+    animation: none;
+  }
+  .sticker-peel-art.is-holo .sticker-peel-finish {
+    animation: none;
+  }
+}

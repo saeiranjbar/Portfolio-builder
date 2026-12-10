@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Hidden here; the reCAPTCHA terms are shown as text in the welcome footer instead (Google's allowed alternative). */
+.grecaptcha-badge { visibility: hidden !important; }
+
 
 :root {
   --background: #ffffff;
@@ -13,6 +16,9 @@
 }
 
 @theme inline {
+  --color-brand-from: var(--brand-from, #896abd);
+  --color-brand-via: var(--brand-via, #a855f7);
+  --color-brand-to: var(--brand-to, #cbb4f5);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -432,3 +438,32 @@ html.dark-scrollbar * {
 
 
 
+
+/* Loading placeholders: an image shows a shimmering placeholder until it has loaded,
+   then wipes in from left to right. Used by OptimizedImage. */
+.image-loading {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: image-shimmer 1.5s ease-in-out infinite;
+}
+
+.image-wipe-in {
+  animation: image-wipe 0.6s ease-in-out both;
+}
+
+@keyframes image-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+@keyframes image-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-loading,
+  .image-wipe-in {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 const VIDEOS = [
   '/vid2.mp4', '/vid3.mp4', '/vid4.mp4', '/vid5.mp4', '/vid6.mp4', '/vid7.mp4',

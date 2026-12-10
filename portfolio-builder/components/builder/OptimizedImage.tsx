@@ -14,6 +14,8 @@ interface OptimizedImageProps {
   priority?: boolean;
   style?: React.CSSProperties;
   onClick?: () => void;
+  /** Extra data-* attributes (e.g. data-halftone-src for the halftone press stage). */
+  dataAttributes?: Record<string, string | undefined>;
 }
 
 /**
@@ -34,8 +36,22 @@ export function OptimizedImage({
   priority = false,
   style,
   onClick,
+  dataAttributes,
 }: OptimizedImageProps) {
   const imgRef = React.useRef<HTMLImageElement>(null);
+
+  // Loading placeholder: the image shows a shimmer until this src has loaded, then wipes in.
+  const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
+  const loaded = !!src && loadedSrc === src;
+  const handleLoad = () => setLoadedSrc(src ?? null);
+  const setImgRef = React.useCallback((el: HTMLImageElement | null) => {
+    imgRef.current = el;
+    // Images already in the browser cache may finish before React attaches the handler.
+    if (el && el.complete && el.naturalWidth > 0) setLoadedSrc(src ?? null);
+  }, [src]);
+  const imageClass = src
+    ? [className?.replace(/\bopacity-60\b/g, ''), loaded ? 'image-wipe-in' : 'image-loading'].filter(Boolean).join(' ')
+    : className?.replace(/\bopacity-60\b/g, '');
 
   // DEBUG: Log computed CSS of this image after it loads
   React.useEffect(() => {
@@ -77,10 +93,12 @@ export function OptimizedImage({
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src=""
+        {...(dataAttributes || {})}
         alt={alt}
-        className={className?.replace(/\bopacity-60\b/g, '')}
+        className={imageClass}
         style={fillStyle}
         onClick={onClick}
+        onLoad={handleLoad}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
       />
@@ -95,10 +113,12 @@ export function OptimizedImage({
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={src}
+        {...(dataAttributes || {})}
         alt={alt}
-        className={className?.replace(/\bopacity-60\b/g, '')}
+        className={imageClass}
         style={fillStyle}
         onClick={onClick}
+        onLoad={handleLoad}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
       />
@@ -118,12 +138,14 @@ export function OptimizedImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      ref={imgRef}
+      ref={setImgRef}
+      {...(dataAttributes || {})}
       src={finalSrc}
       alt={alt}
-        className={className?.replace(/\bopacity-60\b/g, '')}
+        className={imageClass}
       style={{ ...fillStyle, imageRendering: 'auto', filter: 'none' }}
       onClick={onClick}
+        onLoad={handleLoad}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       draggable={false}

@@ -17,7 +17,7 @@ interface CertificationsEditorProps {
 export function CertificationsEditor({ section, onUpdate }: CertificationsEditorProps) {
   const addCert = () => {
     const newCert: Certification = { id: generateId(), name: '', issuer: '', date: '' };
-    onUpdate({ certifications: [...section.certifications, newCert] });
+    onUpdate({ certifications: [newCert, ...section.certifications] });
   };
   const updateCert = (id: string, updates: Partial<Certification>) => {
     onUpdate({ certifications: section.certifications.map((c) => (c.id === id ? { ...c, ...updates } : c)) });
@@ -70,7 +70,7 @@ export function CertificationsEditor({ section, onUpdate }: CertificationsEditor
             </div>
           </div>
         ))}
-        {section.certifications.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No certifications yet. Click "Add" to create one.</p>}
+        {section.certifications.length === 0 && <p className="text-sm text-gray-500 text-center py-4">No certifications yet. Click &quot;Add&quot; to create one.</p>}
       </CollapsibleSection>
     </div>
   );

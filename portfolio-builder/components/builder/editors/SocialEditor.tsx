@@ -34,7 +34,7 @@ export function SocialEditor({ section, onUpdate }: SocialEditorProps) {
       platform: 'linkedin',
       url: '',
     };
-    onUpdate({ links: [...section.links, newLink] });
+    onUpdate({ links: [newLink, ...section.links] });
   };
 
   const updateLink = (id: string, updates: Partial<SocialLink>) => {
@@ -82,7 +82,7 @@ export function SocialEditor({ section, onUpdate }: SocialEditorProps) {
 
         {section.links.length === 0 ? (
           <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-            <p>No social links yet. Click "Add Link" to get started.</p>
+            <p>No social links yet. Click &quot;Add Link&quot; to get started.</p>
           </div>
         ) : (
           <div className="space-y-3">

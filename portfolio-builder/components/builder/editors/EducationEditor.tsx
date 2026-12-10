@@ -29,7 +29,7 @@ export function EducationEditor({ section, onUpdate }: EducationEditorProps) {
       endDate: '',
       description: '',
     };
-    onUpdate({ educations: [...section.educations, newEdu] });
+    onUpdate({ educations: [newEdu, ...section.educations] });
   };
 
   const updateEducation = (id: string, updates: Partial<Education>) => {
@@ -71,7 +71,7 @@ export function EducationEditor({ section, onUpdate }: EducationEditorProps) {
 
         {section.educations.length === 0 ? (
           <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-            <p>No education entries yet. Click "Add Education" to get started.</p>
+            <p>No education entries yet. Click &quot;Add Education&quot; to get started.</p>
           </div>
         ) : (
           <div className="space-y-4">

@@ -1,0 +1,12 @@
+/* Photo Orbit stage: the component sizes itself in design units, so the
+   wrapper only needs to keep it inside narrow containers and let the avatar
+   (center content) sit above the orbit path. */
+.pb-orbit-stage {
+  max-width: 100%;
+}
+
+.pb-orbit-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

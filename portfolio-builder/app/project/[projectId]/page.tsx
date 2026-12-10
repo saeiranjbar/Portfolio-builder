@@ -5,6 +5,7 @@ import { usePortfolioStore } from '@/lib/store';
 import { Project, ProjectMediaBlock } from '@/lib/types';
 import { MediaBlockRenderer } from '@/components/builder/MediaBlocks';
 import { OptimizedImage } from '@/components/builder/OptimizedImage';
+import { sanitizePublishedContent } from '@/lib/public-content';
 import { ArrowLeft, ExternalLink, Calendar, User, Tag, FolderTree } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -55,7 +56,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: theme.colors.background }}>
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4" style={{ color: theme.colors.text }}>Project Not Found</h1>
-          <p className="mb-6" style={{ color: theme.colors.textSecondary }}>The project you're looking for doesn't exist or has been removed.</p>
+          <p className="mb-6" style={{ color: theme.colors.textSecondary }}>The project you&apos;re looking for doesn&apos;t exist or has been removed.</p>
           <button
             onClick={() => router.push('/')}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white transition-opacity hover:opacity-90"
@@ -275,7 +276,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           <div 
             className="mb-12 max-w-3xl mx-auto text-center"
             style={{ fontFamily: theme.typography.bodyFont, fontSize: '17px', lineHeight: '1.8', color: '#696969' }}
-            dangerouslySetInnerHTML={{ __html: project.fullDescription }}
+            dangerouslySetInnerHTML={{ __html: sanitizePublishedContent({ text: project.fullDescription }).text }}
           />
         )}
 

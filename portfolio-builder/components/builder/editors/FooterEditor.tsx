@@ -5,7 +5,9 @@ import { FooterSection } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CollapsibleSection } from '../CollapsibleSection';
-import { Mail, Phone, MapPin, Type, Settings } from 'lucide-react';
+import { Mail, Phone, MapPin, Type, Settings, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EffectPreviewButton } from '../EffectPreview';
 
 interface FooterEditorProps {
   section: FooterSection;
@@ -49,6 +51,29 @@ export function FooterEditor({ section, onUpdate }: FooterEditorProps) {
               onChange={(e) => onUpdate({ contactLocation: e.target.value })}
             />
           </div>
+        </div>
+      </CollapsibleSection>
+
+      {/* Reveal Effect */}
+      <CollapsibleSection title="Reveal Effect" icon={Sparkles}>
+        <div className="space-y-2">
+          <span className="flex items-center gap-2 text-sm font-medium text-gray-700">
+            Copyright text scramble
+            <EffectPreviewButton effect="footerScramble" />
+          </span>
+          <Button
+            type="button"
+            variant={section.scrambleReveal ? 'default' : 'outline'}
+            size="sm"
+            className="w-full"
+            aria-pressed={!!section.scrambleReveal}
+            onClick={() => onUpdate({ scrambleReveal: !section.scrambleReveal })}
+          >
+            {section.scrambleReveal ? 'Scramble reveal: On' : 'Scramble reveal: Off'}
+          </Button>
+          <p className="text-xs text-gray-500">
+            When the footer scrolls into view, the copyright line settles into place letter by letter.
+          </p>
         </div>
       </CollapsibleSection>
 
