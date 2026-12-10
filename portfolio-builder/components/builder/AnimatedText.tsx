@@ -1,7 +1,18 @@
 'use client';
 
 import React from 'react';
+import { LetterMorph } from '@/components/ui/letter-morph';
+import { MorphingText } from '@/components/ui/morphing-text';
 import { TextStyleSettings } from '@/lib/types';
+import FoldText from '@/components/core/FoldText';
+import EchoText from '@/components/core/EchoText';
+import FuzzyText from '@/components/core/FuzzyText';
+import TrueFocus from '@/components/core/TrueFocus';
+import ScrambledText from '@/components/core/ScrambledText';
+import RotatingText from '@/components/core/RotatingText';
+import SplitFlapText from '@/components/core/SplitFlapText';
+import WarpText from '@/components/core/WarpText';
+import StrokeText from '@/components/core/StrokeText';
 import { TextEffect } from '@/components/core/text-effect';
 import { TextRoll } from '@/components/core/text-roll';
 import { TextScramble } from '@/components/core/text-scramble';
@@ -27,6 +38,19 @@ export function AnimatedText({ text, style, textStyles, className }: AnimatedTex
   if (!textStyles?.animationType || textStyles.animationType === 'none' || !text) {
     return <span className={className} style={style}>{text}</span>;
   }
+
+  if (textStyles.animationType === 'splitFlapText') return <span className={className} style={style}><SplitFlapText text={text} padTo={Math.max(1, text.length)} loop={false} fontSize="clamp(14px, 2.5vw, 32px)" gap={2} /></span>;
+  if (textStyles.animationType === 'warpText') return <span className={className} style={{ ...style, position: 'relative', display: 'inline-block', maxWidth: '100%' }}><span aria-hidden="true" style={{ visibility: 'hidden', whiteSpace: 'pre-wrap' }}>{text}</span><WarpText text={text} fontSize="inherit" fontWeight="inherit" letterSpacing="normal" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minHeight: 0 }} /></span>;
+  if (textStyles.animationType === 'strokeText') return <span className={className} style={style}><StrokeText text={text} fontSize={72} strokeColor="currentColor" /></span>;
+
+  if (textStyles.animationType === 'foldText') return <span className={className} style={style}><FoldText text={text} fontSize="inherit" fontWeight="inherit" trigger="scroll" /></span>;
+  if (textStyles.animationType === 'echoText') return <span className={className} style={style}><EchoText text={text} fontSize="inherit" fontWeight="inherit" /></span>;
+  if (textStyles.animationType === 'fuzzyText') return <span className={className} style={style}><FuzzyText fontSize="1em" fontWeight="inherit">{text}</FuzzyText></span>;
+  if (textStyles.animationType === 'trueFocus') return <span className={className} style={style}><TrueFocus sentence={text} borderColor="currentColor" /></span>;
+  if (textStyles.animationType === 'scrambledText') return <span className={className} style={style}><ScrambledText style={{ margin: 0, fontSize: 'inherit', fontFamily: 'inherit' }}>{text}</ScrambledText></span>;
+  if (textStyles.animationType === 'letterMorph') return <span className={className} style={style}><LetterMorph words={[text, ...(textStyles.animationWords || []).filter(word => word !== text)]} /></span>;
+  if (textStyles.animationType === 'morphingText') return <span className={className} style={style}><MorphingText texts={[text, ...(textStyles.animationWords || []).filter(word => word !== text)]} /></span>;
+  if (textStyles.animationType === 'rotatingText') return <span className={className} style={style}><RotatingText texts={textStyles.animationWords?.length ? textStyles.animationWords : [text]} /></span>;
 
   if (textStyles.animationType === 'wordColorReveal') {
     const fromColor = textStyles.animationFromColor || '#808080';

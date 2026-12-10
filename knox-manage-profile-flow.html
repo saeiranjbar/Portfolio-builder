@@ -1,0 +1,412 @@
+<!doctype html>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Knox Manage Profile Flow</title>
+<style>
+/* Layout: a data model on top, then the push sequence as a timeline tagged by who acts (admin, server, device). */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --fg: #1d1f24;
+  --muted: #5d6270;
+  --line: #d9d7cf;
+  --admin: #3b4bc8;
+  --admin-soft: #e7e9fb;
+  --server: #0f7a6e;
+  --server-soft: #e0f2ef;
+  --device: #b25d12;
+  --device-soft: #fbeedf;
+  --ae: #2f7d3a;
+  --knox: #7a3fb0;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171c;
+    --surface: #1d2028;
+    --fg: #ecebe6;
+    --muted: #a3a7b3;
+    --line: #353a46;
+    --admin: #98a5ff;
+    --admin-soft: #262c4a;
+    --server: #5fd1bf;
+    --server-soft: #173c38;
+    --device: #f0a35e;
+    --device-soft: #3d2b17;
+    --ae: #7fd18a;
+    --knox: #c39cf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171c;
+  --surface: #1d2028;
+  --fg: #ecebe6;
+  --muted: #a3a7b3;
+  --line: #353a46;
+  --admin: #98a5ff;
+  --admin-soft: #262c4a;
+  --server: #5fd1bf;
+  --server-soft: #173c38;
+  --device: #f0a35e;
+  --device-soft: #3d2b17;
+  --ae: #7fd18a;
+  --knox: #c39cf0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 48px;
+}
+.wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.4rem); line-height: 1.15; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.lede { color: var(--muted); font-size: 1.02rem; }
+.section-head { display: flex; flex-direction: column; gap: 6px; }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.85rem; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip.admin { color: var(--admin); background: var(--admin-soft); }
+.chip.server { color: var(--server); background: var(--server-soft); }
+.chip.device { color: var(--device); background: var(--device-soft); }
+.tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid currentColor; }
+.tag.ae { color: var(--ae); }
+.tag.knox { color: var(--knox); }
+
+/* Data model */
+.model {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.org {
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.org-title { font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.group {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.group-name { font-weight: 600; font-size: 0.92rem; }
+.devices { display: flex; flex-wrap: wrap; gap: 6px; }
+.device-pill {
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--device-soft);
+  color: var(--device);
+  font-weight: 500;
+}
+.assign-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.arrow { color: var(--admin); font-weight: 700; }
+.profile {
+  border: 1.5px solid var(--admin);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--admin-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.profile-title { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; color: var(--admin); }
+.policies { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.policy-set {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.policy-set ul { margin: 0; padding-left: 18px; font-size: 0.85rem; color: var(--fg); }
+.policy-set li { margin: 2px 0; }
+.model-note { font-size: 0.85rem; color: var(--muted); }
+
+/* Timeline */
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  position: relative;
+  padding-bottom: 22px;
+}
+.step:last-child { padding-bottom: 0; }
+.step::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 44px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.step:last-child::before { display: none; }
+.num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: "Space Grotesk", Inter, sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid currentColor;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+.step.admin .num { color: var(--admin); }
+.step.server .num { color: var(--server); }
+.step.device .num { color: var(--device); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.card p { font-size: 0.93rem; color: var(--fg); }
+.card .detail { font-size: 0.85rem; color: var(--muted); }
+.step.admin .card { border-left: 3px solid var(--admin); }
+.step.server .card { border-left: 3px solid var(--server); }
+.step.device .card { border-left: 3px solid var(--device); }
+.step:has(.card) .card { border-left-width: 3px; }
+
+/* Device enforcement split */
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.split > div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.split p { font-size: 0.9rem; }
+.split ul { margin: 0; padding-left: 18px; font-size: 0.88rem; color: var(--muted); }
+
+.footnote { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+:focus-visible { outline: 2px solid var(--admin); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+@media (max-width: 480px) {
+  .model { padding: 16px; }
+  .org { padding: 12px; }
+  .card { padding: 14px; }
+}
+</style>
+
+<main class="wrap">
+
+  <header class="section-head">
+    <span class="eyebrow">Knox Manage</span>
+    <h1>How a profile reaches a device</h1>
+    <p class="lede">An IT admin builds a profile from Android Enterprise and Knox Manage policies, then assigns it to a group or organization. Every device in that scope fetches the profile and enforces it.</p>
+    <div class="legend" aria-label="Lane legend">
+      <span class="chip admin">IT admin, in the console</span>
+      <span class="chip server">Knox Manage server</span>
+      <span class="chip device">Managed device</span>
+    </div>
+  </header>
+
+  <section class="section-head" aria-labelledby="model-title">
+    <span class="eyebrow">Part 1</span>
+    <h2 id="model-title">What the admin sets up</h2>
+    <p class="lede">Organization, groups, and devices hold the membership. Profiles hold the rules. A profile is assigned to a group or organization, and the membership decides who receives it.</p>
+
+    <div class="model">
+      <div class="org">
+        <span class="org-title">ORGANIZATION: Example Corp</span>
+        <div class="groups">
+          <div class="group">
+            <span class="group-name">Group: Sales field</span>
+            <div class="devices">
+              <span class="device-pill">Phone A</span>
+              <span class="device-pill">Tablet B</span>
+              <span class="device-pill">Phone C</span>
+            </div>
+          </div>
+          <div class="group">
+            <span class="group-name">Group: Finance</span>
+            <div class="devices">
+              <span class="device-pill">Phone D</span>
+              <span class="device-pill">Laptop E</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="assign-row">
+        <span class="arrow" aria-hidden="true">&#8593;</span>
+        <span>Profile is assigned to a group or the whole organization. Membership decides which devices receive it.</span>
+      </div>
+
+      <div class="profile">
+        <span class="profile-title">Profile: Corporate Standard</span>
+        <div class="policies">
+          <div class="policy-set">
+            <span class="tag ae">Android Enterprise</span>
+            <ul>
+              <li>Screen lock required</li>
+              <li>Managed Play apps only</li>
+              <li>Work profile separation</li>
+            </ul>
+          </div>
+          <div class="policy-set">
+            <span class="tag knox">Knox Manage</span>
+            <ul>
+              <li>Camera off</li>
+              <li>Bluetooth off</li>
+              <li>USB storage blocked</li>
+            </ul>
+          </div>
+        </div>
+        <p class="model-note">A profile can hold either policy type, or both. Its contents are fixed until the admin changes them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-head" aria-labelledby="flow-title">
+    <span class="eyebrow">Part 2</span>
+    <h2 id="flow-title">The push, step by step</h2>
+    <p class="lede">The steps run in order. Each one is tagged by where it happens.</p>
+
+    <ol class="timeline">
+      <li class="step admin">
+        <span class="num">1</span>
+        <div class="card">
+          <div class="card-head"><h3>Create policies</h3><span class="chip admin">IT admin</span></div>
+          <p>Admin defines the individual rules. Android Enterprise policies use Google's management API. Knox Manage policies use Samsung Knox controls.</p>
+        </div>
+      </li>
+      <li class="step admin">
+        <span class="num">2</span>
+        <div class="card">
+          <div class="card-head"><h3>Build the profile</h3><span class="chip admin">IT admin</span></div>
+          <p>Admin puts the chosen policies into one profile. The profile is the unit that gets assigned and versioned.</p>
+        </div>
+      </li>
+      <li class="step admin">
+        <span class="num">3</span>
+        <div class="card">
+          <div class="card-head"><h3>Organize devices and users</h3><span class="chip admin">IT admin</span></div>
+          <p>Devices and users are enrolled and placed into groups under an organization.</p>
+        </div>
+      </li>
+      <li class="step admin">
+        <span class="num">4</span>
+        <div class="card">
+          <div class="card-head"><h3>Assign and push</h3><span class="chip admin">IT admin</span></div>
+          <p>Admin assigns the profile to a group or organization and pushes it.</p>
+        </div>
+      </li>
+      <li class="step server">
+        <span class="num">5</span>
+        <div class="card">
+          <div class="card-head"><h3>Resolve scope and notify</h3><span class="chip server">Server</span></div>
+          <p>The server finds every device in that scope and queues the profile for each one. It then sends a push notification so devices check in without waiting for their next scheduled sync.</p>
+        </div>
+      </li>
+      <li class="step device">
+        <span class="num">6</span>
+        <div class="card">
+          <div class="card-head"><h3>Device fetches the profile</h3><span class="chip device">Device</span></div>
+          <p>The Knox Manage agent on the device connects to the server and downloads the profile.</p>
+        </div>
+      </li>
+      <li class="step device">
+        <span class="num">7</span>
+        <div class="card">
+          <div class="card-head"><h3>Apply the policies</h3><span class="chip device">Device</span></div>
+          <p>Each policy type is enforced by the layer that owns it. See the split below.</p>
+        </div>
+      </li>
+      <li class="step device">
+        <span class="num">8</span>
+        <div class="card">
+          <div class="card-head"><h3>Report status back</h3><span class="chip device">Device</span></div>
+          <p>The device reports what was applied and whether it is compliant. The console shows the result per device, so the admin can see failures.</p>
+        </div>
+      </li>
+      <li class="step server">
+        <span class="num">9</span>
+        <div class="card">
+          <div class="card-head"><h3>Repeat on every change</h3><span class="chip server">Server</span></div>
+          <p>Editing a policy, changing the profile, or moving a device to another group starts the cycle again. A device enrolled into a group later receives that group's profiles.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section-head" aria-labelledby="split-title">
+    <span class="eyebrow">Part 3</span>
+    <h2 id="split-title">Who enforces what on the device</h2>
+    <div class="split">
+      <div>
+        <span class="tag ae" style="align-self:flex-start">Android Enterprise</span>
+        <p>Enforced by Android itself, through the device management framework for the enrollment mode (fully managed, work profile, or dedicated device).</p>
+        <ul>
+          <li>Passcode and lock rules</li>
+          <li>Managed app install and removal</li>
+          <li>Work profile separation</li>
+        </ul>
+      </div>
+      <div>
+        <span class="tag knox" style="align-self:flex-start">Knox Manage</span>
+        <p>Enforced by the Knox agent on the device, using Samsung Knox APIs. These cover hardware and features that Android Enterprise does not expose.</p>
+        <ul>
+          <li>Camera, Bluetooth, and USB controls</li>
+          <li>Knox-specific settings and restrictions</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="footnote">This chart shows the general flow. Exact menu names, sync intervals, and enrollment modes depend on your Knox Manage version and tenant. Check the Knox Manage documentation for the details that apply to your deployment.</p>
+
+</main>

@@ -2,7 +2,7 @@ import { create, useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { PortfolioData, PortfolioSection, Theme, SectionType, NavbarConfig, AvailabilityConfig, DarkModeConfig, LayoutMode, SimpleLayoutConfig, PortfolioEffects, MotionSettings, DEFAULT_RIPPLE_DISTORTION, DEFAULT_SCROLL_EXPAND, DEFAULT_ELASTIC_MESH, DEFAULT_CIPHER_REVEAL, DEFAULT_GHOST_TYPE, DEFAULT_SWARM_CURSOR, DEFAULT_TARGET_CURSOR, DEFAULT_GHOST_CURSOR, DEFAULT_GRADUAL_BLUR, DEFAULT_CLICK_SPARK, DEFAULT_STRANDS, DEFAULT_SPLASH_CURSOR, DEFAULT_STICKER_PEEL, DEFAULT_CUBES, DEFAULT_METABALLS, DEFAULT_BLOB_CURSOR, DEFAULT_STAR_BORDER, DEFAULT_SPECULAR_BUTTON, DEFAULT_HOLO_CARD, DEFAULT_CIRCULAR_CAROUSEL, DEFAULT_FLEX_CAROUSEL, DEFAULT_INFINITE_SPIRAL, DEFAULT_DEPTH_CAROUSEL, DEFAULT_ACCORDION_GALLERY, DEFAULT_SCROLL_STACK, DEFAULT_HALFTONE_REVEAL, DEFAULT_PIXEL_SWAP, DEFAULT_CURSOR_GRID, DEFAULT_FADE_CONTENT, DEFAULT_ELECTRIC_BORDER, DEFAULT_ORBIT_IMAGES } from './types';
+import { PortfolioData, PortfolioSection, Theme, SectionType, NavbarConfig, AvailabilityConfig, DarkModeConfig, LayoutMode, SimpleLayoutConfig, PortfolioEffects, MotionSettings, DEFAULT_RIPPLE_DISTORTION, DEFAULT_SCROLL_EXPAND, DEFAULT_ELASTIC_MESH, DEFAULT_CIPHER_REVEAL, DEFAULT_GHOST_TYPE, DEFAULT_SWARM_CURSOR, DEFAULT_TARGET_CURSOR, DEFAULT_GHOST_CURSOR, DEFAULT_GRADUAL_BLUR, DEFAULT_CLICK_SPARK, DEFAULT_STRANDS, DEFAULT_SPLASH_CURSOR, DEFAULT_STICKER_PEEL, DEFAULT_CUBES, DEFAULT_METABALLS, DEFAULT_BLOB_CURSOR, DEFAULT_STAR_BORDER, DEFAULT_SPECULAR_BUTTON, DEFAULT_HOLO_CARD, DEFAULT_CIRCULAR_CAROUSEL, DEFAULT_FLEX_CAROUSEL, DEFAULT_INFINITE_SPIRAL, DEFAULT_DEPTH_CAROUSEL, DEFAULT_ACCORDION_GALLERY, DEFAULT_SCROLL_STACK, DEFAULT_MODEL_BACKGROUND, DEFAULT_FOLDER, DEFAULT_STAGGERED_MENU, DEFAULT_CHROMA_GRID, DEFAULT_MASONRY, DEFAULT_GLASS_SURFACE, DEFAULT_PILL_NAV, DEFAULT_CARD_NAV, DEFAULT_PHOTO_STACK, DEFAULT_MAGIC_BENTO, DEFAULT_MORPH_SLIDER, DEFAULT_DRIFT_WALL, DEFAULT_HALFTONE_REVEAL, DEFAULT_PIXEL_SWAP, DEFAULT_CURSOR_GRID, DEFAULT_FADE_CONTENT, DEFAULT_ANIMATED_CONTENT, DEFAULT_PIXEL_TRANSITION, DEFAULT_ELECTRIC_TEXT, DEFAULT_LOGO_LOOP, DEFAULT_SHAPE_BLUR, DEFAULT_ELECTRIC_BORDER, DEFAULT_ORBIT_IMAGES } from './types';
 import { defaultTheme } from './templates';
 import { rankFlowBlocks } from './flow-layout';
 import type { CloudPortfolioReference, PortfolioSaveSnapshot } from './cloud-save';
@@ -601,6 +601,18 @@ const defaultPortfolio: PortfolioData = {
     depthCarousel: { ...DEFAULT_DEPTH_CAROUSEL },
     accordionGallery: { ...DEFAULT_ACCORDION_GALLERY },
     scrollStack: { ...DEFAULT_SCROLL_STACK },
+    morphSlider: { ...DEFAULT_MORPH_SLIDER },
+    magicBento: { ...DEFAULT_MAGIC_BENTO },
+    cardNav: { ...DEFAULT_CARD_NAV },
+    pillNav: { ...DEFAULT_PILL_NAV },
+    masonry: { ...DEFAULT_MASONRY },
+    chromaGrid: { ...DEFAULT_CHROMA_GRID },
+    folder: { ...DEFAULT_FOLDER },
+    modelBackground: { ...DEFAULT_MODEL_BACKGROUND },
+    staggeredMenu: { ...DEFAULT_STAGGERED_MENU },
+    glassSurface: { ...DEFAULT_GLASS_SURFACE },
+    photoStack: { ...DEFAULT_PHOTO_STACK },
+    driftWall: { ...DEFAULT_DRIFT_WALL },
     halftoneReveal: { ...DEFAULT_HALFTONE_REVEAL },
     pixelSwap: { ...DEFAULT_PIXEL_SWAP },
     cursorGrid: { ...DEFAULT_CURSOR_GRID },
@@ -1132,6 +1144,18 @@ const editorPortfolioStore = create<PortfolioState>()(
             depthCarousel: { ...DEFAULT_DEPTH_CAROUSEL },
             accordionGallery: { ...DEFAULT_ACCORDION_GALLERY },
             scrollStack: { ...DEFAULT_SCROLL_STACK },
+    morphSlider: { ...DEFAULT_MORPH_SLIDER },
+    magicBento: { ...DEFAULT_MAGIC_BENTO },
+    cardNav: { ...DEFAULT_CARD_NAV },
+    pillNav: { ...DEFAULT_PILL_NAV },
+    masonry: { ...DEFAULT_MASONRY },
+    chromaGrid: { ...DEFAULT_CHROMA_GRID },
+    folder: { ...DEFAULT_FOLDER },
+    modelBackground: { ...DEFAULT_MODEL_BACKGROUND },
+    staggeredMenu: { ...DEFAULT_STAGGERED_MENU },
+    glassSurface: { ...DEFAULT_GLASS_SURFACE },
+    photoStack: { ...DEFAULT_PHOTO_STACK },
+    driftWall: { ...DEFAULT_DRIFT_WALL },
             halftoneReveal: { ...DEFAULT_HALFTONE_REVEAL },
             pixelSwap: { ...DEFAULT_PIXEL_SWAP },
             cursorGrid: { ...DEFAULT_CURSOR_GRID },
@@ -1168,21 +1192,30 @@ const editorPortfolioStore = create<PortfolioState>()(
             depthCarousel: { ...DEFAULT_DEPTH_CAROUSEL, ...(currentEffects.depthCarousel || {}), ...(updates.depthCarousel || {}) },
             accordionGallery: { ...DEFAULT_ACCORDION_GALLERY, ...(currentEffects.accordionGallery || {}), ...(updates.accordionGallery || {}) },
             scrollStack: { ...DEFAULT_SCROLL_STACK, ...(currentEffects.scrollStack || {}), ...(updates.scrollStack || {}) },
+            morphSlider: { ...DEFAULT_MORPH_SLIDER, ...(currentEffects.morphSlider || {}), ...(updates.morphSlider || {}) },
+            magicBento: { ...DEFAULT_MAGIC_BENTO, ...(currentEffects.magicBento || {}), ...(updates.magicBento || {}) },
+            cardNav: { ...DEFAULT_CARD_NAV, ...(currentEffects.cardNav || {}), ...(updates.cardNav || {}) },
+            pillNav: { ...DEFAULT_PILL_NAV, ...(currentEffects.pillNav || {}), ...(updates.pillNav || {}) },
+            masonry: { ...DEFAULT_MASONRY, ...(currentEffects.masonry || {}), ...(updates.masonry || {}) },
+            chromaGrid: { ...DEFAULT_CHROMA_GRID, ...(currentEffects.chromaGrid || {}), ...(updates.chromaGrid || {}) },
+            folder: { ...DEFAULT_FOLDER, ...(currentEffects.folder || {}), ...(updates.folder || {}) },
+            modelBackground: { ...DEFAULT_MODEL_BACKGROUND, ...(currentEffects.modelBackground || {}), ...(updates.modelBackground || {}) },
+            staggeredMenu: { ...DEFAULT_STAGGERED_MENU, ...(currentEffects.staggeredMenu || {}), ...(updates.staggeredMenu || {}) },
+            glassSurface: { ...DEFAULT_GLASS_SURFACE, ...(currentEffects.glassSurface || {}), ...(updates.glassSurface || {}) },
+            photoStack: { ...DEFAULT_PHOTO_STACK, ...(currentEffects.photoStack || {}), ...(updates.photoStack || {}) },
+            driftWall: { ...DEFAULT_DRIFT_WALL, ...(currentEffects.driftWall || {}), ...(updates.driftWall || {}) },
             halftoneReveal: { ...DEFAULT_HALFTONE_REVEAL, ...(currentEffects.halftoneReveal || {}), ...(updates.halftoneReveal || {}), targets: { ...DEFAULT_HALFTONE_REVEAL.targets, ...(currentEffects.halftoneReveal?.targets || {}), ...(updates.halftoneReveal?.targets || {}) } },
             pixelSwap: { ...DEFAULT_PIXEL_SWAP, ...(currentEffects.pixelSwap || {}), ...(updates.pixelSwap || {}), targets: { ...DEFAULT_PIXEL_SWAP.targets, ...(currentEffects.pixelSwap?.targets || {}), ...(updates.pixelSwap?.targets || {}) } },
             cursorGrid: { ...DEFAULT_CURSOR_GRID, ...(currentEffects.cursorGrid || {}), ...(updates.cursorGrid || {}) },
             fadeContent: { ...DEFAULT_FADE_CONTENT, ...(currentEffects.fadeContent || {}), ...(updates.fadeContent || {}) },
+            animatedContent: { ...DEFAULT_ANIMATED_CONTENT, ...(currentEffects.animatedContent || {}), ...(updates.animatedContent || {}) },
+            pixelTransition: { ...DEFAULT_PIXEL_TRANSITION, ...(currentEffects.pixelTransition || {}), ...(updates.pixelTransition || {}) },
+            electricText: { ...DEFAULT_ELECTRIC_TEXT, ...(currentEffects.electricText || {}), ...(updates.electricText || {}) },
+            logoLoop: { ...DEFAULT_LOGO_LOOP, ...(currentEffects.logoLoop || {}), ...(updates.logoLoop || {}) },
+            shapeBlur: { ...DEFAULT_SHAPE_BLUR, ...(currentEffects.shapeBlur || {}), ...(updates.shapeBlur || {}) },
             electricBorder: { ...DEFAULT_ELECTRIC_BORDER, ...(currentEffects.electricBorder || {}), ...(updates.electricBorder || {}), targets: { ...DEFAULT_ELECTRIC_BORDER.targets, ...(currentEffects.electricBorder?.targets || {}), ...(updates.electricBorder?.targets || {}) } },
             orbitImages: { ...DEFAULT_ORBIT_IMAGES, ...(currentEffects.orbitImages || {}), ...(updates.orbitImages || {}), targets: { ...DEFAULT_ORBIT_IMAGES.targets, ...(currentEffects.orbitImages?.targets || {}), ...(updates.orbitImages?.targets || {}) } },
           };
-          // Mouse Color Shift and Color Ribbon are mutually exclusive full-page
-          // color effects: turning one on automatically turns the other off.
-          if (updates.mouseColorShift?.enabled === true) {
-            newEffects.colorRibbon = { ...newEffects.colorRibbon, enabled: false };
-          }
-          if (updates.colorRibbon?.enabled === true) {
-            newEffects.mouseColorShift = { ...newEffects.mouseColorShift, enabled: false };
-          }
           // Ripple Distortion and Scroll Expand both replace the hero image
           // background: turning one on automatically turns the other off.
           if (updates.rippleDistortion?.enabled === true) {

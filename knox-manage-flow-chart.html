@@ -1,0 +1,168 @@
+<!doctype html>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Knox Manage Flow Chart</title>
+<style>
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --fg: #1d1f24;
+  --muted: #5d6270;
+  --line: #c9c7bf;
+  --admin: #3b4bc8;
+  --ae: #2f7d3a;
+  --knox: #7a3fb0;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171c;
+    --surface: #1d2028;
+    --fg: #ecebe6;
+    --muted: #a3a7b3;
+    --line: #4a505d;
+    --admin: #98a5ff;
+    --ae: #7fd18a;
+    --knox: #c39cf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171c;
+  --surface: #1d2028;
+  --fg: #ecebe6;
+  --muted: #a3a7b3;
+  --line: #4a505d;
+  --admin: #98a5ff;
+  --ae: #7fd18a;
+  --knox: #c39cf0;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 48px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 65ch; }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px; }
+svg { display: block; width: 100%; min-width: 720px; height: auto; color: var(--fg); }
+figcaption { color: var(--muted); font-size: 0.93rem; max-width: 70ch; }
+
+/* Diagram classes: every stroke and text color comes from tokens or currentColor. */
+.node { fill: var(--surface); stroke: currentColor; stroke-width: 1.25; }
+.node.ae { stroke: var(--ae); }
+.node.knox { stroke: var(--knox); }
+.frame { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.wire { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.push { fill: none; stroke: var(--admin); stroke-width: 2; }
+.report { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.mk { fill: currentColor; }
+.mk-push { fill: var(--admin); }
+.mk-report { fill: var(--muted); }
+.t { font: 600 13px Inter, system-ui, sans-serif; fill: currentColor; }
+.s { font: 11px Inter, system-ui, sans-serif; fill: var(--muted); }
+.lbl { font: 11px Inter, system-ui, sans-serif; fill: var(--muted); }
+.lbl.push-lbl { fill: var(--admin); font-weight: 600; }
+.head { font: 600 11px Inter, system-ui, sans-serif; letter-spacing: 0.08em; fill: var(--muted); }
+.step { font: 12px Inter, system-ui, sans-serif; fill: currentColor; }
+
+@media (max-width: 480px) {
+  .scroll { padding: 8px; }
+}
+</style>
+
+<main class="wrap">
+  <h1>Knox Manage: profile to device</h1>
+  <p class="lede">An admin's profile reaches a device through the server. The device applies each policy type in its own layer, then reports back.</p>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 470" role="img" aria-label="Flow chart. An IT admin builds a policy profile and assigns it to a group. The Knox Manage server resolves group membership, queues the profile per device, and sends a push notification. The device agent fetches the profile. Android Enterprise policies are enforced by Android, Knox Manage policies by Knox APIs. The device then reports status back to the server.">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="mk" d="M0 0 L10 5 L0 10 z"/>
+          </marker>
+          <marker id="arr-push" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="mk-push" d="M0 0 L10 5 L0 10 z"/>
+          </marker>
+          <marker id="arr-report" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="mk-report" d="M0 0 L10 5 L0 10 z"/>
+          </marker>
+        </defs>
+
+        <!-- Lane headers -->
+        <text class="head" x="40" y="84">IT ADMIN, CONSOLE</text>
+        <text class="head" x="340" y="84">KNOX MANAGE SERVER</text>
+        <text class="head" x="670" y="84">MANAGED DEVICE</text>
+
+        <!-- Admin column -->
+        <rect class="node" x="40" y="100" width="200" height="60" rx="8"/>
+        <text class="t" x="140" y="126" text-anchor="middle">Policies</text>
+        <text class="s" x="140" y="144" text-anchor="middle">AE and Knox Manage rules</text>
+
+        <rect class="node" x="40" y="210" width="200" height="60" rx="8"/>
+        <text class="t" x="140" y="236" text-anchor="middle">Profile</text>
+        <text class="s" x="140" y="254" text-anchor="middle">container of policies</text>
+
+        <rect class="node" x="40" y="320" width="200" height="60" rx="8"/>
+        <text class="t" x="140" y="346" text-anchor="middle">Groups and devices</text>
+        <text class="s" x="140" y="364" text-anchor="middle">membership under an org</text>
+
+        <line class="wire" x1="140" y1="160" x2="140" y2="210" marker-end="url(#arr)"/>
+        <text class="lbl" x="150" y="190">bundled into</text>
+
+        <!-- Admin to server -->
+        <line class="wire" x1="240" y1="240" x2="340" y2="240" marker-end="url(#arr)"/>
+        <text class="lbl" x="290" y="232" text-anchor="middle">assigns</text>
+
+        <line class="wire" x1="240" y1="350" x2="340" y2="350" marker-end="url(#arr)"/>
+        <text class="lbl" x="290" y="342" text-anchor="middle">resolves</text>
+
+        <!-- Server -->
+        <rect class="node" x="340" y="200" width="220" height="180" rx="8"/>
+        <text class="step" x="354" y="232">1  Resolves group membership</text>
+        <text class="step" x="354" y="262">2  Queues profile per device</text>
+        <text class="step" x="354" y="292">3  Sends push notification</text>
+        <text class="step" x="354" y="322">4  Stores device status</text>
+
+        <!-- Server to device -->
+        <line class="push" x1="560" y1="300" x2="655" y2="300" marker-start="url(#arr-push)" marker-end="url(#arr-push)"/>
+        <text class="lbl push-lbl" x="607" y="290" text-anchor="middle">push</text>
+        <text class="lbl" x="607" y="318" text-anchor="middle">fetches profile</text>
+
+        <!-- Device -->
+        <rect class="frame" x="655" y="100" width="300" height="300" rx="10"/>
+        <rect class="node" x="670" y="130" width="270" height="50" rx="8"/>
+        <text class="t" x="805" y="151" text-anchor="middle">Knox Manage agent</text>
+        <text class="s" x="805" y="168" text-anchor="middle">fetches profile, applies it</text>
+
+        <line class="wire" x1="735" y1="180" x2="735" y2="240" marker-end="url(#arr)"/>
+        <text class="lbl" x="741" y="214">AE rules</text>
+        <line class="wire" x1="880" y1="180" x2="880" y2="240" marker-end="url(#arr)"/>
+        <text class="lbl" x="886" y="214">Knox rules</text>
+
+        <rect class="node ae" x="670" y="240" width="130" height="60" rx="8"/>
+        <text class="t" x="735" y="266" text-anchor="middle">Android Enterprise</text>
+        <text class="s" x="735" y="284" text-anchor="middle">enforced by Android</text>
+
+        <rect class="node knox" x="815" y="240" width="130" height="60" rx="8"/>
+        <text class="t" x="880" y="266" text-anchor="middle">Knox Manage</text>
+        <text class="s" x="880" y="284" text-anchor="middle">enforced by Knox APIs</text>
+
+        <!-- Status report back -->
+        <path class="report" d="M880 300 V420 H440 V382" marker-end="url(#arr-report)"/>
+        <text class="lbl" x="660" y="440" text-anchor="middle">status report: applied state and compliance</text>
+      </svg>
+    </div>
+    <figcaption>A profile assigned to a group reaches each device through the server. The device agent fetches it, Android enforces the Android Enterprise policies, Knox APIs enforce the Knox Manage policies, and the result goes back to the server.</figcaption>
+  </figure>
+</main>

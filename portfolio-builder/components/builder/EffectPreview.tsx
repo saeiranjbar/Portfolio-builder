@@ -1,31 +1,156 @@
 'use client';
 
 import React from 'react';
+import { Vortex } from '@/components/velora/vortex';
+import { WavyBackground } from '@/components/velora/wavy-background';
+import { NoiseBackground } from '@/components/velora/noise-background';
+import { HoverVideoPlayer } from '@/components/ui/hover-video-player';
+import { usePortfolioStore } from '@/lib/store';
+import { safeEmbedUrl } from '@/lib/safe-url';
+import { HaloInput, HaloTextarea } from '@/components/ui/halo-input';
+import Hyperspeed from '@/components/core/Hyperspeed';
+import { useWebgl2 } from './useWebgl2';
+import Galaxy from '@/components/core/Galaxy';
+import { HeroParticles } from './HeroParticles';
+import { HeroAurora } from './HeroAurora';
+import LightRays from '@/components/core/LightRays';
+import SideRays from '@/components/core/SideRays';
+import { HeroAntigravity } from './HeroAntigravity';
+import Silk from '@/components/core/Silk';
+import GhostFibers from '@/components/core/GhostFibers';
+import { HeroNeonGlyphs } from './HeroNeonGlyphs';
+import { PaperCrumpleText } from './PaperCrumpleText';
+import BounceCards from '@/components/core/BounceCards';
+import DecayCard from '@/components/core/DecayCard';
+import BorderGlow from '@/components/core/BorderGlow';
+import { useReducedMotion } from 'motion/react';
+import MaskedHeading from '@/components/core/MaskedHeading';
+import ParticleText from '@/components/core/ParticleText';
+import AnimatedContent from '@/components/core/AnimatedContent';
+import PixelTransition from '@/components/core/PixelTransition';
+import LogoLoop from '@/components/core/LogoLoop';
+import ShapeBlur from '@/components/core/ShapeBlur';
+import SplashCursor from '@/components/core/SplashCursor';
+import { VisualEffect } from './VisualEffects';
+import { AnimatedText } from './AnimatedText';
+import { TypingAnimation } from './TypingAnimation';
 import { Eye } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { scrambleFrame } from '@/lib/scramble-text';
+import StarBorder from '@/components/core/StarBorder';
+import SpecularButton from '@/components/core/SpecularButton';
+import MagicBento from '@/components/core/MagicBento';
+import CardNav from '@/components/core/CardNav';
+import PillNav from '@/components/core/PillNav';
+import Stack from '@/components/core/Stack';
+import Masonry from '@/components/core/Masonry';
+import ChromaGrid from '@/components/core/ChromaGrid';
+import GlassSurface from '@/components/core/GlassSurface';
+import ModelBackground from './ModelBackground';
+import Folder from '@/components/core/Folder';
+import StaggeredMenu from '@/components/core/StaggeredMenu';
+import TiltedCard from '@/components/core/TiltedCard';
+import HoloCard from '@/components/core/HoloCard';
+import MorphSlider from '@/components/core/MorphSlider';
+import DriftWall from '@/components/core/DriftWall';
+import AccordionGallery from '@/components/core/AccordionGallery';
+import CircularCarousel from '@/components/core/CircularCarousel';
+import FlexCarousel from '@/components/core/FlexCarousel';
+import DepthCarousel from '@/components/core/DepthCarousel';
+import ScrollStack, { ScrollStackItem } from '@/components/core/ScrollStack';
+import SwarmCursor from './effects/SwarmCursor';
+import TargetCursor from '@/components/core/TargetCursor';
+import GhostCursor from '@/components/core/GhostCursor';
+import GradualBlur from '@/components/core/GradualBlur';
+import ClickSpark from '@/components/core/ClickSpark';
+import { DEFAULT_GRADUAL_BLUR, DEFAULT_CLICK_SPARK } from '@/lib/types';
 
 // Short looping demos shown in a popup next to each Interactive Effects toggle, so a user
 // knows what an effect does before turning it on. They are simplified illustrations, not the
 // real effect; the real one runs in the preview once enabled.
 
-export type EffectKey = 'mouseColorShift' | 'splashButton' | 'colorRibbon' | 'rippleDistortion' | 'scrollExpand' | 'elasticMesh' | 'cipherReveal' | 'ghostType' | 'swarmCursor' | 'halftoneReveal' | 'pixelSwap' | 'cursorGrid' | 'fadeContent' | 'electricBorder' | 'orbitImages' | 'buttonPress' | 'doubleTapHeart' | 'browseLightbox' | 'footerScramble' | 'headerHideOnScroll' | 'builderBarHide' | 'coverflow' | 'slideshow' | 'staggerReveal' | 'expandCards' | 'tiltedCards' | 'flyingPosters' | 'cardSwap' | 'glassIcons' | 'elasticScrubber' | 'infiniteMenu' | 'bounceCards' | 'flipCards' | 'statsGauge' | 'statsDial' | 'lineSpiral' | 'neonGlyphs' | 'holoMosaic' | 'gradientAscii' | 'fluxLines' | 'aeroShards' | 'silk' | 'lanyard' | 'profileCard' | 'paperCrumple' | 'dock';
+export type EffectKey = 'noiseBackground' | 'wavyBackground' | 'vortex' | 'hoverVideoPlayer' | 'haloInput' | 'letterMorph' | 'morphingText' | 'hyperspeed' | 'galaxy' | 'lightRays' | 'sideRays' | 'ghostFibers' | 'decayCard' | 'borderGlow' | 'modelBackground' | 'folder' | 'staggeredMenu' | 'chromaGrid' | 'masonry' | 'glassSurface' | 'pillNav' | 'cardNav' | 'photoStack' | 'magicBento' | 'holoCard' | 'circularCarousel' | 'flexCarousel' | 'depthCarousel' | 'accordionGallery' | 'scrollStack' | 'morphSlider' | 'driftWall' | 'splashCursor' | 'shapeBlur' | 'pixelTransition' | 'logoLoop' | 'animatedContent' | 'crystalizedBall' | 'ditherVeil' | 'glowCursor' | 'foldText' | 'echoText' | 'fuzzyText' | 'trueFocus' | 'scrambledText' | 'rotatingText' | 'maskedHeading' | 'particleText' | 'splitFlapText' | 'warpText' | 'strokeText' | 'charBlurPulse' | 'wordSpeedBlurReveal' | 'charRollReveal' | 'textScrambleReveal' | 'textShimmerWave' | 'typingAnimation' | 'lineSlideReveal' | 'splashButton' | 'starBorder' | 'specularButton' | 'mouseColorShift' | 'rippleDistortion' | 'scrollExpand' | 'elasticMesh' | 'cipherReveal' | 'ghostType' | 'swarmCursor' | 'targetCursor' | 'ghostCursor' | 'gradualBlur' | 'clickSpark' | 'halftoneReveal' | 'pixelSwap' | 'cursorGrid' | 'fadeContent' | 'electricBorder' | 'orbitImages' | 'buttonPress' | 'doubleTapHeart' | 'browseLightbox' | 'footerScramble' | 'headerHideOnScroll' | 'builderBarHide' | 'coverflow' | 'slideshow' | 'staggerReveal' | 'expandCards' | 'tiltedCards' | 'flyingPosters' | 'cardSwap' | 'glassIcons' | 'elasticScrubber' | 'infiniteMenu' | 'bounceCards' | 'flipCards' | 'statsGauge' | 'statsDial' | 'lineSpiral' | 'neonGlyphs' | 'holoMosaic' | 'gradientAscii' | 'fluxLines' | 'aeroShards' | 'silk' | 'lightfall' | 'antigravity' | 'aurora' | 'particles' | 'lightning' | 'lanyard' | 'profileCard' | 'paperCrumple' | 'dock';
 
 const EFFECT_INFO: Record<EffectKey, { title: string; description: string }> = {
+  noiseBackground: { title: 'Noise Background', description: 'Drifting color and a soft film-grain texture.' },
+  wavyBackground: { title: 'Wavy Background', description: 'Soft ribbons of color flow across the background.' },
+  vortex: { title: 'Vortex', description: 'Particles spiral inward, leaving soft trails.' },
+  hoverVideoPlayer: { title: 'Hover Video Player', description: 'Hover over an uploaded video to play it.' },
+  haloInput: { title: 'Halo Input', description: 'Focus or type in the fields to see the frosted glow.' },
+  letterMorph: { title: 'Letter Morph', description: 'Words smoothly reshape into one another.' },
+  morphingText: { title: 'Morphing Text', description: 'Phrases smoothly morph into one another.' },
+  hyperspeed: { title: 'Hyperspeed', description: 'Hold the preview to accelerate through glowing light trails.' },
+  galaxy: { title: 'Galaxy', description: 'A moving starfield fills the background.' },
+  lightRays: { title: 'Light Rays', description: 'Animated shafts of light shine across the background.' },
+  sideRays: { title: 'Side Rays', description: 'Colored rays shine in from the side and follow the pointer.' },
+  ghostFibers: { title: 'Ghost Fibers', description: 'Glowing fibers twist and flow behind your content.' },
+  decayCard: { title: 'Decay Card', description: 'Move your pointer across the photo to distort its edges.' },
+  borderGlow: { title: 'Border Glow', description: 'Move your pointer near the card edge to reveal a colorful glow.' },
+  modelBackground: { title: 'Model Viewer', description: 'A 3D model rotates behind the page content.' },
+  folder: { title: 'Folder', description: 'An interactive folder opens to reveal its contents.' },
+  staggeredMenu: { title: 'Staggered Menu', description: 'A layered menu opens with staggered links.' },
+  chromaGrid: { title: 'Chroma Grid', description: 'Color follows the pointer across a grid of photos.' },
+  masonry: { title: 'Masonry', description: 'Photos fit together in an animated grid.' },
+  glassSurface: { title: 'Glass Surface', description: 'Content appears on a frosted glass surface.' },
+  pillNav: { title: 'Pill Nav', description: 'A pill-shaped navigation bar with animated links.' },
+  cardNav: { title: 'Card Nav', description: 'Navigation links open in animated cards.' },
+  photoStack: { title: 'Photo Stack', description: 'Drag or click through a stack of photos.' },
+  magicBento: { title: 'Magic Bento', description: 'Content cards glow and react to the pointer.' },
+  holoCard: { title: 'Holo Card', description: 'Gallery photos shimmer like holographic cards.' },
+  circularCarousel: { title: 'Circular Carousel', description: 'Photos form a rotating circular carousel.' },
+  flexCarousel: { title: 'Flex Carousel', description: 'Photos slide through an interactive carousel.' },
+  depthCarousel: { title: 'Depth Carousel', description: 'Photos move through a layered carousel.' },
+  accordionGallery: { title: 'Accordion Gallery', description: 'Gallery panels expand as you interact with them.' },
+  scrollStack: { title: 'Scroll Stack', description: 'Photos stack as you scroll.' },
+  morphSlider: { title: 'Morph Slider', description: 'Slides morph into one another.' },
+  driftWall: { title: 'Drift Wall', description: 'Photo tiles drift across a wall.' },
+  splashCursor: { title: 'Splash Cursor', description: 'Colorful fluid flows behind the pointer.' },
+  shapeBlur: { title: 'Shape Blur', description: 'A shape blurs around the pointer.' },
+  pixelTransition: { title: 'Pixel Transition', description: 'Pixels cover an image as it changes to another.' },
+  logoLoop: { title: 'Logo Loop', description: 'Logos scroll continuously across the page.' },
+  animatedContent: { title: 'Animated Content', description: 'Content moves and fades into view as you scroll.' },
+  crystalizedBall: { title: 'Crystalized Ball', description: 'A glowing ball of particles and electric strands fills the background.' },
+  ditherVeil: { title: 'Dither Veil', description: 'An image is rendered as dots and revealed in color around the pointer.' },
+  glowCursor: { title: 'Glow Cursor', description: 'A trail of glowing light follows the pointer.' },
+  foldText: { title: 'Fold Text', description: 'Text unfolds into place.' },
+  echoText: { title: 'Echo Text', description: 'Echoes trail behind the text.' },
+  fuzzyText: { title: 'Fuzzy Text', description: 'The text shimmers with a fuzzy effect.' },
+  trueFocus: { title: 'True Focus', description: 'Words come into focus in sequence.' },
+  scrambledText: { title: 'Scrambled Text', description: 'Characters react and scramble near the pointer.' },
+  rotatingText: { title: 'Rotating Text', description: 'Phrases cycle through animated transitions.' },
+  maskedHeading: { title: 'Masked Heading', description: 'An image or video moves inside the letters of a heading.' },
+  particleText: { title: 'Particle Text', description: 'Particles gather together to form text.' },
+  splitFlapText: { title: 'Split Flap Text', description: 'Characters flip into place like a departure board.' },
+  warpText: { title: 'Warp Text', description: 'Text bends and ripples like glass.' },
+  strokeText: { title: 'Stroke Text', description: 'Letter outlines draw on before filling in.' },
+  charBlurPulse: { title: 'Blur Pulse Reveal', description: 'Characters blur and fade in and out in a repeating pulse.' },
+  wordSpeedBlurReveal: { title: 'Speed Blur Reveal', description: 'Words emerge from a blur in sequence over a set total reveal time.' },
+  charRollReveal: { title: 'Character Roll Reveal', description: 'Characters roll upright in 3D one after another.' },
+  textScrambleReveal: { title: 'Scramble Decode Reveal', description: 'Random symbols resolve into the text, character by character.' },
+  textShimmerWave: { title: 'Shimmer Wave', description: 'A wave of highlights travels across the characters.' },
+  typingAnimation: { title: 'Typing Animation', description: 'Text is typed, erased, and replaced with the next phrase.' },
+  lineSlideReveal: {
+    title: 'Line Slide Reveal',
+    description: 'Lines of text slide upward into view one after another when they enter the viewport.',
+  },
+  splashButton: {
+    title: 'Splash CTA Button',
+    description: 'A floating call-to-action button sends a colorful splash across the page when clicked, then opens its link.',
+  },
+  starBorder: {
+    title: 'Star Border CTA',
+    description: 'A floating button with a glowing star that travels around its border. Hover or press the button to see it react.',
+  },
+  specularButton: {
+    title: 'Specular CTA Button',
+    description: 'A glass button with a bright rim that follows the pointer and glints as it moves. Hover or press the button to try it.',
+  },
   mouseColorShift: {
     title: 'Mouse Color Shift',
     description: 'As the cursor moves from left to right, the page background blends smoothly between the start and end colors.',
   },
-  splashButton: {
-    title: 'Splash CTA Button',
-    description: 'A floating button sits at the bottom of the screen. Clicking it sends a liquid ripple out from the click point.',
-  },
-  colorRibbon: {
-    title: 'Color Ribbon',
-    description: 'A vertical ribbon runs from the left edge to the cursor. Its width grows and shrinks as the mouse moves.',
-  },
   buttonPress: {
-    title: 'Button Press',
+    title: 'Bouncing Button',
     description: 'Buttons and CTAs spring down slightly while pressed, then bounce back on release.',
   },
   doubleTapHeart: {
@@ -116,6 +241,26 @@ const EFFECT_INFO: Record<EffectKey, { title: string; description: string }> = {
     title: 'Aero Shards Background',
     description: 'Ribbons of glassy shards flow behind the hero like silk in a wind, catching light along their bevelled edges and drifting past blinking survey markers. The cursor parts the shards; clicks send rings of light that flip them, and holding gathers them into a swirl.',
   },
+  aurora: {
+    title: 'Aurora Background',
+    description: 'Curtains of northern-light glow in the site palette drift along the top edge of the hero, rippling and spilling soft light. The glow gently reaches toward the cursor and a second curtain shimmers fainter behind for depth.',
+  },
+  particles: {
+    title: 'Particles Background',
+    description: 'A slowly rotating 3D cloud of glowing, twinkling particles in the site palette floats behind the hero, joined by thin constellation lines. The field slides away from the cursor with a soft parallax and clicks send rings of light rippling through it.',
+  },
+  lightning: {
+    title: 'Lightning Background',
+    description: 'Jagged lightning bolts in the site accent crawl and flicker down behind the hero, shedding side branches. The bolts bend toward the cursor and crackle near it, and clicking calls a fresh bolt down onto the spot with a brief flash.',
+  },
+  antigravity: {
+    title: 'Antigravity Background',
+    description: 'Drifting particles are captured by an invisible magnet at the cursor and snapped into a rippling ring that orbits, pulses and swirls in the site palette. Press and hold to pull the ring tight, release to blast the particles outward.',
+  },
+  lightfall: {
+    title: 'Lightfall Background',
+    description: 'Streaks of light plunge from a glowing sky deep into the screen, falling down a tunnel of their own slow-burning glow in the site palette. The cursor acts as a lens that bends the falling light, and holding speeds the streaks into warp trails.',
+  },
   silk: {
     title: 'Silk Background',
     description: 'Glossy folds flow behind the hero, following the site palette. The fabric responds to the pointer and ripples on clicks.',
@@ -129,8 +274,8 @@ const EFFECT_INFO: Record<EffectKey, { title: string; description: string }> = {
     description: 'The portrait becomes a holographic trading-style card that tilts toward the cursor with parallax, a moving glare and a rainbow foil that lights up as you hover.',
   },
   paperCrumple: {
-    title: 'Paper Crumple Portrait',
-    description: 'The portrait is printed on a sheet of paper: press and hold it to crumple it into a wad, drag the wad around while holding, then let go and the sheet springs back flat. Escape resets it, and the keyboard works too.',
+    title: 'Paper Crumple',
+    description: 'Press and hold the paper to crumple it, then release it to unfold.' ,
   },
   dock: {
     title: 'Dock',
@@ -171,6 +316,22 @@ const EFFECT_INFO: Record<EffectKey, { title: string; description: string }> = {
   swarmCursor: {
     title: 'Swarm Cursor',
     description: 'A fluid swarm of hundreds of particles follows your cursor across the whole page — churning into eddies while it rests, streaming behind it when it moves, and splashing on every click. Page-level effect that works alongside the hero name effects; needs WebGL2.',
+  },
+  targetCursor: {
+    title: 'Target Cursor',
+    description: 'A rotating reticle follows your pointer and locks onto gallery photos when you hover over them.',
+  },
+  ghostCursor: {
+    title: 'Ghost Cursor',
+    description: 'A flowing plume of smoke follows your pointer and creates a puff when you click.',
+  },
+  gradualBlur: {
+    title: 'Gradual Blur',
+    description: 'A soft blur grows toward the edge of the page as content scrolls past it.',
+  },
+  clickSpark: {
+    title: 'Click Spark',
+    description: 'A burst of sparks appears wherever you click or tap on the page.',
   },
   halftoneReveal: {
     title: 'Halftone Reveal',
@@ -227,22 +388,11 @@ function ScrambleDemo() {
 const DEMO_CSS = `
 .pb-demo{position:relative;width:100%;height:200px;border-radius:12px;overflow:hidden;background:#f1f5f9;color:#0f172a;font-family:inherit}
 .pb-demo .pb-cursor{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(15,23,42,.35);transform:translate(-50%,-50%)}
+.pb-line-demo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 28px;gap:5px;font-size:22px;font-weight:700;line-height:1.25}.pb-line-mask{overflow:hidden}.pb-line-text{display:block;animation:pb-line-reveal 3.6s ease-out infinite;animation-delay:var(--line-delay)}@keyframes pb-line-reveal{0%{transform:translateY(110%)}15%,75%{transform:translateY(0)}85%,100%{transform:translateY(110%)}}
 .pb-tint{position:absolute;inset:0;background:linear-gradient(90deg,#3b82f6,#8b5cf6);animation:pb-tint 4s ease-in-out infinite}
 @keyframes pb-tint{0%,100%{opacity:0}50%{opacity:1}}
 .pb-cursor-sweep{animation:pb-sweep 4s ease-in-out infinite;top:50%}
 @keyframes pb-sweep{0%,100%{left:8%}50%{left:92%}}
-.pb-sw-wrap{position:absolute;top:0;bottom:0;left:8%;animation:pb-sweep 4s ease-in-out infinite}
-.pb-sw-cloud{position:absolute;left:0;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#334155;box-shadow:10px -7px 0 0 rgba(51,65,85,.85),-12px -4px 0 0 rgba(51,65,85,.8),16px 3px 0 -0.5px rgba(100,116,139,.8),-9px 6px 0 -0.5px rgba(100,116,139,.85),22px -2px 0 -1px rgba(148,163,184,.7),-20px -9px 0 -1px rgba(148,163,184,.75),6px 11px 0 -0.5px rgba(51,65,85,.7),-16px 12px 0 -1px rgba(100,116,139,.7),28px 8px 0 -1px rgba(148,163,184,.6),-26px 1px 0 -1px rgba(148,163,184,.65),3px -13px 0 -0.5px rgba(100,116,139,.75),-4px 15px 0 -1px rgba(148,163,184,.7),32px -8px 0 -1.5px rgba(148,163,184,.5),-30px -6px 0 -1.5px rgba(148,163,184,.55);animation:pb-sw-churn 2.6s ease-in-out infinite}
-.pb-sw-cloud::after{content:"";position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:#8b5cf6;box-shadow:12px -5px 0 -0.5px rgba(139,92,246,.8),-14px 8px 0 -0.5px rgba(139,92,246,.7),20px 4px 0 -1px rgba(139,92,246,.6)}
-@keyframes pb-sw-churn{0%,100%{transform:rotate(-10deg) scale(1)}50%{transform:rotate(12deg) scale(1.18)}}
-@media (prefers-reduced-motion: reduce){.pb-sw-wrap,.pb-sw-cloud{animation:none}}
-.pb-ribbon{position:absolute;left:0;top:0;bottom:0;background:#8b5cf6;opacity:.85;animation:pb-ribbon 4s ease-in-out infinite}
-@keyframes pb-ribbon{0%,100%{width:15%}50%{width:85%}}
-.pb-ribbon-cursor{animation:pb-ribbon-x 4s ease-in-out infinite;top:50%}
-@keyframes pb-ribbon-x{0%,100%{left:15%}50%{left:85%}}
-.pb-splash-btn{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 18px;border-radius:999px;background:#3b82f6;color:#fff;font-size:13px;font-weight:600;overflow:hidden}
-.pb-ripple{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:rgba(255,255,255,.55);animation:pb-ripple 2.6s ease-out infinite}
-@keyframes pb-ripple{0%{transform:scale(0);opacity:.9}70%,100%{transform:scale(9);opacity:0}}
 .pb-press-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 22px;border-radius:10px;background:#0f172a;color:#fff;font-size:14px;font-weight:600;animation:pb-press 2.4s ease-in-out infinite}
 @keyframes pb-press{0%,100%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(.8)}60%{transform:translate(-50%,-50%) scale(1.04)}}
 .pb-photo{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:14px;background:linear-gradient(135deg,#94a3b8,#334155)}
@@ -464,26 +614,219 @@ const DEMO_CSS = `
 .pb-as-p2{top:64%;left:30%;animation-delay:1.3s}
 @keyframes pb-as-blink{0%,100%{opacity:.15}50%{opacity:.95}}
 @keyframes pb-as-drift{0%{transform:translateX(0) rotate(-8deg);opacity:0}15%{opacity:.9}80%{opacity:.5}100%{transform:translateX(320px) rotate(14deg);opacity:0}}
+.pb-lf{position:absolute;inset:0;background:radial-gradient(90% 55% at 50% -8%,rgba(148,163,184,.5) 0%,rgba(13,11,18,0) 62%),#0d0b12;overflow:hidden}
+.pb-lf i{position:absolute;top:-46%;left:var(--x);width:2px;height:46%;background:linear-gradient(180deg,transparent,var(--c) 55%,#fff);filter:blur(.5px) drop-shadow(0 0 5px var(--c));opacity:0;animation:pb-lf-fall 2.8s linear infinite}
+.pb-lf i:nth-child(1){--x:12%;--c:#cbd5e1;animation-duration:2.6s}
+.pb-lf i:nth-child(2){--x:31%;--c:#a5d8ff;animation-duration:3.3s;animation-delay:.7s}
+.pb-lf i:nth-child(3){--x:52%;--c:#e2e8f0;animation-duration:2.9s;animation-delay:1.4s}
+.pb-lf i:nth-child(4){--x:70%;--c:#a5d8ff;animation-duration:3.6s;animation-delay:.3s}
+.pb-lf i:nth-child(5){--x:88%;--c:#cbd5e1;animation-duration:3.1s;animation-delay:2s}
+@keyframes pb-lf-fall{0%{transform:translateY(-20%);opacity:0}12%{opacity:.95}85%{opacity:.6}100%{transform:translateY(280%);opacity:0}}
+.pb-ag{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,#171029 0%,#0a0714 70%);overflow:hidden}
+.pb-ag-c{position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ff9ffc;box-shadow:0 0 16px 5px rgba(255,159,252,.75);animation:pb-ag-pulse 2.2s ease-in-out infinite}
+.pb-ag-ring{position:absolute;top:50%;left:50%;width:0;height:0;animation:pb-ag-spin 7s linear infinite}
+.pb-ag-ring i{position:absolute;top:0;left:0;width:6px;height:5px;border-radius:50%/40%;background:#b497cf;box-shadow:0 0 7px rgba(180,151,207,.9)}
+.pb-ag-ring i:nth-child(1){transform:rotate(0deg) translateX(40px);background:#5227FF}
+.pb-ag-ring i:nth-child(2){transform:rotate(45deg) translateX(34px);background:#FF9FFC}
+.pb-ag-ring i:nth-child(3){transform:rotate(90deg) translateX(44px);background:#B497CF}
+.pb-ag-ring i:nth-child(4){transform:rotate(135deg) translateX(36px);background:#5227FF}
+.pb-ag-ring i:nth-child(5){transform:rotate(180deg) translateX(42px);background:#FF9FFC}
+.pb-ag-ring i:nth-child(6){transform:rotate(225deg) translateX(35px);background:#B497CF}
+.pb-ag-ring i:nth-child(7){transform:rotate(270deg) translateX(43px);background:#5227FF}
+.pb-ag-ring i:nth-child(8){transform:rotate(315deg) translateX(37px);background:#FF9FFC}
+.pb-ag-d{position:absolute;width:3px;height:3px;border-radius:50%;background:#b497cf;opacity:.5;box-shadow:0 0 5px #b497cf;animation:pb-ag-float 3.4s ease-in-out infinite}
+@keyframes pb-ag-spin{to{transform:rotate(360deg)}}
+@keyframes pb-ag-pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.35);opacity:1}}
+@keyframes pb-ag-float{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-6px);opacity:.8}}
+.pb-au{position:absolute;inset:0;background:linear-gradient(180deg,#0b1020 0%,#0a0714 100%);overflow:hidden}
+.pb-au i{position:absolute;top:-34%;left:-22%;width:144%;height:72%;border-radius:50%;filter:blur(12px);mix-blend-mode:screen;animation:pb-au-drift 6s ease-in-out infinite alternate}
+.pb-au i:nth-child(1){background:linear-gradient(90deg,rgba(82,39,255,.45),rgba(124,255,103,.45),rgba(82,39,255,.45))}
+.pb-au i:nth-child(2){top:-22%;background:linear-gradient(90deg,rgba(124,255,103,.35),rgba(82,39,255,.35),rgba(180,151,207,.35));animation-duration:8s;animation-delay:-2s}
+.pb-au i:nth-child(3){top:-10%;height:56%;background:linear-gradient(90deg,rgba(82,39,255,.22),rgba(124,255,103,.22),rgba(82,39,255,.22));animation-duration:10s;animation-delay:-4s;opacity:.7}
+.pb-au b{position:absolute;left:50%;top:16%;width:84px;height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(124,255,103,.32),transparent);filter:blur(6px);animation:pb-au-reach 4s ease-in-out infinite}
+@keyframes pb-au-drift{from{transform:translateX(-4%) rotate(-7deg)}to{transform:translateX(4%) rotate(-4deg)}}
+@keyframes pb-au-reach{0%,100%{opacity:.35;transform:translateX(-50%) translateY(0)}50%{opacity:.85;transform:translateX(-36%) translateY(9px)}}
+.pb-pt{position:absolute;inset:0;background:linear-gradient(180deg,#0b1020 0%,#0a0714 100%);overflow:hidden}
+.pb-pt b{position:absolute;inset:0;animation:pb-pt-drift 8s ease-in-out infinite alternate}
+.pb-pt i{position:absolute;width:5px;height:5px;border-radius:50%;background:#cbb4f5;box-shadow:0 0 8px 2px rgba(168,85,247,.65);animation:pb-pt-twinkle 3s ease-in-out infinite}
+.pb-pt i:nth-child(3){left:18%;top:24%}
+.pb-pt i:nth-child(4){left:38%;top:52%;background:#a855f7;animation-duration:4s;animation-delay:-1s}
+.pb-pt i:nth-child(5){left:62%;top:30%;background:#e9d5ff;width:6px;height:6px;box-shadow:0 0 10px 3px rgba(233,213,255,.55);animation-duration:5s;animation-delay:-2s}
+.pb-pt i:nth-child(6){left:76%;top:64%;background:#a855f7;animation-duration:3.5s;animation-delay:-.5s}
+.pb-pt i:nth-child(7){left:30%;top:74%;animation-duration:4.5s;animation-delay:-3s}
+.pb-pt i:nth-child(8){left:84%;top:20%;background:#e9d5ff;width:4px;height:4px;animation-duration:3s;animation-delay:-1.5s}
+.pb-pt i:nth-child(9){left:50%;top:78%;background:#a855f7;width:8px;height:8px;filter:blur(1.5px);opacity:.6;animation-duration:6s;animation-delay:-2.5s}
+.pb-pt u{position:absolute;height:1px;background:linear-gradient(90deg,rgba(203,180,245,.5),rgba(203,180,245,0));transform-origin:0 50%;animation:pb-pt-twinkle 5s ease-in-out infinite}
+.pb-pt u:nth-child(1){left:19%;top:25%;width:22%;transform:rotate(28deg)}
+.pb-pt u:nth-child(2){left:62%;top:31%;width:17%;transform:rotate(62deg);animation-delay:-2s}
+@keyframes pb-pt-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes pb-pt-drift{from{transform:translate(-2%,1%) scale(1)}to{transform:translate(2%,-2%) scale(1.04)}}
+.pb-ln{position:absolute;inset:0;background:linear-gradient(180deg,#0b1020 0%,#0a0714 100%);overflow:hidden}
+.pb-ln i{position:absolute;top:-6%;width:3px;height:64%;background:linear-gradient(180deg,#fff,#c4b5fd 40%,rgba(168,85,247,0));filter:drop-shadow(0 0 6px rgba(168,85,247,.9));transform:skewX(-8deg);clip-path:polygon(48% 0,62% 18%,30% 30%,64% 44%,34% 60%,70% 76%,42% 88%,58% 100%,44% 100%,30% 88%,56% 76%,22% 60%,52% 44%,18% 30%,50% 18%,38% 0);clip-path:path('M7 0 L11 22 L2 38 L12 56 L4 76 L13 96 L9 128 L12 168 L7 210 L10 250 L6 290 L9 336 L5 336 L2 290 L5 250 L2 210 L5 168 L2 128 L6 96 L-3 76 L7 56 L-3 38 L6 22 L-3 0 Z');width:16px;animation:pb-ln-flash 2.6s linear infinite}
+.pb-ln i:nth-child(1){left:24%}
+.pb-ln i:nth-child(2){left:64%;height:58%;transform:skewX(7deg);animation-delay:1.3s;animation-duration:3.1s;opacity:.8}
+.pb-ln b{position:absolute;left:50%;top:40%;width:130px;height:90px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(196,181,253,.28),transparent);filter:blur(8px);animation:pb-ln-skies 3.1s ease-in-out infinite}
+@keyframes pb-ln-flash{0%,86%,100%{opacity:.16}88%{opacity:1}90%{opacity:.3}92%{opacity:.95}95%{opacity:.22}}
+@keyframes pb-ln-skies{0%,80%,100%{opacity:.15}86%{opacity:.7}92%{opacity:.2}96%{opacity:.55}}
 `;
 
 const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z';
 
-export function EffectDemo({ effect }: { effect: EffectKey }) {
+function TargetCursorDemo() {
+  const containerRef = React.useRef<HTMLDivElement>(null);
   return (
-    <div className="pb-demo" aria-hidden="true">
+    <div ref={containerRef} className="relative flex h-[200px] items-center justify-center gap-5 overflow-hidden rounded-xl bg-slate-900 p-6">
+      <TargetCursor container={containerRef} targetSelector="[data-target-preview]" />
+      <div data-target-preview="" data-cursor-label="Photo" className="h-24 w-28 rounded-lg bg-gradient-to-br from-sky-300 to-blue-800" />
+      <div data-target-preview="" data-cursor-label="Photo" className="h-24 w-28 rounded-lg bg-gradient-to-br from-pink-300 to-purple-800" />
+      <span className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-white/70">Move your pointer over the tiles</span>
+    </div>
+  );
+}
+function GradualBlurDemo() {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const config = DEFAULT_GRADUAL_BLUR;
+  return (
+    <div className="relative h-[200px] overflow-hidden rounded-xl bg-slate-900">
+      <div ref={scrollRef} tabIndex={0} aria-label="Scrollable gradual blur example" className="h-full overflow-y-auto text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+        <div className="space-y-4 p-6">
+          <p className="text-lg font-semibold">Scroll to explore</p>
+          <p className="text-sm text-slate-200">A clear view fades softly as it reaches the edge.</p>
+          <div className="h-20 rounded-lg bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500" />
+          <p className="text-sm text-slate-200">The blur stays in place while the page moves beneath it.</p>
+          <div className="h-20 rounded-lg bg-gradient-to-r from-violet-400 via-pink-400 to-orange-300" />
+          <p className="text-sm text-slate-200">At the end, the blur fades away.</p>
+        </div>
+      </div>
+      <GradualBlur target="parent" position={config.position} height={config.height} strength={config.strength} layers={config.layers} curve={config.curve} exponential={config.exponential} saturation={config.saturation} autoHide={config.autoHide} container={scrollRef} />
+    </div>
+  );
+}
+function ClickSparkDemo() {
+  const config = DEFAULT_CLICK_SPARK;
+  return (
+    <div className="h-[200px] overflow-hidden rounded-xl bg-slate-900">
+      <ClickSpark sparkColor="#ffffff" shape={config.shape} sparkCount={config.sparkCount} sparkRadius={config.sparkRadius} duration={config.duration} easing={config.easing} glow={config.glow} ring={config.ring}>
+        <button type="button" className="flex h-full w-full items-center justify-center text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+          Click or tap anywhere to create sparks
+        </button>
+      </ClickSpark>
+    </div>
+  );
+}
+function SplashButtonDemo() {
+  const [clicks, setClicks] = React.useState(0);
+  return (
+    <div className="relative flex h-[200px] items-end justify-center overflow-hidden rounded-xl bg-slate-100 p-6">
+      <style>{`@keyframes splash-preview { from { transform: scale(0); opacity: .6 } to { transform: scale(20); opacity: 0 } } @media (prefers-reduced-motion: reduce) { .splash-preview-ripple { animation-duration: 1ms !important } }`}</style>
+      {clicks > 0 && <span key={clicks} aria-hidden="true" className="splash-preview-ripple pointer-events-none absolute bottom-10 h-12 w-12 rounded-full bg-blue-500" style={{ animation: 'splash-preview 600ms ease-out forwards' }} />}
+      <button type="button" onClick={() => setClicks((value) => value + 1)} className="relative rounded-full bg-blue-500 px-7 py-3 text-sm font-semibold text-white shadow-lg hover:bg-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Get in touch</button>
+    </div>
+  );
+}
+
+type TextPreviewKey = 'letterMorph' | 'morphingText' | 'foldText' | 'echoText' | 'fuzzyText' | 'trueFocus' | 'scrambledText' | 'rotatingText' | 'splitFlapText' | 'warpText' | 'strokeText' | 'charBlurPulse' | 'wordSpeedBlurReveal' | 'charRollReveal' | 'textScrambleReveal' | 'textShimmerWave' | 'typingAnimation';
+const TEXT_PREVIEW_KEYS: readonly EffectKey[] = ['letterMorph', 'morphingText', 'foldText', 'echoText', 'fuzzyText', 'trueFocus', 'scrambledText', 'rotatingText', 'splitFlapText', 'warpText', 'strokeText', 'charBlurPulse', 'wordSpeedBlurReveal', 'charRollReveal', 'textScrambleReveal', 'textShimmerWave', 'typingAnimation'];
+const TYPING_PREVIEW_WORDS = ['Creative ideas', 'Thoughtful design'];
+
+function TextAnimationDemo({ effect }: { effect: TextPreviewKey }) {
+  const reducedMotion = useReducedMotion();
+  return (
+    <div className="flex min-h-[200px] items-center justify-center rounded-xl bg-slate-900 px-6 text-center text-2xl font-semibold text-white">
+      {reducedMotion ? 'Creative ideas in motion' : effect === 'typingAnimation' ? (
+        <TypingAnimation words={TYPING_PREVIEW_WORDS} />
+      ) : (
+        <AnimatedText text="Creative ideas in motion" textStyles={{ animationType: effect, animationShimmerColor: '#60a5fa', ...((effect === 'rotatingText' || effect === 'morphingText' || effect === 'letterMorph') ? { animationWords: ['Creative ideas', 'Thoughtful design'] } : {}) }} />
+      )}
+    </div>
+  );
+}
+
+function HyperspeedDemo() { const supported = useWebgl2(); const reduced = useReducedMotion(); return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950">{supported && !reduced ? <Hyperspeed /> : <span className="p-4 text-sm text-white">The animated preview requires WebGL2 and motion to be enabled.</span>}</div>; }
+function HoverVideoDemo() {
+  const video = usePortfolioStore(state => state.portfolio.sections.flatMap(section => section.type === 'hero' ? section.galleryVideos || [] : []).find(item => item.type === 'uploaded' && !!safeEmbedUrl(item.url)));
+  return video ? <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-900"><HoverVideoPlayer videoSrc={safeEmbedUrl(video.url)} muted enableControls className="h-full w-full" /></div> : <div className="rounded-xl bg-slate-100 p-6 text-sm text-slate-700">Add an uploaded video to the Hero gallery to preview hover playback.</div>;
+}
+export function EffectDemo({ effect }: { effect: EffectKey }) {
+  if (effect === 'vortex') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950 text-white" style={{ '--brand-from': '#896abd', '--brand-via': '#a855f7', '--brand-to': '#cbb4f5' } as React.CSSProperties}><Vortex /></div>;
+  if (effect === 'wavyBackground') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950 text-white" style={{ '--brand-from': '#896abd', '--brand-via': '#a855f7', '--brand-to': '#cbb4f5' } as React.CSSProperties}><WavyBackground /></div>;
+  if (effect === 'noiseBackground') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950 text-white" style={{ '--brand-from': '#896abd', '--brand-via': '#a855f7', '--brand-to': '#cbb4f5' } as React.CSSProperties}><NoiseBackground className="h-full w-full" pauseOnHover={false} /></div>;
+  if (effect === 'hoverVideoPlayer') return <HoverVideoDemo />;
+  if (effect === 'haloInput') return <div className="space-y-4 rounded-xl bg-slate-100 p-6"><HaloInput aria-label="Display name" placeholder="Display name" /><HaloTextarea aria-label="Notes" placeholder="Notes" /></div>;
+  if (effect === 'hyperspeed') return <HyperspeedDemo />;
+  if (effect === 'galaxy') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><Galaxy /></div>;
+  if (effect === 'particles') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><HeroParticles theme={{}} light={false} /></div>;
+  if (effect === 'aurora') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><HeroAurora theme={{}} light={false} /></div>;
+  if (effect === 'lightRays') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><LightRays /></div>;
+  if (effect === 'sideRays') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><SideRays /></div>;
+  if (effect === 'antigravity') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><HeroAntigravity theme={{}} light={false} /></div>;
+  if (effect === 'silk') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><Silk color="#896abd" /></div>;
+  if (effect === 'ghostFibers') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><GhostFibers glowColor="#8b5cf6" /></div>;
+  if (effect === 'neonGlyphs') return <div className="relative h-56 overflow-hidden rounded-xl bg-slate-950"><HeroNeonGlyphs theme={{}} light={false} /></div>;
+  if (effect === 'paperCrumple') return <div className="rounded-xl bg-slate-900 p-6"><PaperCrumpleText text="Creative ideas" fallback={<span>Creative ideas</span>} /></div>;
+  if (effect === 'bounceCards') return <div className="flex justify-center overflow-hidden rounded-xl bg-slate-900"><BounceCards images={['/templates/se-1.svg', '/templates/se-2.svg', '/templates/se-3.svg']} containerWidth={300} containerHeight={220} cardSize={125} spread={65} animationDelay={0} /></div>;
+  if (effect === 'decayCard') return <div className="flex justify-center rounded-xl bg-slate-900 p-6"><DecayCard image="/templates/se-3.svg" width={200} height={220} scope="card" travel={0} tilt={0} radius={12} /></div>;
+  if (effect === 'borderGlow') return <div className="rounded-xl bg-slate-900 p-8"><BorderGlow><div style={{ padding: 28, color: 'white' }}><strong>Creative work</strong><p>Move your pointer near the edge.</p></div></BorderGlow></div>;
+  if (effect === 'modelBackground') return <div className="h-56 rounded-xl bg-slate-900"><ModelBackground demo /></div>;
+  if (effect === 'folder') return <div className="flex min-h-64 justify-center rounded-xl bg-slate-900 p-12"><Folder label="Projects" items={[{title:'Design'}, {title:'Photography'}, {title:'Portfolio'}]} intro={false} /></div>;
+  if (effect === 'staggeredMenu') return <div className="relative h-72 overflow-hidden rounded-xl bg-slate-800"><StaggeredMenu items={[{label:'Projects',link:'#'},{label:'About',link:'#'},{label:'Contact',link:'#'}]} logoUrl="" displaySocials={false} /></div>;
+  if (effect === 'chromaGrid') return <ChromaGrid columns={2} minCardWidth={100} items={['/templates/se-1.svg','/templates/se-2.svg','/templates/se-3.svg','/templates/se-4.svg'].map((image, i) => ({ image, title: 'Photo ' + (i + 1), accent: '#aeeed3' }))} />;
+  if (effect === 'glassSurface') return <div className="rounded-xl p-8" style={{ background: 'linear-gradient(135deg, #3b82f6, #a855f7, #f59e0b)' }}><GlassSurface width="100%" height={120} borderRadius={20} refraction={false} backgroundOpacity={0.15}><span className="p-5 text-white font-semibold">Your content on glass</span></GlassSurface></div>;
+  if (effect === 'masonry') return <Masonry items={['/templates/se-1.svg','/templates/se-2.svg','/templates/se-3.svg','/templates/se-4.svg'].map((img, i) => ({ id: String(i), img, width: 400, height: i % 2 ? 400 : 500, title: 'Photo ' + (i + 1) }))} columns={2} gap={8} revealOnScroll={false} draggable={false} lightbox={false} />;
+  if (effect === 'pillNav') return <div className="flex min-h-32 items-center justify-center rounded-xl bg-slate-900 p-4"><PillNav logo={<span>P</span>} items={[{ label: 'Home' }, { label: 'Projects' }, { label: 'About' }]} intro={false} /></div>;
+  if (effect === 'tiltedCards') return <div className="flex justify-center rounded-xl bg-slate-900 p-6"><TiltedCard imageSrc="/templates/se-3.svg" altText="Gallery photo" captionText="Move your pointer" containerWidth="200px" containerHeight="180px" imageWidth="200px" imageHeight="180px" intro={false} gyroscope={false} /></div>;
+  if (effect === 'cardNav') return <div style={{minHeight: 240}}><CardNav logo={<span>Portfolio</span>} defaultOpen intro={false} items={[{ label: 'Projects', links: [{label: 'View projects'}] }, {label: 'About', links: [{label: 'Learn more'}]}]} /></div>;
+  if (effect === 'magicBento') return <MagicBento items={[{ title: 'Creative work', description: 'Move your pointer over this card.' }, { title: 'Projects', description: 'Your content appears here.' }]} columns={2} rowHeight={150} intro={false} />;
+  const photos = ['/templates/se-1.svg', '/templates/se-2.svg', '/templates/se-3.svg', '/templates/se-4.svg'];
+  const items = photos.map((image, i) => ({ image, src: image, alt: 'Photo ' + (i + 1), title: 'Photo ' + (i + 1), label: 'Photo ' + (i + 1), caption: 'Photo ' + (i + 1) }));
+  if (effect === 'photoStack') return <div style={{height: 260, display:'flex', justifyContent:'center', padding:20}}><div style={{width:180, height:180}}><Stack sendToBackOnClick cards={photos.map(src => <img key={src} src={src} alt="Gallery example" />)} /></div></div>;
+  if (effect === 'holoCard') return <div className="flex justify-center"><HoloCard image={photos[0]} alt="Gallery photo" width={160} /></div>;
+  if (effect === 'morphSlider') return <div style={{height: 240, position:'relative'}}><MorphSlider items={items} autoplay /></div>;
+  if (effect === 'driftWall') return <div style={{height: 240, position:'relative', overflow:'hidden'}}><DriftWall items={items} /></div>;
+  if (effect === 'accordionGallery') return <AccordionGallery items={items} height={240} />;
+  if (effect === 'circularCarousel') return <div style={{height:240}}><CircularCarousel items={items} /></div>;
+  if (effect === 'flexCarousel') return <div style={{height:240}}><FlexCarousel items={items} /></div>;
+  if (effect === 'depthCarousel') return <div style={{height:240}}><DepthCarousel items={items} /></div>;
+  if (effect === 'scrollStack') return <div style={{height:240}}><ScrollStack>{photos.map((src, i) => <ScrollStackItem key={src}><img src={src} alt={'Photo ' + (i + 1)} style={{width:'100%', height:'100%', objectFit:'cover'}} /></ScrollStackItem>)}</ScrollStack></div>;
+  if (effect === 'splashCursor') return <div className="relative h-[220px] overflow-hidden rounded-xl bg-slate-900"><SplashCursor contained quality="low" /><span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-white">Move your pointer here</span></div>;
+  if (effect === 'shapeBlur') return <div className="h-[200px] overflow-hidden rounded-xl bg-slate-900"><ShapeBlur shape="star" color="#c4b5fd" /></div>;
+  if (effect === 'pixelTransition') return <div className="mx-auto w-64"><PixelTransition firstContent={<img src="/templates/se-3.svg" alt="Gallery example" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />} secondContent={<div className="flex h-full items-center justify-center bg-indigo-700 text-white">Alternate photo</div>} aspectRatio="16 / 10" /></div>;
+  if (effect === 'logoLoop') return <div className="rounded-xl bg-slate-900 p-8 text-white"><LogoLoop logos={['Studio', 'Design', 'Creative', 'Portfolio'].map(title => ({ node: <span>{title}</span>, title }))} speed={70} logoHeight={24} /></div>;
+  if (effect === 'animatedContent') return <div className="overflow-hidden rounded-xl bg-slate-900 p-8 text-white"><AnimatedContent trigger="mount" stagger={0.12}><h3 className="text-xl font-semibold">Creative ideas</h3><p className="mt-3 text-sm">Content moves into view.</p></AnimatedContent></div>;
+  if (effect === 'crystalizedBall' || effect === 'ditherVeil' || effect === 'glowCursor') return <div className="relative h-[220px] overflow-hidden rounded-xl bg-slate-900"><VisualEffect effect={effect} src="/templates/se-3.svg" />{effect === 'glowCursor' && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-white">Move your pointer here</span>}</div>;
+  if (effect === 'maskedHeading') return <div className="flex h-[200px] items-center rounded-xl bg-slate-900 px-4"><MaskedHeading text="Your story" src="/templates/se-3.svg" reveal="fade" trigger="mount" /></div>;
+  if (effect === 'particleText') return <div className="h-[240px] rounded-xl bg-slate-900 text-white"><ParticleText text="Your story" fontSize="clamp(32px, 8vw, 72px)" /></div>;
+  if (TEXT_PREVIEW_KEYS.includes(effect)) return <TextAnimationDemo effect={effect as TextPreviewKey} />;
+  if (effect === 'splashButton') return <SplashButtonDemo />;
+  if (effect === 'clickSpark') return <ClickSparkDemo />;
+  if (effect === 'gradualBlur') return <GradualBlurDemo />;
+  if (effect === 'targetCursor') return <TargetCursorDemo />;
+  if (effect === 'starBorder' || effect === 'specularButton') {
+    return (
+      <div className="flex h-[200px] items-center justify-center rounded-xl bg-slate-900">
+        {effect === 'starBorder' ? (
+          <StarBorder type="button" theme="dark" color="#c4b5fd" sparkle>Get in touch</StarBorder>
+        ) : (
+          <SpecularButton autoAnimate>Get in touch</SpecularButton>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="pb-demo" aria-hidden={effect !== 'swarmCursor' && effect !== 'ghostCursor'}>
       <style dangerouslySetInnerHTML={{ __html: DEMO_CSS }} />
+      {effect === 'lineSlideReveal' && (
+        <div className="pb-line-demo">
+          <span className="pb-line-mask"><span className="pb-line-text" style={{ '--line-delay': '0s' } as React.CSSProperties}>Ideas come to life,</span></span>
+          <span className="pb-line-mask"><span className="pb-line-text" style={{ '--line-delay': '0.2s' } as React.CSSProperties}>one line at a time.</span></span>
+        </div>
+      )}
       {effect === 'mouseColorShift' && (
         <>
           <div className="pb-tint" />
           <div className="pb-cursor pb-cursor-sweep" />
           <span className="absolute left-3 top-3 text-xs font-semibold text-white/90">Start</span>
           <span className="absolute right-3 top-3 text-xs font-semibold text-white/90">End</span>
-        </>
-      )}
-      {effect === 'colorRibbon' && (
-        <>
-          <div className="pb-ribbon" />
-          <div className="pb-cursor pb-ribbon-cursor" />
         </>
       )}
       {effect === 'rippleDistortion' && (
@@ -509,12 +852,6 @@ export function EffectDemo({ effect }: { effect: EffectKey }) {
           <span className="pb-em-text">Squish</span>
           <div className="pb-cursor pb-cursor-sweep" />
         </>
-      )}
-      {effect === 'splashButton' && (
-        <div className="pb-splash-btn">
-          Click Me!
-          <span className="pb-ripple" />
-        </div>
       )}
       {effect === 'buttonPress' && <div className="pb-press-btn">Get in touch</div>}
       {effect === 'doubleTapHeart' && (
@@ -549,9 +886,19 @@ export function EffectDemo({ effect }: { effect: EffectKey }) {
         </div>
       )}
       {effect === 'swarmCursor' && (
-        <div className="pb-sw-wrap">
-          <div className="pb-sw-cloud" />
-          <div className="pb-cursor" style={{ left: 0, top: '50%' }} />
+        <div className="absolute inset-0 bg-slate-950">
+          <SwarmCursor targets="" />
+          <span className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-white/70">
+            Move your pointer and click to try it
+          </span>
+        </div>
+      )}
+      {effect === 'ghostCursor' && (
+        <div className="absolute inset-0 bg-slate-950">
+          <GhostCursor intro={false} />
+          <span className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-white/70">
+            Move your pointer and click to try it
+          </span>
         </div>
       )}
       {effect === 'halftoneReveal' && (
@@ -688,13 +1035,6 @@ export function EffectDemo({ effect }: { effect: EffectKey }) {
           <div className="pb-cf-card pb-cf-c" style={{ background: 'linear-gradient(135deg,#60a5fa,#1e3a8a)' }} />
         </div>
       )}
-      {effect === 'tiltedCards' && (
-        <div className="pb-tlt">
-          <div className="pb-tlt-card" style={{ background: 'linear-gradient(135deg,#60a5fa,#1e3a8a)' }} />
-          <div className="pb-tlt-card" style={{ background: 'linear-gradient(135deg,#f9a8d4,#7c3aed)' }} />
-          <div className="pb-tlt-card" style={{ background: 'linear-gradient(135deg,#6ee7b7,#065f46)' }} />
-        </div>
-      )}
       {effect === 'flyingPosters' && (
         <div className="pb-fp">
           <div className="pb-fp-col pb-fp-up">
@@ -738,13 +1078,6 @@ export function EffectDemo({ effect }: { effect: EffectKey }) {
           </div>
         </div>
       )}
-      {effect === 'bounceCards' && (
-        <div className="pb-bc">
-          <div className="pb-bc-fan">
-            <i className="pb-bc-a" /><i className="pb-bc-b" /><i className="pb-bc-c" />
-          </div>
-        </div>
-      )}
       {effect === 'flipCards' && (
         <div className="pb-fc">
           <div className="pb-fc-card">
@@ -775,14 +1108,6 @@ export function EffectDemo({ effect }: { effect: EffectKey }) {
           <i className="pb-ls-r pb-ls-4" />
         </div>
       )}
-      {effect === 'neonGlyphs' && (
-        <div className="pb-ng">
-          <i className="pb-ng-c pb-ng-1">A7K#Q0Z</i>
-          <i className="pb-ng-c pb-ng-2">4XW9$F2</i>
-          <i className="pb-ng-c pb-ng-3">R*5JN1+</i>
-          <i className="pb-ng-c pb-ng-4">0G?Y8V</i>
-        </div>
-      )}
       {effect === 'holoMosaic' && (
         <div className="pb-hm">
           <i /><i /><i /><i /><i /><i /><i /><i /><i />
@@ -811,12 +1136,16 @@ export function EffectDemo({ effect }: { effect: EffectKey }) {
           <span className="pb-as-plus pb-as-p2">+</span>
         </div>
       )}
-      {effect === 'silk' && (
-        <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(125deg, #251736 0%, #684b89 12%, #d2b9e6 18%, #4d356b 25%, #251736 33%)' }} />
-      )}
-      {effect === 'paperCrumple' && (
-        <div className="pb-pc">
-          <div className="pb-pc-sheet" />
+      {effect === 'lightning' && (
+          <div className="pb-ln">
+            <i />
+            <i />
+            <b />
+          </div>
+        )}
+        {effect === 'lightfall' && (
+        <div className="pb-lf">
+          <i /><i /><i /><i /><i />
         </div>
       )}
       {effect === 'lanyard' && (
@@ -898,7 +1227,7 @@ export function EffectPreviewButton({ effect }: { effect: EffectKey }) {
             <DialogDescription>{info.description}</DialogDescription>
           </DialogHeader>
           <EffectDemo effect={effect} />
-          <p className="text-xs text-gray-500">A simplified loop. Turn the effect on to see it on your page.</p>
+          <p className="text-xs text-gray-500">{TEXT_PREVIEW_KEYS.includes(effect) ? 'This example uses the default animation settings. Close and reopen the preview to replay it.' : effect === 'hoverVideoPlayer' ? 'Hover over the video or tap it on a touchscreen.' : effect === 'haloInput' ? 'Focus and type in either field to try the effect.' : effect === 'splashButton' ? 'Click or tap the button to try the splash. This example does not open a link.' : effect === 'clickSpark' ? 'Click, tap, or press Enter or Space to try the default spark settings.' : effect === 'gradualBlur' ? 'Scroll inside the example to see the default blur fade at the bottom edge.' : effect === 'ghostCursor' ? 'This interactive example uses the default Ghost Cursor settings.' : effect === 'targetCursor' ? 'Try the reticle with a mouse or trackpad. This example uses the default settings.' : effect === 'swarmCursor' ? 'This interactive example uses the default swarm settings.' : effect === 'starBorder' || effect === 'specularButton' ? 'Try hovering or pressing the button. Turn the effect on to use your own settings.' : 'A simplified loop. Turn the effect on to see it on your page.'}</p>
         </DialogContent>
       </Dialog>
     </>

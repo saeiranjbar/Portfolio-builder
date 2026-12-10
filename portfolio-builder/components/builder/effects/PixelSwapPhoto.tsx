@@ -3,7 +3,11 @@
 import React from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import HoloCard from '@/components/core/HoloCard';
 import PixelSwap from '@/components/core/PixelSwap';
+import PixelTransition from '@/components/core/PixelTransition';
+import ShapeBlur from '@/components/core/ShapeBlur';
+import { usePortfolioStore } from '@/lib/store';
 import type { PixelSwapAutoStyle, PixelSwapEffect } from '@/lib/types';
 
 // CSS filter burned into the alternate layer when a photo has no dedicated
@@ -24,6 +28,7 @@ interface PixelSwapPhotoProps {
   // Null/undefined when the effect (or this target) is off — the photo then
   // renders exactly as before.
   effect: PixelSwapEffect | null | undefined;
+  gallery?: boolean;
   firstSrc: string;
   // Optional dedicated alternate photo; without it the autoStyle filter of the
   // first photo is used as the second content.
@@ -43,6 +48,7 @@ interface PixelSwapPhotoProps {
 // so gallery tiles don't open the lightbox at the same time as swapping.
 export function PixelSwapPhoto({
   effect,
+  gallery = false,
   firstSrc,
   swapSrc,
   alt,
@@ -51,10 +57,13 @@ export function PixelSwapPhoto({
   rootStyle,
   children,
 }: PixelSwapPhotoProps) {
+  const holo = usePortfolioStore(state => gallery && state.portfolio.effects?.holoCard?.gallery ? state.portfolio.effects.holoCard : undefined);
+  const shapeBlur = usePortfolioStore(state => gallery ? state.portfolio.effects?.shapeBlur : undefined);
+  const transition = usePortfolioStore(state => gallery ? state.portfolio.effects?.pixelTransition : undefined);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [measured, setMeasured] = useState<string | null>(null);
 
-  const swapable = !!effect && !!firstSrc && (!!swapSrc || effect.autoStyle !== 'off');
+  const swapable = !!firstSrc && (!!transition?.enabled || (!!effect && (!!swapSrc || effect.autoStyle !== 'off')));
 
   useLayoutEffect(() => {
     if (!swapable || aspectRatio) return undefined;
@@ -75,7 +84,9 @@ export function PixelSwapPhoto({
     };
   }, [swapable, aspectRatio, firstSrc]);
 
-  if (!swapable) return <>{children}</>;
+  const frame = (content: ReactNode) => shapeBlur?.enabled ? <div style={{ position: 'relative' }}>{content}<div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}><ShapeBlur shape={shapeBlur.shape} color={shapeBlur.color} size={0.9} /></div></div> : content;
+  if (holo?.enabled && firstSrc) return <>{frame(<HoloCard image={firstSrc} alt={alt} preset={holo.preset} foilColor={holo.foilColor} intensity={holo.intensity} style={{ width: '100%' }} />)}</>;
+  if (!swapable) return <>{frame(children)}</>;
 
   const second = (
     <img
@@ -89,13 +100,13 @@ export function PixelSwapPhoto({
         height: '100%',
         objectFit: 'cover',
         display: 'block',
-        ...(swapSrc ? {} : { filter: pixelSwapAutoFilter(effect!.autoStyle) }),
+        ...(swapSrc ? {} : { filter: pixelSwapAutoFilter(effect?.autoStyle || 'grayscale') }),
       }}
     />
   );
 
-  const clickTrigger = effect!.trigger === 'click';
-  const swap = (
+  const clickTrigger = (transition?.enabled ? transition.trigger : effect?.trigger) === 'click';
+  const swap = transition?.enabled ? <PixelTransition firstContent={children} secondContent={second} pixelColor={transition.color} trigger={transition.trigger} aspectRatio={aspectRatio || measured || '16 / 10'} className={rootClassName} style={rootStyle} /> : (
     <PixelSwap
       firstContent={children}
       secondContent={second}
@@ -123,7 +134,7 @@ export function PixelSwapPhoto({
       style={{ display: 'contents' }}
       onClick={clickTrigger ? (event) => event.stopPropagation() : undefined}
     >
-      {swap}
+      {frame(swap)}
     </div>
   );
 }

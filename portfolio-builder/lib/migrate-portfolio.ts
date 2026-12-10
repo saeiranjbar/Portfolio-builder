@@ -22,6 +22,7 @@ export function portfolioToSiteData(portfolio: PortfolioData): SiteData {
       customCSS: portfolio.customCSS || undefined,
       layoutMode: portfolio.layoutMode,
       simpleLayout: portfolio.simpleLayout,
+      effects: portfolio.effects,
     },
     seo: {
       title: portfolio.metadata.title,
@@ -57,6 +58,7 @@ export function siteSettingsToPortfolioFields(
     customCSS: settings.customCSS ?? '',
     layoutMode: settings.layoutMode ?? 'flexible',
     simpleLayout: settings.simpleLayout,
+    effects: settings.effects as PortfolioData['effects'],
     metadata: {
       title: seo.title,
       description: seo.description,

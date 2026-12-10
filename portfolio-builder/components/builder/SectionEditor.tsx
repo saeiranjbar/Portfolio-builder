@@ -114,7 +114,7 @@ export function SectionEditor() {
             {/* Accordion Header */}
             <div className={cn(
               'flex items-center border-l-2 transition-colors',
-              isExpanded ? 'border-blue-500 bg-blue-100' : 'border-transparent bg-gray-100 hover:bg-gray-200'
+              isExpanded ? 'border-indigo-500 bg-indigo-200' : 'border-transparent bg-indigo-100 hover:bg-indigo-200'
             )}>
               <button
                 onClick={() => selectSection(isExpanded ? null : section.id)}
@@ -127,7 +127,7 @@ export function SectionEditor() {
                 )}
                 <span className={cn(
                   'text-sm font-medium capitalize flex-1 truncate',
-                  isExpanded ? 'text-blue-700' : 'text-gray-700'
+                  isExpanded ? 'text-indigo-800' : 'text-gray-700'
                 )}>
                   {getSectionLabel(section)}
                 </span>

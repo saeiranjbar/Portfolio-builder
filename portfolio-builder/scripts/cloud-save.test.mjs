@@ -340,3 +340,16 @@ test('delete failures report signed-out and generic cases without exposing detai
     assert.equal(error.status, status);
   }
 });
+
+test('interactive effects survive site save and reload and unrelated effect edits', () => {
+  const { store } = setup();
+  store.getState().updateEffects({ animatedContent: { enabled: true, distance: 60, duration: 0.8, direction: 'vertical' } });
+  store.getState().updateEffects({ shapeBlur: { enabled: true, color: '#123456', shape: 'circle' } });
+  const saved = store.getState().getSiteData();
+  assert.equal(saved.settings.effects.animatedContent.enabled, true);
+  assert.equal(saved.settings.effects.shapeBlur.color, '#123456');
+  store.getState().createBlankFlexibleSite();
+  store.getState().loadSiteData(saved);
+  assert.equal(store.getState().portfolio.effects.animatedContent.distance, 60);
+  assert.equal(store.getState().portfolio.effects.shapeBlur.shape, 'circle');
+});

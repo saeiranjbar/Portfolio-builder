@@ -16,6 +16,9 @@
 }
 
 @theme inline {
+  --color-brand-from: var(--brand-from, #896abd);
+  --color-brand-via: var(--brand-via, #a855f7);
+  --color-brand-to: var(--brand-to, #cbb4f5);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

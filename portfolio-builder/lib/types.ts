@@ -39,7 +39,7 @@ export interface TextStyleSettings {
   letterSpacing?: string;
   maxWidth?: string;
   // Text animation effects
-  animationType?: 'none' | 'wordColorReveal' | 'charFadeReveal' | 'wordBlurReveal' | 'wordSlideReveal' | 'charFlipReveal' | 'lineSlideReveal' | 'charBlurPulse' | 'wordSpeedBlurReveal' | 'charRollReveal' | 'textScrambleReveal' | 'textShimmer' | 'textShimmerWave';
+  animationType?: 'none' | 'wordColorReveal' | 'charFadeReveal' | 'wordBlurReveal' | 'wordSlideReveal' | 'charFlipReveal' | 'lineSlideReveal' | 'charBlurPulse' | 'wordSpeedBlurReveal' | 'charRollReveal' | 'textScrambleReveal' | 'textShimmer' | 'textShimmerWave' | 'splitFlapText' | 'warpText' | 'strokeText' | 'foldText' | 'echoText' | 'fuzzyText' | 'trueFocus' | 'scrambledText' | 'rotatingText' | 'morphingText' | 'letterMorph';
   animationFromColor?: string;
   animationToColor?: string;
   animationDuration?: number; // seconds
@@ -47,6 +47,7 @@ export interface TextStyleSettings {
   animationDelay?: number; // seconds before the animation starts
   animationEase?: 'bounce' | 'smooth' | 'snappy'; // easing style for the roll reveal
   animationCharacterSet?: 'symbols' | 'binary' | 'blocks' | 'dots' | 'matrix'; // glyph pool for the scramble reveal
+  animationWords?: string[];
   animationShimmerColor?: string; // highlight color for the shimmer sweep (CSS color)
 }
 
@@ -410,6 +411,29 @@ export interface HeroSection {
   // (same layer slot; exclusive with the other hero backgrounds). Preview only; needs WebGPU.
   heroAeroShards?: boolean;
   heroSilk?: boolean;
+  // Optional effect: a tunnel of light streaks plunging from a glowing sky behind the hero
+  // (same layer slot; exclusive with the other hero backgrounds). Preview only; needs WebGL2.
+  heroLightfall?: boolean;
+  // Optional effect: a cursor-driven magnetic ring of orbiting particles behind the hero
+  // (same layer slot; exclusive with the other hero backgrounds). Preview only; needs WebGL2.
+  heroAntigravity?: boolean;
+  // Optional effect: curtains of aurora glow in the site palette drifting along the hero's
+  // top edge (same layer slot; exclusive with the other hero backgrounds). Preview only; needs WebGL2.
+  heroAurora?: boolean;
+  heroCrystalizedBall?: boolean;
+  heroGlowCursor?: boolean;
+  heroGlowCursorColor?: string;
+  ditherVeilBackground?: { enabled: boolean; src: string };
+  maskedHeadingBackground?: { enabled: boolean; text: string; src: string; mediaType: 'image' | 'video' };
+  particleTextBackground?: { enabled: boolean; text: string };
+  // Optional effect: a rotating 3D cloud of twinkling palette particles joined by
+  // constellation lines behind the hero (same layer slot; exclusive with the other hero
+  // backgrounds). Preview only; needs WebGL2.
+  heroParticles?: boolean;
+  // Optional effect: jagged lightning bolts in the site accent crawl and flicker down
+  // behind the hero, bending toward the cursor and striking where clicked (same layer slot;
+  // exclusive with the other hero backgrounds). Preview only; needs WebGL2.
+  heroLightning?: boolean;
   // Individual element positions (percentage based)
   avatarPosition: ElementPosition;
   namePosition: ElementPosition;
@@ -1245,9 +1269,9 @@ export const DEFAULT_RIPPLE_DISTORTION: RippleDistortionEffect = {
   strength: 20,
   swirl: 1,
   rings: 4,
-  grayscale: true,
+  grayscale: false,
   tint: '#a855f7',
-  tintAmount: 10,
+  tintAmount: 0,
   trigger: 'hover',
   quality: 'low',
 };
@@ -1684,6 +1708,7 @@ export const DEFAULT_CLICK_SPARK: ClickSparkEffect = {
 // --- Light Orb (React Bits Strands) — glassy orb of woven light ---
 export interface StrandsEffect {
   enabled: boolean;
+  scope?: 'page' | 'section';
   /** Rendered size of the orb, in px (fixed, centered overlay). */
   size: number;
   /** Strands inside the bulge of light, 1–3. */
@@ -1714,6 +1739,7 @@ export interface StrandsEffect {
 
 export const DEFAULT_STRANDS: StrandsEffect = {
   enabled: false,
+  scope: 'page',
   size: 420,
   count: 3,
   speed: 1,
@@ -1990,7 +2016,7 @@ export const DEFAULT_BLOB_CURSOR: BlobCursorEffect = {
 // the pressed point. Canvas 2D only — no WebGL needed. Verbatim
 // vendoring of the upstream component (components/core/StarBorder.jsx);
 // the portfolio-level wrapper renders it as a fixed anchor like the
-// Splash CTA Button (its sibling floating CTA).
+// Floating CTA effect.
 export type StarBorderHover = 'lap' | 'brighten' | 'reveal' | 'none';
 export type StarBorderDirection = 'clockwise' | 'counterclockwise';
 export type StarBorderPosition = 'bottom-center' | 'bottom-right' | 'bottom-left';
@@ -2123,6 +2149,7 @@ export type HoloPreset =
 export type HoloCardPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 export interface HoloCardEffect {
+  gallery?: boolean;
   enabled: boolean;
   imageSrc: string;
   backImage: string;
@@ -2683,7 +2710,80 @@ export const DEFAULT_ELECTRIC_BORDER: ElectricBorderEffect = {
   cursorRadius: 90,
 };
 
+export interface AnimatedContentEffect {
+  enabled: boolean;
+  distance: number;
+  duration: number;
+  direction: 'vertical' | 'horizontal';
+}
+export const DEFAULT_ANIMATED_CONTENT: AnimatedContentEffect = { enabled: false, distance: 100, duration: 0.8, direction: 'vertical' };
+
+export interface PixelTransitionEffect { enabled: boolean; color: string; trigger: 'hover' | 'click'; }
+export const DEFAULT_PIXEL_TRANSITION: PixelTransitionEffect = { enabled: false, color: '#ffffff', trigger: 'hover' };
+export interface ElectricTextEffect { enabled: boolean; color: string; fields: ('name' | 'title' | 'subtitle' | 'bio')[]; }
+export const DEFAULT_ELECTRIC_TEXT: ElectricTextEffect = { enabled: false, color: '#7df9ff', fields: ['name'] };
+export interface LogoLoopEffect { enabled: boolean; speed: number; direction: 'left' | 'right'; }
+export const DEFAULT_LOGO_LOOP: LogoLoopEffect = { enabled: false, speed: 100, direction: 'left' };
+
+export interface ShapeBlurEffect { enabled: boolean; color: string; shape: 'rect' | 'circle' | 'polygon' | 'star'; }
+export const DEFAULT_SHAPE_BLUR: ShapeBlurEffect = { enabled: false, color: '#ffffff', shape: 'rect' };
+
+export interface MorphSliderEffect { enabled: boolean; transition: 'melt' | 'ripple' | 'shear' | 'swirl'; autoplay: boolean; }
+export const DEFAULT_MORPH_SLIDER: MorphSliderEffect = { enabled: false, transition: 'melt', autoplay: true };
+export interface DriftWallEffect { enabled: boolean; speed: number; }
+export const DEFAULT_DRIFT_WALL: DriftWallEffect = { enabled: false, speed: 42 };
+
+export interface MagicBentoEffect { enabled: boolean; glowColor: string; }
+export const DEFAULT_MAGIC_BENTO: MagicBentoEffect = { enabled: false, glowColor: '#aeeed3' };
+
+export interface CardNavEffect { enabled: boolean; cardEffect: 'rise' | 'unfold' | 'fade'; }
+export const DEFAULT_CARD_NAV: CardNavEffect = { enabled: false, cardEffect: 'rise' };
+export interface PhotoStackEffect { enabled: boolean; layout: 'fan' | 'cascade' | 'deck' | 'pile'; }
+export const DEFAULT_PHOTO_STACK: PhotoStackEffect = { enabled: false, layout: 'fan' };
+export interface PillNavEffect {
+  enabled: boolean;
+  layout: 'split' | 'joined';
+  hoverEffect: 'fill' | 'glide' | 'none';
+}
+export const DEFAULT_PILL_NAV: PillNavEffect = { enabled: false, layout: 'split', hoverEffect: 'fill' };
+export interface MasonryEffect { enabled: boolean; hoverEffect: 'zoom' | 'lift' | 'tilt' | 'none'; captions: 'hover' | 'always' | 'none'; }
+export const DEFAULT_MASONRY: MasonryEffect = { enabled: false, hoverEffect: 'zoom', captions: 'hover' };
+export interface GlassSurfaceEffect { enabled: boolean; backgroundOpacity: number; }
+export const DEFAULT_GLASS_SURFACE: GlassSurfaceEffect = { enabled: false, backgroundOpacity: 0.12 };
+export interface ChromaGridEffect { enabled: boolean; reveal: 'spotlight' | 'card'; accentColor: string; }
+export const DEFAULT_CHROMA_GRID: ChromaGridEffect = { enabled: false, reveal: 'spotlight', accentColor: '#aeeed3' };
+export interface FolderEffect { enabled: boolean; color: string; mode: 'flap' | 'book'; }
+export const DEFAULT_FOLDER: FolderEffect = { enabled: false, color: '#3d8bff', mode: 'flap' };
+export interface StaggeredMenuEffect { enabled: boolean; position: 'left' | 'right'; }
+export const DEFAULT_STAGGERED_MENU: StaggeredMenuEffect = { enabled: false, position: 'right' };
+export interface ModelBackgroundEffect { enabled: boolean; url: string; autoRotate: boolean; }
+export const DEFAULT_MODEL_BACKGROUND: ModelBackgroundEffect = { enabled: false, url: '', autoRotate: true };
 export interface PortfolioEffects {
+  noiseBackground?: { enabled: boolean; speed: number; grain: number };
+  wavyBackground?: { enabled: boolean; speed: "slow" | "fast" };
+  vortex?: { enabled: boolean; speed: number };
+  hoverVideoPlayer?: { enabled: boolean };
+  haloInput?: { enabled: boolean };
+  hyperspeed?: { enabled: boolean; color: string };
+  galaxy?: { enabled: boolean; color: string };
+  lightRays?: { enabled: boolean; color: string; origin: 'top-center' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom-center' | 'bottom-left' | 'bottom-right' };
+  sideRays?: { enabled: boolean; color1: string; color2: string };
+  ghostFibers?: { enabled: boolean; color: string };
+  paperCrumpleText?: { enabled: boolean; fields: ('name' | 'title' | 'subtitle' | 'bio')[] };
+  decayCard?: { enabled: boolean };
+  borderGlow?: { enabled: boolean };
+  modelBackground?: ModelBackgroundEffect;
+  folder?: FolderEffect;
+  staggeredMenu?: StaggeredMenuEffect;
+  chromaGrid?: ChromaGridEffect;
+  masonry?: MasonryEffect;
+  glassSurface?: GlassSurfaceEffect;
+  pillNav?: PillNavEffect;
+  cardNav?: CardNavEffect;
+  photoStack?: PhotoStackEffect;
+  magicBento?: MagicBentoEffect;
+  morphSlider?: MorphSliderEffect;
+  driftWall?: DriftWallEffect;
   mouseColorShift: MouseColorShiftEffect;
   splashButton: SplashButtonEffect;
   colorRibbon: ColorRibbonEffect;
@@ -2698,6 +2798,11 @@ export interface PortfolioEffects {
   pixelSwap?: PixelSwapEffect;
   cursorGrid?: CursorGridEffect;
   fadeContent?: FadeContentEffect;
+  animatedContent?: AnimatedContentEffect;
+  pixelTransition?: PixelTransitionEffect;
+  electricText?: ElectricTextEffect;
+  logoLoop?: LogoLoopEffect;
+  shapeBlur?: ShapeBlurEffect;
   electricBorder?: ElectricBorderEffect;
   orbitImages?: OrbitImagesEffect;
   targetCursor?: TargetCursorEffect;

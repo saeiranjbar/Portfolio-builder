@@ -4,14 +4,12 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Wand2, LayoutGrid, Sparkles, LayoutTemplate } from 'lucide-react';
 import { MagneticButton } from './effects/MagneticButton';
-import { AtmosphereBackdrop } from './effects/AtmosphereBackdrop';
 import { SpotlightCard } from './effects/SpotlightCard';
 import { AccountControls } from '@/components/AccountControls';
 import { SavedWebsites } from './SavedWebsites';
 import LogoLoop from '@/components/core/LogoLoop';
 import type { LogoItem } from '@/components/core/LogoLoop';
 import TargetCursor from '@/components/core/TargetCursor';
-import FluidGlass from '@/components/core/FluidGlass';
 import PixelCard from '@/components/core/PixelCard';
 import { SiReact, SiNextdotjs, SiTypescript, SiTailwindcss } from 'react-icons/si';
 
@@ -93,34 +91,14 @@ export function WelcomeScreen({ onChooseAI, onChooseManual, onChooseTemplate, on
   React.useEffect(() => setHydrated(true), []);
   const reduceMotion = hydrated && prefersReducedMotion;
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 pt-20 pb-8 overflow-hidden relative bg-slate-950">
+    <div className="min-h-screen flex items-center justify-center px-4 pt-20 pb-8 overflow-hidden relative bg-gradient-to-br from-slate-950 via-purple-950 to-slate-950">
       <nav aria-label="Account" className="absolute right-4 top-4 z-20">
         <AccountControls dark />
       </nav>
-      {/* Atmospheric background */}
-      <AtmosphereBackdrop />
-
-      {/* Reticle cursor that locks onto the option cards (React Bits TargetCursor). Hidden on touch devices by the component. */}
+      {/* Reticle cursor that locks onto the option cards. */}
       <TargetCursor spinDuration={2} parallaxOn hideDefaultCursor cursorColorOnTarget="#a78bfa" />
 
-      {/* Floating 3D shapes */}
       {!reduceMotion && <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        {/* Liquid-glass lens bending an ambient video (React Bits FluidGlass) */}
-        <div className="absolute inset-0">
-          <FluidGlass
-            src="/vid1.mp4"
-            fit="cover"
-            text=""
-            shape="lens"
-            size={280}
-            interaction="follow"
-            morphOnClick={false}
-            smoothness={0.65}
-            style={{ opacity: 0.45 }}
-          />
-        </div>
-        <div className="absolute inset-0 bg-slate-950/40" />
-
         {/* Floating cube */}
         <motion.div
           className="absolute top-[15%] left-[10%]"

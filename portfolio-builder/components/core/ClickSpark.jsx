@@ -64,10 +64,10 @@ const ClickSpark = forwardRef(
   (
     {
       sparkColor = '#fff',
-      sparkSize = 14,
+      sparkSize = 24.5,
       sparkRadius = 30,
       sparkCount = 8,
-      sparkWidth = 2,
+      sparkWidth = 3.5,
       duration = 500,
       easing = 'ease-out',
       extraScale = 1,

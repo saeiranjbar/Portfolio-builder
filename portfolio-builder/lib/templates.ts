@@ -1700,12 +1700,12 @@ export const templates: Template[] = [
     name: 'Photographer',
     description: 'Dark, full-bleed gallery layout for photographers and visual artists',
     preview: '/templates/photographer.png',
-    // Transparent navbar over a full-bleed hero, warm glow that follows the cursor, gold ribbon.
+    // Transparent navbar over a full-bleed hero, warm glow that follows the cursor.
     navbar: { variant: 'floating', style: 'transparent', transparentOnTop: true, sticky: true, ctaButtonText: 'Book a Shoot', ctaButtonLink: '#contact' },
     effects: {
       mouseColorShift: { enabled: true, startColor: '#e8c547', endColor: '#2a2a2e', intensity: 12 },
       splashButton: { enabled: false, text: '', link: '', color: '#e8c547', position: 'bottom-right' },
-      colorRibbon: { enabled: true, color: '#c9a227', intensity: 60 },
+      colorRibbon: { enabled: false, color: '#c9a227', intensity: 60 },
     },
     theme: {
       id: 'photographer',
@@ -1824,11 +1824,11 @@ export const templates: Template[] = [
     name: 'Architecture Studio',
     description: 'Bold grid and clean type for architects and product or industrial designers',
     preview: '/templates/architecture-studio.png',
-    // Solid sticky navbar with a CTA, orange splash button, no ribbon or cursor glow.
+    // Solid sticky navbar with a CTA and no cursor glow.
     navbar: { variant: 'bar', style: 'solid', transparentOnTop: false, sticky: true, ctaButtonText: 'Start a Project', ctaButtonLink: '#contact' },
     effects: {
       mouseColorShift: { enabled: false, startColor: '#ff4f1f', endColor: '#1f1f1f', intensity: 0 },
-      splashButton: { enabled: true, text: 'Start a project', link: '#contact', color: '#ff4f1f', position: 'bottom-right' },
+      splashButton: { enabled: false, text: 'Start a project', link: '#contact', color: '#ff4f1f', position: 'bottom-right' },
       colorRibbon: { enabled: false, color: '#ff4f1f', intensity: 0 },
     },
     theme: {
@@ -1943,12 +1943,12 @@ export const templates: Template[] = [
     name: 'Writer',
     description: 'Quiet serif layout for writers, essayists and journalists',
     preview: '/templates/writer.png',
-    // Plain solid navbar with no CTA, a thin accent ribbon, and no cursor or button effects.
+    // Plain solid navbar with no CTA, cursor or button effects.
     navbar: { variant: 'minimal', style: 'solid', transparentOnTop: false, sticky: false, showCTAButton: false },
     effects: {
       mouseColorShift: { enabled: false, startColor: '#b5651d', endColor: '#fbf8f3', intensity: 0 },
       splashButton: { enabled: false, text: '', link: '', color: '#b5651d', position: 'bottom-right' },
-      colorRibbon: { enabled: true, color: '#b5651d', intensity: 35 },
+      colorRibbon: { enabled: false, color: '#b5651d', intensity: 35 },
     },
     theme: {
       id: 'writer',
@@ -2278,12 +2278,12 @@ export const templates: Template[] = [
     name: 'Soft Collage',
     description: 'Warm gradient hero with pill buttons and a two-up square project grid',
     preview: '/templates/soft-collage.png',
-    // Floating pill navbar with a CTA, rounded everything, a soft warm ribbon.
+    // Floating pill navbar with a CTA and rounded styling.
     navbar: { variant: 'floating', style: 'transparent', transparentOnTop: true, sticky: true, ctaButtonText: 'Say Hello', ctaButtonLink: '#contact' },
     effects: {
       mouseColorShift: { enabled: false, startColor: '#f25c54', endColor: '#f7b267', intensity: 0 },
       splashButton: { enabled: false, text: '', link: '', color: '#f25c54', position: 'bottom-right' },
-      colorRibbon: { enabled: true, color: '#f7b267', intensity: 25 },
+      colorRibbon: { enabled: false, color: '#f7b267', intensity: 25 },
     },
     theme: {
       id: 'soft-collage',

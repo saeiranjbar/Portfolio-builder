@@ -186,12 +186,15 @@ export function generateHTML(portfolio: PortfolioData): string {
   const heroSection = portfolio.sections.find((s) => s.type === 'hero') as HeroSection | undefined;
   // A switching page background ("background reel") paints the page itself, so
   // the single background is skipped entirely and the body keeps a plain backdrop.
-  const isSequenceBackground = getPageBackgroundMode(heroSection) === 'sequence';
+  const colorShiftActive = !!portfolio.effects?.mouseColorShift?.enabled;
+  const isSequenceBackground = !colorShiftActive && getPageBackgroundMode(heroSection) === 'sequence';
   const pageBackgroundHTML = isSequenceBackground ? generatePageBackgroundHTML(heroSection) : '';
-  const silkHTML = !isSequenceBackground && heroSection?.heroSilk && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards
+  const silkHTML = !colorShiftActive && !isSequenceBackground && heroSection?.heroSilk && !heroSection.heroLineSpiral && !heroSection.heroNeonGlyphs && !heroSection.heroHoloMosaic && !heroSection.heroGradientAscii && !heroSection.heroFluxLines && !heroSection.heroAeroShards
     ? silkExportHTML(String(theme.colors.primary || '#7B7481'), String(theme.colors.background || '')) : ''; 
   let landingCSS = '';
-  if (isSequenceBackground) {
+  if (colorShiftActive) {
+    landingCSS = '';
+  } else if (isSequenceBackground) {
     landingCSS = 'background: #000;';
   } else if (heroSection?.backgroundType === 'gradient' || heroSection?.backgroundType === 'color') {
     landingCSS = `background: ${heroSection.backgroundValue};`;
@@ -200,7 +203,7 @@ export function generateHTML(portfolio: PortfolioData): string {
   } else if (heroSection?.backgroundType === 'video') {
     landingCSS = 'background: #000;';
   }
-  if (!isSequenceBackground && !portfolio.effects?.scrollExpand?.enabled && heroSection && (heroSection.backgroundType === 'image' || heroSection.backgroundType === 'video') && heroSection.backgroundOverlayOpacity) {
+  if (!colorShiftActive && !isSequenceBackground && !portfolio.effects?.scrollExpand?.enabled && heroSection && (heroSection.backgroundType === 'image' || heroSection.backgroundType === 'video') && heroSection.backgroundOverlayOpacity) {
     landingCSS += ` box-shadow: inset 0 0 0 100000px rgba(0,0,0,${heroSection.backgroundOverlayOpacity / 100});`;
   }
   // Scroll Expand takes over the hero image: the body keeps the plain theme
@@ -212,7 +215,7 @@ export function generateHTML(portfolio: PortfolioData): string {
     && heroSection?.backgroundType === 'image' && !!heroSection.backgroundValue
     && !isSequenceBackground && heroSection.backgroundScope !== 'section' && !heroSection.parallaxEnabled;
   if (scrollExpandOn) landingCSS = '';
-  const landingVideoHTML = !isSequenceBackground && heroSection?.backgroundType === 'video' && heroSection.backgroundValue
+  const landingVideoHTML = !colorShiftActive && !isSequenceBackground && heroSection?.backgroundType === 'video' && heroSection.backgroundValue
     ? `<div style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:0;"><video autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"><source src="${heroSection.backgroundValue}"></video></div>`
     : '';
   const landingBodyCSS = landingCSS + (landingVideoHTML ? ' position: relative;' : '');
@@ -295,7 +298,7 @@ ${effectsHTML}
 </html>`;
 }
 
-// Generate interactive effects (mouse color shift + splash button) as vanilla JS/HTML
+// Generate interactive effects as vanilla JS/HTML
 function generateEffects(portfolio: PortfolioData): string {
   const effects = portfolio.effects;
   if (!effects) return '';
@@ -307,7 +310,7 @@ function generateEffects(portfolio: PortfolioData): string {
     const { startColor, endColor, intensity } = effects.mouseColorShift;
     const opacity = Math.max(0, Math.min(100, intensity)) / 100;
     html += `
-<div id="mouse-color-shift-overlay" style="position:fixed;inset:0;pointer-events:none;z-index:150;mix-blend-mode:overlay;background-color:rgba(59,130,246,${opacity});transition:background-color 0.1s linear;"></div>
+<div id="mouse-color-shift-overlay" style="position:fixed;inset:0;pointer-events:none;z-index:0;background-color:rgba(59,130,246,${opacity});transition:background-color 0.1s linear;"></div>
 <script>
 (function(){
   var overlay=document.getElementById('mouse-color-shift-overlay');
@@ -333,35 +336,12 @@ function generateEffects(portfolio: PortfolioData): string {
 </script>`;
   }
 
-  // Color Ribbon effect
-  if (effects.colorRibbon?.enabled && !effects.mouseColorShift?.enabled) {
-    const { color, intensity } = effects.colorRibbon;
-    const opacity = Math.max(0, Math.min(100, intensity)) / 100;
-    html += `
-<div id="color-ribbon" style="position:absolute;top:0;left:0;height:100%;width:50%;background-color:${color};opacity:${opacity};pointer-events:none;z-index:4;"></div>
-<script>
-(function(){
-  var ribbon=document.getElementById('color-ribbon');
-  if(!ribbon)return;
-  var targetX=50,currentX=50;
-  function handleMove(e){targetX=(e.clientX/window.innerWidth)*100;}
-  function animate(){
-    currentX+=(targetX-currentX)*0.12;
-    ribbon.style.width=currentX+'%';
-    requestAnimationFrame(animate);
-  }
-  window.addEventListener('mousemove',handleMove);
-  requestAnimationFrame(animate);
-})();
-</script>`;
-  }
-
   // Ripple Distortion effect — vanilla WebGL port of the RippleDistortion
   // component (no ogl): ripples the hero image background from pointer
   // motion/clicks. Only for a plain single hero image background; the canvas
   // stays invisible (opacity 0) until WebGL and the image are ready, so the
   // body's plain background-image remains the fallback.
-  if (effects.rippleDistortion?.enabled) {
+  if (effects.rippleDistortion?.enabled && !effects.mouseColorShift?.enabled) {
     const rippleHero = portfolio.sections.find((s) => s.type === 'hero') as HeroSection | undefined;
     const rippleSrc = rippleHero && rippleHero.backgroundType === 'image' && rippleHero.backgroundValue
       && getPageBackgroundMode(rippleHero) !== 'sequence' && rippleHero.backgroundScope !== 'section' && !rippleHero.parallaxEnabled
@@ -374,11 +354,11 @@ function generateEffects(portfolio: PortfolioData): string {
       const rippleTrigger = cfg.trigger === 'click' || cfg.trigger === 'both' ? cfg.trigger : 'hover';
       const rippleQuality = cfg.quality === 'high' ? '1' : cfg.quality === 'medium' ? '0.7' : '0.4';
       const rippleStrengthSafe = (Math.max(0, Math.min(100, toNum(cfg.strength, 20))) / 100).toFixed(4);
-      const rippleTintAmount = (Math.max(0, Math.min(100, toNum(cfg.tintAmount, 10))) / 100).toFixed(4);
+      const rippleTintAmount = '0';
       const rippleTint = hex(cfg.tint, '#a855f7');
       const rippleSwirl = toNum(cfg.swirl, 1).toFixed(4);
       const rippleRings = toNum(cfg.rings, 4).toFixed(0);
-      const rippleGrayscale = cfg.grayscale === false ? '0' : '1';
+      const rippleGrayscale = '0';
       const srcAttr = rippleSrc.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       html += `
 <canvas id="pb-ripple-canvas" data-src="${srcAttr}" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 0.5s linear;"></canvas>
@@ -395,11 +375,11 @@ function generateEffects(portfolio: PortfolioData): string {
 var WVS='attribute vec2 position;attribute vec2 uv;uniform vec2 uOffset;uniform vec2 uScale;uniform float uOpacity;varying vec2 vUv;varying float vOpacity;void main(){vUv=uv;vOpacity=uOpacity;gl_Position=vec4(uOffset+position*uScale,0.0,1.0);}';
   var WFS='precision highp float;varying vec2 vUv;varying float vOpacity;uniform float uRings;const float PI=3.141592653589793;const float EDGE=0.006737947;void main(){vec2 p=vUv*2.0-1.0;float r=dot(p,p);if(r>1.0)discard;float brush=(exp(-r*5.0)-EDGE)/(1.0-EDGE);brush*=0.55+0.45*cos(sqrt(r)*PI*2.0*uRings);gl_FragColor=vec4(vec3(brush*vOpacity*vOpacity),1.0);}';
   var SVS='attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.0,1.0);}';
-  var CFS='precision highp float;varying vec2 vUv;uniform sampler2D uTexture;uniform sampler2D uDisplacement;uniform vec2 uResolution;uniform vec2 uTextureSize;uniform vec2 uTexel;uniform vec3 uTint;uniform float uStrength;uniform float uSwirl;uniform float uTintAmount;uniform float uGrayscale;const float TAU=6.283185307179586;vec2 coverUV(vec2 uv){vec2 safe=max(uTextureSize,vec2(1.0));vec2 s=uResolution/safe;vec2 scaledSize=safe*max(s.x,s.y);vec2 offset=(uResolution-scaledSize)*0.5;return (uv*uResolution-offset)/scaledSize;}void main(){float amount=texture2D(uDisplacement,vUv).r;vec2 base=coverUV(vUv);float theta=amount*uSwirl*TAU;vec2 dir=vec2(sin(theta),cos(theta));vec2 push=dir*amount*uStrength;vec3 color=texture2D(uTexture,base+push).rgb;if(uGrayscale>0.001){color=mix(color,vec3(dot(color,vec3(0.2126,0.7152,0.0722))),uGrayscale);}if(uTintAmount>0.001){color=mix(color,color*uTint*1.9,clamp(amount*1.6,0.0,1.0)*uTintAmount);}gl_FragColor=vec4(color,1.0);}';
+  var CFS='precision highp float;varying vec2 vUv;uniform sampler2D uTexture;uniform sampler2D uDisplacement;uniform vec2 uResolution;uniform vec4 uViewport;uniform vec2 uTextureSize;uniform vec2 uTexel;uniform vec3 uTint;uniform float uStrength;uniform float uSwirl;uniform float uTintAmount;uniform float uGrayscale;const float TAU=6.283185307179586;vec2 coverUV(vec2 uv){vec2 safe=max(uTextureSize,vec2(1.0));vec2 s=uResolution/safe;vec2 scaledSize=safe*max(s.x,s.y);vec2 offset=vec2((uResolution.x-scaledSize.x)*0.5,uResolution.y-scaledSize.y);return (uViewport.xy+uv*uViewport.zw-offset)/scaledSize;}void main(){float amount=texture2D(uDisplacement,vUv).r;vec2 base=coverUV(vUv);float theta=amount*uSwirl*TAU;vec2 dir=vec2(sin(theta),cos(theta));vec2 push=dir*amount*uStrength;vec3 color=texture2D(uTexture,base+push).rgb;if(uGrayscale>0.001){color=mix(color,vec3(dot(color,vec3(0.2126,0.7152,0.0722))),uGrayscale);}if(uTintAmount>0.001){color=mix(color,color*uTint*1.9,clamp(amount*1.6,0.0,1.0)*uTintAmount);}gl_FragColor=vec4(color,1.0);}';
   function mkShader(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s;}
   function mkProgram(vs,fs,unames){var p=gl.createProgram();gl.attachShader(p,mkShader(gl.VERTEX_SHADER,vs));gl.attachShader(p,mkShader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;var u={};for(var i=0;i<unames.length;i++){u[unames[i]]=gl.getUniformLocation(p,unames[i]);}return {p:p,u:u,ap:gl.getAttribLocation(p,'position'),au:gl.getAttribLocation(p,'uv')};}
   var wave=mkProgram(WVS,WFS,['uOffset','uScale','uOpacity','uRings']);
-  var comp=mkProgram(SVS,CFS,['uTexture','uDisplacement','uResolution','uTextureSize','uTexel','uTint','uStrength','uSwirl','uTintAmount','uGrayscale']);
+  var comp=mkProgram(SVS,CFS,['uTexture','uDisplacement','uResolution','uViewport','uTextureSize','uTexel','uTint','uStrength','uSwirl','uTintAmount','uGrayscale']);
   if(!wave||!comp)return;
   var quad=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,quad);
@@ -527,7 +507,9 @@ var MAX=100,SS=1.5,LC=Math.log(500);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D,fbTex);
     gl.uniform1i(comp.u.uDisplacement,1);
-    gl.uniform2f(comp.u.uResolution,mount.width,mount.height);
+    var pageRect=document.body.getBoundingClientRect(),viewRect=mount.getBoundingClientRect();
+    gl.uniform2f(comp.u.uResolution,Math.max(1,pageRect.width),Math.max(1,pageRect.height));
+    gl.uniform4f(comp.u.uViewport,viewRect.left-pageRect.left,pageRect.bottom-viewRect.bottom,viewRect.width,viewRect.height);
     gl.uniform2f(comp.u.uTextureSize,texW,texH);
     gl.uniform2f(comp.u.uTexel,1/fw,1/fh);
     gl.uniform3f(comp.u.uTint,tintRGB[0],tintRGB[1],tintRGB[2]);
@@ -554,7 +536,7 @@ var MAX=100,SS=1.5,LC=Math.log(500);
   // suppressed while it's active (see landingCSS), the frame's <img> IS the
   // image, and the stage sizes itself to 100vh inline so the resting frame is
   // visible even before the script measures.
-  if (effects.scrollExpand?.enabled && !effects.rippleDistortion?.enabled) {
+  if (effects.scrollExpand?.enabled && !effects.rippleDistortion?.enabled && !effects.mouseColorShift?.enabled) {
     const seHero = portfolio.sections.find((s) => s.type === 'hero') as HeroSection | undefined;
     const seSrc = seHero && seHero.backgroundType === 'image' && seHero.backgroundValue
       && getPageBackgroundMode(seHero) !== 'sequence' && seHero.backgroundScope !== 'section' && !seHero.parallaxEnabled
@@ -628,62 +610,6 @@ var MAX=100,SS=1.5,LC=Math.log(500);
 })();
 </script>`;
     }
-  }
-
-  // Splash Button effect
-  if (effects.splashButton?.enabled) {
-    const { text, link, color, position } = effects.splashButton;
-    const posStyle = position === 'bottom-center' ? 'left:50%;transform:translateX(-50%);' : position === 'bottom-right' ? 'right:24px;' : 'left:24px;';
-    html += `
-<div id="splash-button-container" style="position:fixed;bottom:32px;${posStyle}z-index:200;">
-  <button id="splash-cta-btn" style="position:relative;padding:16px 32px;border-radius:9999px;font-weight:600;color:white;border:none;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.2);background-color:${color};overflow:hidden;">
-    <span style="position:relative;z-index:10;">${text}</span>
-  </button>
-</div>
-<div id="splash-ripple" style="position:fixed;pointer-events:none;z-index:199;border-radius:50%;background-color:${color};left:50%;top:50%;width:0;height:0;opacity:0;transform:translate(-50%,-50%);"></div>
-<script>
-(function(){
-  var btn=document.getElementById('splash-cta-btn');
-  var ripple=document.getElementById('splash-ripple');
-  if(!btn||!ripple)return;
-  btn.addEventListener('click',function(){
-    ripple.style.transition='none';
-    ripple.style.width='0px';
-    ripple.style.height='0px';
-    ripple.style.opacity='0.6';
-    void ripple.offsetWidth;
-    ripple.style.transition='width 0.6s ease-out,height 0.6s ease-out,opacity 0.6s ease-out';
-    ripple.style.width='300vw';
-    ripple.style.height='300vw';
-    ripple.style.opacity='0';
-    setTimeout(function(){
-      var link='${link}';
-      if(link.indexOf('#')===0){
-        var linkId=link.substring(1);
-        var el=document.getElementById(linkId.indexOf('section-')===0?linkId:'section-'+linkId);
-        if(!el){
-          var sections=document.querySelectorAll('[data-section-type]');
-          for(var i=0;i<sections.length;i++){
-            if(sections[i].getAttribute('data-section-type')===linkId){el=sections[i];break;}
-          }
-        }
-        if(el)el.scrollIntoView({behavior:'smooth'});
-      }else{
-        window.open(link,'_blank','noopener,noreferrer');
-      }
-    },600);
-  });
-  // Pulsing animation
-  var scale=1,growing=true;
-  function pulse(){
-    if(growing){scale+=0.002;if(scale>=1.05)growing=false;}
-    else{scale-=0.002;if(scale<=1)growing=true;}
-    btn.style.transform='scale('+scale+')';
-    requestAnimationFrame(pulse);
-  }
-  requestAnimationFrame(pulse);
-})();
-</script>`;
   }
 
   html += generateElasticMeshScript(portfolio);
@@ -1968,7 +1894,7 @@ function generateHalftoneRevealScript(portfolio: PortfolioData): string {
   if (!targets.background && !targets.avatar && !targets.gallery) return '';
   const theme = resolveTheme(portfolio.theme, portfolio.darkMode);
   const hero = portfolio.sections.find((s) => s.type === 'hero') as HeroSection | undefined;
-  const bgSrc = targets.background
+  const bgSrc = targets.background && !portfolio.effects?.mouseColorShift?.enabled
     && hero?.backgroundType === 'image'
     && !!hero?.backgroundValue
     && getPageBackgroundMode(hero) !== 'sequence'

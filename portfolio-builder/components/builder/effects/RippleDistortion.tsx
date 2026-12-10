@@ -75,6 +75,7 @@ varying vec2 vUv;
 uniform sampler2D uTexture;
 uniform sampler2D uDisplacement;
 uniform vec2 uResolution;
+uniform vec4 uViewport;
 uniform vec2 uTextureSize;
 uniform vec2 uTexel;
 uniform vec3 uTint;
@@ -93,7 +94,7 @@ vec2 coverUV(vec2 uv) {
   vec2 s = uResolution / safe;
   vec2 scaledSize = safe * max(s.x, s.y);
   vec2 offset = (uResolution - scaledSize) * 0.5;
-  return (uv * uResolution - offset) / scaledSize;
+  return (uViewport.xy + uv * uViewport.zw - offset) / scaledSize;
 }
 
 void main() {
@@ -178,6 +179,8 @@ interface RippleConfig {
 export interface RippleDistortionProps {
   /** Image URL the ripples distort, cover-fitted to the container. */
   src?: string;
+  /** Page whose cover-fitted background the viewport samples. */
+  backgroundRef?: React.RefObject<HTMLElement | null>;
   /** Diameter of each ripple the pointer lays down, in px. */
   brushSize?: number;
   /** How far the image is pushed, as a fraction of its size. */
@@ -218,6 +221,7 @@ export interface RippleDistortionProps {
 
 const RippleDistortion = ({
   src = 'https://images.unsplash.com/photo-1782977389500-dd7adad33ebe?q=80&w=3416&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+  backgroundRef,
   brushSize = 150,
   strength = 0.2,
   swirl = 1,
@@ -228,8 +232,8 @@ const RippleDistortion = ({
   dispersion = 0,
   glint = 0,
   tint = '#a855f7',
-  tintAmount = 0.1,
-  grayscale = true,
+  tintAmount = 0,
+  grayscale = false,
   highlightColor = '#ffffff',
   trigger = 'hover',
   clickStrength = 2,
@@ -253,17 +257,24 @@ const RippleDistortion = ({
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const renderer = new Renderer({
-      alpha: false,
-      antialias: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
-    });
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({
+        alpha: false,
+        antialias: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+      });
+    } catch {
+      return;
+    }
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 1);
     const canvas = gl.canvas;
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.display = 'block';
+    // Keep the normal page background visible until the image has rendered.
+    canvas.style.opacity = '0';
     mount.appendChild(canvas);
 
     const imageTexture = new Texture(gl, {
@@ -275,12 +286,15 @@ const RippleDistortion = ({
     });
 
     let disposed = false;
+    let imageReady = false;
+    let canvasReady = false;
     const image = new window.Image();
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.onload = () => {
       if (disposed) return;
       imageTexture.image = image;
+      imageReady = true;
       compositeUniforms.uTextureSize.value = [image.naturalWidth || 1, image.naturalHeight || 1];
     };
     image.src = src;
@@ -334,6 +348,7 @@ const RippleDistortion = ({
       uTexture: { value: imageTexture },
       uDisplacement: { value: displacementTarget.texture },
       uResolution: { value: [1, 1] },
+      uViewport: { value: [0, 0, 1, 1] },
       uTextureSize: { value: [1, 1] },
       uTexel: { value: [1, 1] },
       uTint: { value: hexToRGB(tint) },
@@ -368,6 +383,7 @@ const RippleDistortion = ({
       height = Math.max(1, mount.clientHeight);
       renderer.setSize(width, height);
       compositeUniforms.uResolution.value = [width, height];
+      compositeUniforms.uViewport.value = [0, 0, width, height];
 
       const scale = QUALITY_SCALE[quality] || QUALITY_SCALE.high;
       const fieldW = Math.max(2, Math.round(width * scale));
@@ -400,7 +416,7 @@ const RippleDistortion = ({
       if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
         return null;
       }
-      return [clientX - rect.left, rect.height - (clientY - rect.top)];
+      return [(clientX - rect.left) * width / rect.width, (rect.bottom - clientY) * height / rect.height];
     };
 
     let previousX = 0;
@@ -474,8 +490,28 @@ const RippleDistortion = ({
       geometry.attributes.iScale.needsUpdate = true;
       geometry.attributes.iOpacity.needsUpdate = true;
 
-      renderer.render({ scene: waveMesh, target: displacementTarget, clear: true });
-      renderer.render({ scene: compositeMesh });
+      const page = backgroundRef?.current;
+      if (page) {
+        const pageRect = page.getBoundingClientRect();
+        const viewRect = mount.getBoundingClientRect();
+        compositeUniforms.uResolution.value = [Math.max(1, pageRect.width), Math.max(1, pageRect.height)];
+        compositeUniforms.uViewport.value = [viewRect.left - pageRect.left, pageRect.bottom - viewRect.bottom, viewRect.width, viewRect.height];
+      }
+      if (!imageReady) return;
+      try {
+        renderer.render({ scene: waveMesh, target: displacementTarget, clear: true });
+        renderer.render({ scene: compositeMesh });
+        if (!canvasReady && !gl.isContextLost() &&
+            gl.getProgramParameter(waveProgram.program, gl.LINK_STATUS) &&
+            gl.getProgramParameter(compositeMesh.program.program, gl.LINK_STATUS)) {
+          canvas.style.opacity = '1';
+          canvasReady = true;
+        }
+      } catch {
+        // CORS or WebGL failures leave the original image visible.
+        imageReady = false;
+        canvas.style.opacity = '0';
+      }
     };
     raf = requestAnimationFrame(loop);
 
@@ -491,7 +527,7 @@ const RippleDistortion = ({
       if (ext) ext.loseContext();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, quality]);
+  }, [src, quality, backgroundRef]);
 
   useEffect(() => {
     const u = uniformsRef.current;

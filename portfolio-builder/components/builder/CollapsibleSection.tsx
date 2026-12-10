@@ -15,6 +15,7 @@ interface CollapsibleSectionProps {
   description?: string;
   /** No outer border or rounding: for sections placed inside a shared container. */
   flush?: boolean;
+  headerClassName?: string;
 }
 
 export function CollapsibleSection({
@@ -27,13 +28,14 @@ export function CollapsibleSection({
   icon: Icon,
   description,
   flush = false,
+  headerClassName,
 }: CollapsibleSectionProps) {
   const [isOpen, setIsOpen] = React.useState(defaultOpen);
 
   return (
     <div className={cn('overflow-hidden bg-white', !flush && 'border border-gray-200 rounded-2xl')}>
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2.5 bg-gray-50 hover:bg-gray-100 transition-colors">
+      <div className={cn("flex items-center justify-between px-3 py-2.5 transition-colors", headerClassName ?? (flush ? "bg-indigo-100 hover:bg-indigo-200" : "bg-gray-50 hover:bg-gray-100"))}>
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}

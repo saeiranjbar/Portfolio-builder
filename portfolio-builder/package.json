@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test scripts/portfolio-api.test.mjs scripts/cloud-save.test.mjs scripts/login-errors.test.mjs scripts/account-security.test.mjs scripts/upload-security.test.mjs scripts/publishing.test.mjs scripts/page-background.test.mjs scripts/page-grid-rows.test.mjs scripts/gallery-order.test.mjs scripts/mobile-page-layout.test.mjs scripts/electric-border.test.mjs scripts/orbit-images.test.mjs",
+    "test": "node --test scripts/portfolio-api.test.mjs scripts/cloud-save.test.mjs scripts/login-errors.test.mjs scripts/account-security.test.mjs scripts/upload-security.test.mjs scripts/publishing.test.mjs scripts/page-background.test.mjs scripts/page-grid-rows.test.mjs scripts/gallery-order.test.mjs scripts/mobile-page-layout.test.mjs scripts/electric-border.test.mjs scripts/orbit-images.test.mjs scripts/ripple-distortion.test.mjs",
     "prepare": "husky install"
   },
   "dependencies": {
